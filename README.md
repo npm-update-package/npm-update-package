@@ -675,6 +675,6 @@ If you have difficulty resolving it manually, close the pull request and run npm
 
 ## 🧑‍💻 How to development
 
-See [Wiki](https://github.com/npm-update-package/npm-update-package/wiki).
+See the [project documentation](docs/README.md).
 
 Run `npm run release:check` to lint, test, and build the package before running `npm publish`.
