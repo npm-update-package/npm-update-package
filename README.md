@@ -51,7 +51,7 @@
 
 ## ✅ Requirements
 
-- Node.js v20 or later
+- Node.js 22, 24, or 26 (tested in CI)
 - npm or Yarn
 - Git
 
@@ -674,3 +674,5 @@ If you have difficulty resolving it manually, close the pull request and run npm
 ## 🧑‍💻 How to development
 
 See [Wiki](https://github.com/npm-update-package/npm-update-package/wiki).
+
+Run `npm run release:check` to lint, test, and build the package before running `npm publish`.
