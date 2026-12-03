@@ -1,0 +1,374 @@
+{
+  "src/core/PackageUpdater.test.ts": {
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 2
+    }
+  },
+  "src/git/GitRepository.test.ts": {
+    "no-void": {
+      "count": 2
+    }
+  },
+  "src/git/GitRepository.ts": {
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/git/GitTransaction.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/github/GitHub.test.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 3
+    },
+    "unicorn/prefer-array-from-map": {
+      "count": 2
+    }
+  },
+  "src/github/createOctokit.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/errors/NotFoundError.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/label/creator/LabelCreator.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 5
+    }
+  },
+  "src/github/label/creator/LabelCreator.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    },
+    "unicorn/no-useless-else": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/creator/AssigneesAdder.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/creator/GitHubUrlOptimizer.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/creator/PackageDiffsSectionCreator.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/creator/PullRequestBodyCreator.test.ts": {
+    "no-void": {
+      "count": 1
+    },
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 2
+    }
+  },
+  "src/github/pull-request/creator/PullRequestBodyCreator.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/creator/PullRequestCreator.test.ts": {
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 2
+    }
+  },
+  "src/github/pull-request/creator/ReviewersAdder.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/finder/isPullRequestByNpmUpdatePackage.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/metadata/PullRequestMetadata.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/pull-request/metadata/PullRequestMetadata.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 4
+    }
+  },
+  "src/github/pull-request/metadata/extractPullRequestMetadata.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/github/releases/fetcher/ReleasesFetcher.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 1
+    }
+  },
+  "src/github/releases/fetcher/ReleasesFetcher.ts": {
+    "sonarjs/todo-tag": {
+      "count": 2
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/json/toJSON.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/logger/LogLevel.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/main.ts": {
+    "sonarjs/todo-tag": {
+      "count": 2
+    }
+  },
+  "src/npm-check-updates/NpmCheckUpdates.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    },
+    "unicorn/no-useless-else": {
+      "count": 2
+    }
+  },
+  "src/npm-check-updates/NpmCheckUpdatesResult.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/npm-check-updates/createDepOptionValue.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/npm-check-updates/toDependency.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/options/OptionType.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/options/Options.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/options/Options.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 18
+    }
+  },
+  "src/options/createOptions.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/options/initOptions.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/options/parseBooleanOption.test.ts": {
+    "no-void": {
+      "count": 2
+    }
+  },
+  "src/options/parseBooleanOption.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    }
+  },
+  "src/options/parseNumberOption.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/options/toCommanderOption.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/outdated-package-processor/OutdatedPackageProcessorCreator.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/outdated-package-processor/OutdatedPullRequestStrategy.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/outdated-package-processor/create/Create.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/outdated-package-processor/recreate/Recreate.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/outdated-package-processor/skip/Skip.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    }
+  },
+  "src/package-json/DependencyType.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-json/PackageMetadata.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-json/PackageMetadataDependencies.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-json/PackageMetadataRepository.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-json/extractRepository.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-json/parsePackageJson.ts": {
+    "unicorn/no-useless-else": {
+      "count": 1
+    }
+  },
+  "src/package-json/readPackageJson.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/package-manager/PackageManagerCreator.test.ts": {
+    "no-void": {
+      "count": 2
+    },
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/package-manager/PackageManagerCreator.ts": {
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/package-manager/PackageManagerName.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-manager/detectPackageManager.test.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    },
+    "unicorn/consistent-boolean-name": {
+      "count": 3
+    },
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 3
+    }
+  },
+  "src/package-manager/npm/Npm.test.ts": {
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 3
+    }
+  },
+  "src/package-manager/npm/NpmVersions.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/package-manager/yarn/Yarn.test.ts": {
+    "unicorn/no-useless-promise-resolve-reject": {
+      "count": 2
+    }
+  },
+  "src/package-manager/yarn/YarnVersions.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/semver/SemVer.ts": {
+    "unicorn/consistent-class-member-order": {
+      "count": 1
+    }
+  },
+  "src/semver/SemVerLevel.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/semver/compareSemVers.test.ts": {
+    "no-void": {
+      "count": 1
+    }
+  },
+  "src/terminal/Terminal.ts": {
+    "sonarjs/todo-tag": {
+      "count": 1
+    }
+  },
+  "src/util/createRequirePackageJSON.ts": {
+    "unicorn/no-useless-else": {
+      "count": 1
+    }
+  }
+}

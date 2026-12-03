@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "clean": "rimraf dist",
-    "lint": "eslint --ignore-path .gitignore '**/*.{js,mjs,cjs,ts,mts,cts}'",
+    "lint": "eslint .",
     "postbuild": "cp package.json dist/package.json",
     "prebuild": "npm run clean",
     "prepublishOnly": "npm-run-all lint test build",
@@ -33,7 +33,7 @@
     "semver": "7.7.4"
   },
   "devDependencies": {
-    "@munierujp/eslint-config-typescript": "47.1.1",
+    "@munierujp/eslint-config": "33.0.0",
     "@tsconfig/bases": "1.0.25",
     "@types/jsdom": "21.1.7",
     "@types/lodash": "4.17.24",
@@ -41,8 +41,8 @@
     "@types/node": "20.14.12",
     "@types/parse-github-url": "1.0.3",
     "@types/semver": "7.7.1",
-    "eslint": "8.57.0",
-    "eslint-config-lodash": "4.0.3",
+    "eslint": "10.16.0",
+    "eslint-config-lodash": "5.0.0",
     "glob": "11.1.0",
     "nock": "14.0.16",
     "npm-run-all2": "9.0.2",
