@@ -7,7 +7,7 @@
     "build": "npm run clean && tsc --project tsconfig.build.json && cp package.json dist/package.json",
     "clean": "rimraf dist",
     "lint": "eslint .",
-    "prepublishOnly": "npm-run-all lint test build",
+    "release:check": "npm-run-all lint test build",
     "test": "glob -c 'node --test --import tsx/esm' 'src/**/*.test.ts'"
   },
   "bin": "dist/src/bin/npm-update-package.js",

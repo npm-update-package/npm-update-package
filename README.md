@@ -675,4 +675,4 @@ If you have difficulty resolving it manually, close the pull request and run npm
 
 See [Wiki](https://github.com/npm-update-package/npm-update-package/wiki).
 
-Before running `npm publish`, run `npm run prepublishOnly` to lint, test, and build the package. The project's `ignore-scripts` setting disables the automatic publish hook.
+Run `npm run release:check` to lint, test, and build the package before running `npm publish`.
