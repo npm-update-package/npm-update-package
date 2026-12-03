@@ -51,7 +51,7 @@
 
 ## ✅ Requirements
 
-- Node.js v20 or later
+- Node.js 22, 24, or 26 (tested in CI)
 - npm or Yarn
 - Git
 
