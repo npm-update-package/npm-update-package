@@ -1,6 +1,8 @@
-# How to release a new version
+# Contributing
 
-## Prepare the release pull request
+## Releasing a new version
+
+### Prepare the release pull request
 
 Update `master` and create a release branch.
 
@@ -22,7 +24,7 @@ Push the release branch, open a pull request, and merge it into `master`.
 git push --set-upstream origin release
 ```
 
-## Publish the package and GitHub release
+### Publish the package and GitHub release
 
 Update `master` after the pull request is merged. Install the locked dependencies, run the release checks, and publish to npm.
 
