@@ -1,10 +1,30 @@
-on: push
 name: toc-generator
+on:
+  push:
+    paths:
+      - README.md
+      - README.ja.md
+      - package-lock.json
+      - .github/workflows/toc-generator.yml
+permissions:
+  contents: write
 jobs:
   toc-generator:
-    name: toc-generator
     runs-on: ubuntu-latest
     steps:
-      - uses: technote-space/toc-generator@9e238e7974de5fcf7b17b7acc54c896160dda0a3 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          TOC_TITLE: ""
+          node-version-file: '.nvmrc'
+      - run: npm ci
+      - run: npm run docs:toc
+      - name: Commit updated tables of contents
+        run: |
+          git add -- README.md README.ja.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: 目次を更新'
+          git push origin "HEAD:$GITHUB_REF"
