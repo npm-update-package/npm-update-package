@@ -1,0 +1,28 @@
+name: coverage badge
+on:
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+    branches: [master]
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    concurrency: coverage-badge
+    permissions:
+      actions: read
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download the latest successful coverage report
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        run_id=$(gh run list -w test.yml -b master -e push -s success -L 1 --json databaseId --jq '.[0].databaseId')
+        gh run download "$run_id" -n test-coverage-node-26 -D "$RUNNER_TEMP/coverage"
+        grep -Eq '^LF:[1-9][0-9]*$' "$RUNNER_TEMP/coverage/coverage.lcov"
+    - uses: deadnews/coverage-badge-action@bc4aaf332f25c52d1e8dd21ef9ed0b2337ad39af # v1.0.0
+      with:
+        branch: coverage-badge
+        file: ${{ runner.temp }}/coverage/coverage.lcov
+        type: lcov
