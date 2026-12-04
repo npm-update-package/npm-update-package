@@ -1,9 +1,37 @@
 name: coverage
 on:
-  workflow_call:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [master]
+permissions:
+  contents: read
 jobs:
-  upload-codecov:
+  collect:
     runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '26'
+    - run: npm ci
+    - run: npm test
+    - uses: actions/upload-artifact@v7
+      with:
+        name: test-coverage-node-26
+        path: coverage.lcov
+        if-no-files-found: error
+        overwrite: true
+
+  upload-codecov:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
     - uses: actions/checkout@v7
       with:

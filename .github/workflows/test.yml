@@ -22,17 +22,3 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
     - run: npm test
-    - uses: actions/upload-artifact@v7
-      with:
-        name: test-coverage-node-${{ matrix.node-version }}
-        path: coverage.lcov
-        if-no-files-found: error
-        overwrite: true
-
-  coverage:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
-    needs: test
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/coverage.yml
