@@ -22,3 +22,30 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
     - run: npm test
+    - uses: actions/upload-artifact@v7
+      with:
+        name: test-coverage-node-${{ matrix.node-version }}
+        path: coverage.lcov
+        if-no-files-found: error
+        overwrite: true
+
+  upload-codecov:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        name: test-coverage-node-26
+    - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      with:
+        files: coverage.lcov
+        disable_search: true
+        use_oidc: true
+        fail_ci_if_error: true
