@@ -13,6 +13,14 @@ import { SemVer } from '../semver/SemVer.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 
+const dependencyLookupOrder = [
+  DependencyType.Dependencies,
+  DependencyType.DevDependencies,
+  DependencyType.PeerDependencies,
+  DependencyType.BundledDependencies,
+  DependencyType.OptionalDependencies
+]
+
 export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
@@ -56,19 +64,15 @@ export class NpmCheckUpdates {
 
     const outdatedPackages: OutdatedPackage[] = resultEntries
       .map(([name, newVersionString]) => {
-        const currentVersionString = this.extractCurrentVersionString(pkg, name)
-        logger.trace(`currentVersionString=${String(currentVersionString)}`)
+        const dependency = this.extractDependency(pkg, name)
+        logger.trace(`currentVersionString=${String(dependency?.version)}`)
 
-        if (currentVersionString === undefined) {
+        if (dependency === undefined) {
           return undefined
         }
 
-        const dependencyType = this.extractDependencyType(pkg, name)
+        const { version: currentVersionString, type: dependencyType } = dependency
         logger.trace(`dependencyType=${String(dependencyType)}`)
-
-        if (dependencyType === undefined) {
-          return undefined
-        }
 
         const currentVersion = SemVer.of(currentVersionString)
         const newVersion = SemVer.of(newVersionString)
@@ -99,37 +103,13 @@ export class NpmCheckUpdates {
     return outdatedPackages
   }
 
-  private extractCurrentVersionString (pkg: PackageMetadata, packageName: string): string | undefined {
-    const { dependencies, devDependencies, peerDependencies, bundledDependencies, optionalDependencies } = pkg
+  private extractDependency (pkg: PackageMetadata, packageName: string): { version: string; type: DependencyType } | undefined {
+    for (const type of dependencyLookupOrder) {
+      const version = pkg[type]?.[packageName]
 
-    if (dependencies?.[packageName] !== undefined) {
-      return dependencies[packageName]
-    } else if (devDependencies?.[packageName] !== undefined) {
-      return devDependencies[packageName]
-    } else if (peerDependencies?.[packageName] !== undefined) {
-      return peerDependencies[packageName]
-    } else if (bundledDependencies?.[packageName] !== undefined) {
-      return bundledDependencies[packageName]
-    } else if (optionalDependencies?.[packageName] !== undefined) {
-      return optionalDependencies[packageName]
-    }
-
-    return undefined
-  }
-
-  private extractDependencyType (pkg: PackageMetadata, packageName: string): DependencyType | undefined {
-    const { dependencies, devDependencies, peerDependencies, bundledDependencies, optionalDependencies } = pkg
-
-    if (dependencies?.[packageName] !== undefined) {
-      return DependencyType.Dependencies
-    } else if (devDependencies?.[packageName] !== undefined) {
-      return DependencyType.DevDependencies
-    } else if (peerDependencies?.[packageName] !== undefined) {
-      return DependencyType.PeerDependencies
-    } else if (bundledDependencies?.[packageName] !== undefined) {
-      return DependencyType.BundledDependencies
-    } else if (optionalDependencies?.[packageName] !== undefined) {
-      return DependencyType.OptionalDependencies
+      if (version !== undefined) {
+        return { version, type }
+      }
     }
 
     return undefined
