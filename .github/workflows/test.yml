@@ -21,13 +21,9 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
     - run: npm test
-      if: matrix.node-version != '24'
-    - run: npm run test:coverage
-      if: matrix.node-version == '24'
     - uses: actions/upload-artifact@v7
-      if: matrix.node-version == '24'
       with:
-        name: test-coverage
+        name: test-coverage-node-${{ matrix.node-version }}
         path: coverage.lcov
         if-no-files-found: error
         overwrite: true
