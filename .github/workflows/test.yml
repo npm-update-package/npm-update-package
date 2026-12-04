@@ -27,3 +27,20 @@ jobs:
         path: coverage.lcov
         if-no-files-found: error
         overwrite: true
+
+  publish-coverage-badge:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: coverage-badge
+      queue: max
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
+      with:
+        name: test-coverage-node-26
+        path: ${{ runner.temp }}/coverage
+    - run: bash .github/scripts/publish-coverage-badge.sh "$RUNNER_TEMP/coverage/coverage.lcov"
