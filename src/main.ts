@@ -31,7 +31,6 @@ import { OutdatedPackageProcessorCreator } from './outdated-package-processor/Ou
 import { PackageManagerCreator } from './package-manager/PackageManagerCreator.js'
 import { Terminal } from './terminal/Terminal.js'
 
-// TODO: Add test
 export const main = async (options: Options): Promise<void> => {
   logger.debug(`options=${JSON.stringify({
     ...options,

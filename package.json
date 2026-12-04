@@ -31,7 +31,7 @@
     "semver": "7.7.4"
   },
   "devDependencies": {
-    "@munierujp/eslint-config": "33.0.0",
+    "@munierujp/eslint-config": "33.1.0",
     "@tsconfig/bases": "1.0.25",
     "@types/jsdom": "21.1.7",
     "@types/lodash": "4.17.28",

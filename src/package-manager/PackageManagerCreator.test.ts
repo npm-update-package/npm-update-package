@@ -1,67 +1,46 @@
-import assert from 'node:assert'
+import assert from 'node:assert/strict'
 import {
-  afterEach,
+  mkdtemp,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
+import {
   describe,
-  it,
-  mock
+  it
 } from 'node:test'
-import { each } from 'test-each'
-import type { Class } from 'utility-types'
 import type { Options } from '../options/Options.js'
-import type { Terminal } from '../terminal/Terminal.js'
-import { detectPackageManager } from './detectPackageManager.js'
+import { Terminal } from '../terminal/Terminal.js'
 import { Npm } from './npm/Npm.js'
-import type { PackageManager } from './PackageManager.js'
 import { PackageManagerCreator } from './PackageManagerCreator.js'
 import { PackageManagerName } from './PackageManagerName.js'
 import { Yarn } from './yarn/Yarn.js'
 
 await describe('PackageManagerCreator', async () => {
-  // TODO: Activate when mock.module can use.
-  await describe.skip('create', async () => {
-    const detectPackageManagerMock = mock.fn(detectPackageManager)
-    const terminal = {} as unknown as Terminal
-    const inputs: Array<[packageManager: PackageManagerName, expected: Class<PackageManager>]> = [
-      [PackageManagerName.Npm, Npm],
-      [PackageManagerName.Yarn, Yarn]
-    ]
+  const terminal = new Terminal()
 
-    afterEach(() => {
-      detectPackageManagerMock.mock.resetCalls()
+  await it('uses an explicit npm or Yarn option', async () => {
+    const npm = new PackageManagerCreator({ packageManager: PackageManagerName.Npm } as Options)
+    const yarn = new PackageManagerCreator({ packageManager: PackageManagerName.Yarn } as Options)
+
+    assert.ok(await npm.create(terminal) instanceof Npm)
+    assert.ok(await yarn.create(terminal) instanceof Yarn)
+  })
+
+  await it('uses lock-file detection when there is no explicit option', async (context) => {
+    const originalDirectory = process.cwd()
+    const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-manager-'))
+    context.after(async () => {
+      process.chdir(originalDirectory)
+      await rm(directory, { recursive: true, force: true })
     })
+    await writeFile(path.join(directory, 'yarn.lock'), '')
+    process.chdir(directory)
 
-    await describe('returns new PackageManager instance if packageManager option exists', () => {
-      each(inputs, ({ title }, [packageManager, expected]) => {
-        void it(title, async () => {
-          const options = {
-            packageManager
-          } as unknown as Options
-          const packageManagerCreator = new PackageManagerCreator(options)
+    const creator = new PackageManagerCreator({} as Options)
 
-          const actual = await packageManagerCreator.create(terminal)
-
-          assert.ok(actual instanceof expected)
-          assert.strictEqual(detectPackageManagerMock.mock.callCount(), 0)
-        })
-      })
-    })
-
-    await describe('returns new PackageManager instance if packageManager option does not exist', () => {
-      each(inputs, ({ title }, [packageManager, expected]) => {
-        void it(title, async () => {
-          const options = {} as unknown as Options
-          const packageManagerCreator = new PackageManagerCreator(options)
-          detectPackageManagerMock.mock.mockImplementation(() => packageManager)
-
-          const actual = await packageManagerCreator.create(terminal)
-
-          assert.ok(actual instanceof expected)
-          assert.strictEqual(detectPackageManagerMock.mock.callCount(), 1)
-          assert.deepStrictEqual(detectPackageManagerMock.mock.calls.map(call => call.arguments), [
-            []
-          ])
-        })
-      })
-    })
+    assert.ok(await creator.create(terminal) instanceof Yarn)
   })
 })
