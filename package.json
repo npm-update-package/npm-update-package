@@ -31,7 +31,7 @@
     "semver": "7.7.4"
   },
   "devDependencies": {
-    "@munierujp/eslint-config": "33.0.0",
+    "@munierujp/eslint-config": "33.1.0",
     "@tsconfig/bases": "1.0.25",
     "@types/jsdom": "21.1.7",
     "@types/lodash": "4.17.28",
@@ -43,7 +43,7 @@
     "eslint-config-lodash": "5.0.0",
     "glob": "11.1.0",
     "nock": "14.0.16",
-    "npm-run-all2": "9.0.2",
+    "npm-run-all2": "9.1.0",
     "rimraf": "6.1.4",
     "test-each": "7.0.1",
     "tsx": "4.23.15",
