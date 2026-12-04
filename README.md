@@ -46,7 +46,7 @@
 - [🙋 FAQ](#-faq)
   - [What is the purpose of npm-update-package?](#what-is-the-purpose-of-npm-update-package)
   - [What should I do if conflicts occurred in the pull request?](#what-should-i-do-if-conflicts-occurred-in-the-pull-request)
-- [Contributing](#contributing)
+- [🧑‍💻 Contributing](#-contributing)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -603,6 +603,8 @@ npm-update-package can be used in environments where Renovate cannot be used for
 
 If you have difficulty resolving it manually, close the pull request and run npm-update-package again.
 
-## Contributing
+<a name="-contributing"></a>
+
+## 🧑‍💻 Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development, architecture, and release information.
