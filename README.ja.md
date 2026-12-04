@@ -614,6 +614,6 @@ Renovate を利用できない環境でも、npm パッケージの更新を自�
 
 ## 🧑‍💻 開発方法
 
-開発手順は [Wiki](https://github.com/npm-update-package/npm-update-package/wiki) を参照してください。
+リリース手順は [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) を参照してください。
 
 `npm publish` の前に `npm run release:check` を実行し、lint、テスト、ビルドを行ってください。
