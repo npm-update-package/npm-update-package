@@ -43,10 +43,11 @@ export class ReleasesFetcher {
       to
     })
     const tags = versions.map(version => `v${version}`)
-    return await this.fetchReleasesByTags({
+    const releases = await this.fetchReleasesByTags({
       gitRepo,
       tags
     })
+    return releases
   }
 
   private async fetchReleaseByTag ({

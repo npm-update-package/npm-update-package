@@ -4,6 +4,5 @@ export interface Options {
 
 export const toJSON = (value: unknown, options?: Options): string => {
   const pretty = options?.pretty ?? false
-  const indentation = pretty ? 2 : undefined
-  return JSON.stringify(value, undefined, indentation)
+  return pretty ? JSON.stringify(value, undefined, 2) : JSON.stringify(value)
 }
