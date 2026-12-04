@@ -28,14 +28,9 @@ jobs:
         path: coverage.lcov
         if-no-files-found: error
         overwrite: true
-    - uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
-      if: github.ref == 'refs/heads/master' && matrix.node-version == '26' && vars.COVERAGE_TRIAL_COVERALLS == 'true'
-      continue-on-error: true
-      with:
-        file: coverage.lcov
 
   upload-codecov:
-    if: github.ref == 'refs/heads/master' && vars.COVERAGE_TRIAL_CODECOV == 'true'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -54,23 +49,3 @@ jobs:
         disable_search: true
         use_oidc: true
         fail_ci_if_error: true
-
-  upload-sonarqube:
-    if: github.ref == 'refs/heads/master' && vars.COVERAGE_TRIAL_SONARQUBE == 'true'
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        persist-credentials: false
-    - uses: actions/setup-node@v7
-      with:
-        node-version: '26'
-    - run: npm ci
-    - uses: actions/download-artifact@v8
-      with:
-        name: test-coverage-node-26
-    - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
