@@ -13,7 +13,6 @@ import { SemVer } from '../semver/SemVer.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 
-// TODO: Add test
 export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
