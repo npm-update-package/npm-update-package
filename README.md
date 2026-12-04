@@ -4,7 +4,7 @@
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
-[![line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnpm-update-package%2Fnpm-update-package%2Fcoverage-badge%2Fcoverage.json)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml?query=branch%3Amaster)
+[![line coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnpm-update-package%2Fnpm-update-package%2Fcoverage-badge%2Fcoverage.json&query=%24.coverage&label=line%20coverage&color=blue)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml?query=branch%3Amaster)
 
 # npm-update-package
 
