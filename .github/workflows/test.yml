@@ -29,23 +29,10 @@ jobs:
         if-no-files-found: error
         overwrite: true
 
-  upload-codecov:
+  coverage:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
     needs: test
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-    - uses: actions/download-artifact@v8
-      with:
-        name: test-coverage-node-26
-    - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-      with:
-        files: coverage.lcov
-        disable_search: true
-        use_oidc: true
-        fail_ci_if_error: true
+    uses: ./.github/workflows/coverage.yml
