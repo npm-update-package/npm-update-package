@@ -33,7 +33,7 @@ jobs:
         matrix.node-version == '26' && vars.COVERAGE_TRIAL_COVERALLS == 'true' &&
         (github.ref == 'refs/heads/master' || (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'codex/compare-pr-coverage' && github.base_ref == 'master'))
+        github.head_ref == 'codex/compare-pr-coverage-report' && github.base_ref == 'master'))
       continue-on-error: true
       with:
         file: coverage.lcov
@@ -43,7 +43,7 @@ jobs:
       vars.COVERAGE_TRIAL_CODECOV == 'true' &&
       (github.ref == 'refs/heads/master' || (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'codex/compare-pr-coverage' && github.base_ref == 'master'))
+      github.head_ref == 'codex/compare-pr-coverage-report' && github.base_ref == 'master'))
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -68,7 +68,7 @@ jobs:
       vars.COVERAGE_TRIAL_SONARQUBE == 'true' &&
       (github.ref == 'refs/heads/master' || (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'codex/compare-pr-coverage' && github.base_ref == 'master'))
+      github.head_ref == 'codex/compare-pr-coverage-report' && github.base_ref == 'master'))
     needs: test
     runs-on: ubuntu-latest
     steps:
