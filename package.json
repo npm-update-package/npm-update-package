@@ -8,7 +8,7 @@
     "clean": "rimraf dist",
     "lint": "eslint .",
     "release:check": "npm-run-all lint test build",
-    "test": "glob -c 'node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov' 'src/**/*.test.ts'"
+    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\""
   },
   "bin": "dist/src/bin/npm-update-package.js",
   "engines": {
@@ -41,7 +41,6 @@
     "@types/semver": "7.7.1",
     "eslint": "10.16.0",
     "eslint-config-lodash": "5.0.0",
-    "glob": "11.1.0",
     "nock": "14.0.16",
     "npm-run-all2": "9.1.0",
     "rimraf": "6.1.4",
