@@ -1,53 +1,22 @@
-import assert from 'node:assert'
-import {
-  describe,
-  it
-} from 'node:test'
+import assert from 'node:assert/strict'
+import process from 'node:process'
+import { it } from 'node:test'
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
-import { cliOptions } from './cliOptions.js'
-import { createOptions } from './createOptions.js'
 import { initOptions } from './initOptions.js'
-import type { Options } from './Options.js'
 
-await describe('initOptions', async () => {
-  // TODO: Activate when mock.module can use.
-  await it.skip('returns Options', ({ mock }) => {
-    const createOptionsMock = mock.fn(createOptions)
-    const expected: Options = {
-      commitMessage: 'test commitMessage',
-      dependencyTypes: [
-        DependencyType.Dependencies,
-        DependencyType.DevDependencies,
-        DependencyType.PeerDependencies,
-        DependencyType.BundledDependencies,
-        DependencyType.OptionalDependencies
-      ],
-      draftPr: true,
-      fetchInterval: 1000,
-      fetchReleaseNotes: true,
-      gitUserEmail: 'octocat@example.com',
-      gitUserName: 'octocat',
-      githubToken: 'test githubToken',
-      logLevel: LogLevel.Info,
-      outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-      packageManager: PackageManagerName.Npm,
-      prBodyGithubHost: 'github.test',
-      prTitle: 'test prTitle',
-      ignorePackages: ['@npm-update-package/example'],
-      prBodyNotes: 'test prBodyNotes',
-      reviewers: ['npm-update-package-bot']
-    }
-    createOptionsMock.mock.mockImplementation(() => expected)
+await it('initOptions uses CLI defaults when only a token is given', (context) => {
+  const { argv } = process
+  context.after(() => { process.argv = argv })
+  process.argv = [...argv.slice(0, 2), '--github-token', 'test-token']
 
-    const actual = initOptions()
+  const options = initOptions()
 
-    assert.deepStrictEqual(actual, expected)
-    assert.strictEqual(createOptionsMock.mock.callCount(), 1)
-    assert.deepStrictEqual(createOptionsMock.mock.calls.map(call => call.arguments), [
-      [cliOptions]
-    ])
-  })
+  assert.equal(options.githubToken, 'test-token')
+  assert.equal(options.logLevel, LogLevel.Info)
+  assert.equal(options.outdatedPrStrategy, OutdatedPullRequestStrategy.Recreate)
+  assert.equal(options.fetchReleaseNotes, true)
+  assert.equal(options.draftPr, false)
+  assert.deepEqual(options.dependencyTypes, Object.values(DependencyType))
 })
