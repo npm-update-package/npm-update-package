@@ -1,16 +1,106 @@
 name: test
-on: [pull_request]
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  actions: read
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         # https://nodejs.org/en/about/releases/
-        node-version: ['22', '24', '26']
+        node-version: ${{ fromJSON(github.event_name == 'push' && '["24"]' || '["22", "24", "26"]') }}
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
     - run: npm test
+      if: matrix.node-version != '24'
+    - run: npm run test:coverage
+      if: matrix.node-version == '24'
+    - name: Find base coverage
+      if: matrix.node-version == '24' && github.event_name == 'pull_request' && github.base_ref == 'master'
+      continue-on-error: true
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        baseline_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs" --method GET \
+          -f branch=master -f event=push -f status=success -f head_sha="$BASE_SHA" -F per_page=1 \
+          --jq '.workflow_runs[0].id // empty')
+        if [[ -n "$baseline_run" ]]; then
+          gh run download "$baseline_run" --repo "$GITHUB_REPOSITORY" --name test-coverage \
+            --dir "$RUNNER_TEMP/base-coverage"
+        fi
+    - name: Write coverage summary
+      if: matrix.node-version == '24'
+      run: |
+        jq --arg commit "$GITHUB_SHA" --arg node "$(node --version)" \
+          --arg c8 "$(node -p "require('c8/package.json').version")" \
+          --arg scripts "$(npm pkg get scripts.test scripts.test:coverage)" \
+          '{commit: $commit, environment: {node: $node, c8: $c8, scripts: ($scripts | fromjson)},
+            metrics: (.total | {lines: .lines.pct, branches: .branches.pct, functions: .functions.pct})}' \
+          coverage/coverage-summary.json > coverage/metrics.json
+        baseline="$RUNNER_TEMP/base-coverage/metrics.json"
+        if [[ ! -s "$baseline" ]]; then baseline=/dev/null; fi
+        jq -nr --slurpfile current coverage/metrics.json --slurpfile baseline "$baseline" \
+          --argjson pr "$([[ "$GITHUB_EVENT_NAME" == pull_request ]] && echo true || echo false)" \
+          -f .github/scripts/coverage-report.jq > coverage/summary.md
+        cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@v7
+      if: matrix.node-version == '24'
+      with:
+        name: test-coverage
+        path: |
+          coverage/metrics.json
+          coverage/summary.md
+        if-no-files-found: error
+        overwrite: true
+
+  comment-coverage:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency: coverage-comment-${{ github.event.pull_request.number }}
+    permissions:
+      pull-requests: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: test-coverage
+        path: ${{ runner.temp }}/test-coverage
+    - name: Update the pull request coverage comment
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        pr_revision=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state, .head.sha, .base.sha] | join(" ")')
+        if [[ "$pr_revision" != "open $PR_HEAD_SHA $PR_BASE_SHA" ]]; then exit 0; fi
+
+        body="$RUNNER_TEMP/coverage-comment.md"
+        {
+          printf '<!-- test-coverage -->\n\n'
+          cat "$RUNNER_TEMP/test-coverage/summary.md"
+          printf '\n[Workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+        } > "$body"
+
+        comments="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+        comment_id=$(gh api --paginate "$comments" --jq \
+          '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- test-coverage -->"))) | .id' | sed -n '1p')
+        if [[ -n "$comment_id" ]]; then
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F "body=@$body" > /dev/null
+        else
+          gh api --method POST "$comments" -F "body=@$body" > /dev/null
+        fi
