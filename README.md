@@ -4,6 +4,10 @@
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
+[![GitHub Actions line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnpm-update-package%2Fnpm-update-package%2Fcoverage-badge%2Fcoverage.json&label=GitHub%20Actions)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml?query=branch%3Amaster)
+[![Coveralls](https://img.shields.io/coverallsCoverage/github/npm-update-package/npm-update-package?branch=master&label=Coveralls)](https://coveralls.io/github/npm-update-package/npm-update-package?branch=master)
+[![Codecov](https://img.shields.io/codecov/c/github/npm-update-package/npm-update-package/master?label=Codecov)](https://app.codecov.io/gh/npm-update-package/npm-update-package/branch/master)
+[![SonarQube Cloud](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3Dnpm-update-package_npm-update-package%26metricKeys%3Dline_coverage%26branch%3Dmaster&query=%24.component.measures%5B0%5D.value&suffix=%25&label=SonarQube%20Cloud&color=blue)](https://sonarcloud.io/summary/new_code?id=npm-update-package_npm-update-package&branch=master)
 
 # npm-update-package
 
