@@ -4,6 +4,7 @@
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
+[![行カバレッジ](https://img.shields.io/coverallsCoverage/github/npm-update-package/npm-update-package?branch=master&label=line%20coverage)](https://coveralls.io/github/npm-update-package/npm-update-package?branch=master)
 
 # npm-update-package
 
