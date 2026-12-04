@@ -17,7 +17,7 @@
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
-- [⚙️ オプション](#-%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
+- [オプション](#%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
   - [`--assignees-sample-size`](#--assignees-sample-size)
@@ -46,7 +46,7 @@
 - [🙋 よくある質問](#-%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F)
   - [npm-update-package はどんなときに使えますか？](#npm-update-package-%E3%81%AF%E3%81%A9%E3%82%93%E3%81%AA%E3%81%A8%E3%81%8D%E3%81%AB%E4%BD%BF%E3%81%88%E3%81%BE%E3%81%99%E3%81%8B)
   - [プルリクエストで競合が発生したらどうすればよいですか？](#%E3%83%97%E3%83%AB%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%81%A7%E7%AB%B6%E5%90%88%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%97%E3%81%9F%E3%82%89%E3%81%A9%E3%81%86%E3%81%99%E3%82%8C%E3%81%B0%E3%82%88%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B)
-- [🧑‍💻 コントリビューション](#-%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3)
+- [コントリビューション](#%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -75,7 +75,7 @@ npx npm-update-package --github-token <github-token>
 npx npm-update-package@4 --github-token <github-token>
 ```
 
-## ⚙️ オプション
+## オプション
 
 CLI オプションで動作を変更できます。
 
@@ -605,6 +605,6 @@ Renovate を利用できない環境でも、npm パッケージの更新を自�
 
 手動での解消が難しい場合は、プルリクエストを閉じて npm-update-package を再実行してください。
 
-## 🧑‍💻 コントリビューション
+## コントリビューション
 
 開発時のチェック、内部の処理フロー、リリース手順は [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) を参照してください。
