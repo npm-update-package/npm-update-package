@@ -1,0 +1,38 @@
+name: coverage badge
+on:
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+    branches: [master]
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    concurrency: coverage-badge
+    permissions:
+      actions: read
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Prepare the coverage badge
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        run_id=$(gh run list -w test.yml -b master -e push -s success -L 1 --json databaseId --jq '.[0].databaseId')
+        gh run download "$run_id" -n test-coverage-node-26 -D "$RUNNER_TEMP/coverage"
+        mkdir badge
+        LC_ALL=C awk -F: '
+          /^LF:[0-9]+$/ { found += $2; found_records++ }
+          /^LH:[0-9]+$/ { hit += $2; hit_records++ }
+          END {
+            if (found <= 0 || found_records != hit_records || hit > found) exit 1
+            printf "{\"coverage\":\"%.2f%%\"}\n", 100 * hit / found
+          }
+        ' "$RUNNER_TEMP/coverage/coverage.lcov" > badge/coverage.json
+    - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+      with:
+        branch: coverage-badge
+        folder: badge
+        force: false
