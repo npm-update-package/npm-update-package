@@ -2,6 +2,53 @@
 
 # Contributing
 
+## Development
+
+Install dependencies from the lockfile, then run lint, tests, and build.
+
+```sh
+npm ci
+npm run release:check
+```
+
+## 🧱 Architecture
+
+The following shows the process flow of npm-update-package.
+
+```mermaid
+flowchart TD
+    start(["Start"]) --> options["Parse CLI options"]
+    options --> check["Check for dependency updates"]
+    check --> updates{"Updates available?"}
+    updates -->|No| current["Report that packages are up to date"]
+    current --> finish(["Finish"])
+    updates -->|Yes| remote["Read and parse the Git remote"]
+    remote --> valid{"Valid repository URL?"}
+    valid -->|No| abort(["Exit with an error"])
+    valid -->|Yes| state["Fetch repository, branches, and pull requests"]
+    state --> setup["Ensure the update label exists, select a package manager, and configure Git"]
+    setup --> nextPackage{"Another package to process?"}
+    nextPackage -->|No| results["Report created, skipped, and failed updates"]
+    results --> finish
+    nextPackage -->|Yes| branch{"Target branch already exists on the remote?"}
+    branch -->|Yes| skip["Record the update as skipped"]
+    branch -->|No| older{"Skip strategy and an older pull request exists?"}
+    older -->|Yes| skip
+    skip --> nextPackage
+    older -->|No| local["Create a temporary local branch"]
+    local --> update["Update the package and lockfile"]
+    update --> updated{"Update succeeded?"}
+    updated -->|No| failed["Record the failed update"]
+    failed --> cleanup["Restore the files, switch back, and remove the local branch"]
+    updated -->|Yes| push["Commit and push the changes"]
+    push --> pr["Create the pull request"]
+    pr --> recreate{"Recreate strategy?"}
+    recreate -->|Yes| close["Close older pull requests"]
+    close --> cleanup
+    recreate -->|No| cleanup
+    cleanup --> nextPackage
+```
+
 ## Releasing a new version
 
 ### Prepare the release pull request

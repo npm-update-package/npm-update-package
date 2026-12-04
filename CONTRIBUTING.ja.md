@@ -2,6 +2,53 @@
 
 # コントリビューションガイド
 
+## 開発方法
+
+ロックファイルに従って依存関係をインストールし、lint、テスト、ビルドを実行します。
+
+```sh
+npm ci
+npm run release:check
+```
+
+## 🧱 アーキテクチャ
+
+npm-update-package の処理の流れは次のとおりです。
+
+```mermaid
+flowchart TD
+    start(["開始"]) --> options["CLI オプションを解析する"]
+    options --> check["依存パッケージの更新を確認する"]
+    check --> updates{"更新できるパッケージがあるか"}
+    updates -->|いいえ| current["すべて最新であると表示する"]
+    current --> finish(["終了"])
+    updates -->|はい| remote["Git のリモート URL を取得して解析する"]
+    remote --> valid{"リポジトリの URL は有効か"}
+    valid -->|いいえ| abort(["エラーで終了"])
+    valid -->|はい| state["リポジトリ、ブランチ、プルリクエストを取得する"]
+    state --> setup["更新用ラベルを用意し、パッケージマネージャーを選択して Git を設定する"]
+    setup --> nextPackage{"処理するパッケージが残っているか"}
+    nextPackage -->|いいえ| results["作成・スキップ・失敗の結果を表示する"]
+    results --> finish
+    nextPackage -->|はい| branch{"更新用ブランチがリモートに存在するか"}
+    branch -->|はい| skip["スキップとして記録する"]
+    branch -->|いいえ| older{"skip 戦略で、古いプルリクエストがあるか"}
+    older -->|はい| skip
+    skip --> nextPackage
+    older -->|いいえ| local["一時的なローカルブランチを作成する"]
+    local --> update["パッケージとロックファイルを更新する"]
+    update --> updated{"更新に成功したか"}
+    updated -->|いいえ| failed["更新失敗として記録する"]
+    failed --> cleanup["ファイルを復元し、元のブランチへ戻って一時ブランチを削除する"]
+    updated -->|はい| push["変更をコミットしてプッシュする"]
+    push --> pr["プルリクエストを作成する"]
+    pr --> recreate{"recreate 戦略か"}
+    recreate -->|はい| close["古いプルリクエストを閉じる"]
+    close --> cleanup
+    recreate -->|いいえ| cleanup
+    cleanup --> nextPackage
+```
+
 ## 新しいバージョンをリリースする
 
 ### リリース用のプルリクエストを準備する
