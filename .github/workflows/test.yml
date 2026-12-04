@@ -4,7 +4,6 @@ on:
   push:
     branches: [master]
 permissions:
-  actions: read
   contents: read
 jobs:
   test:
@@ -21,10 +20,7 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
-    - run: npm test
-      if: matrix.node-version != '24'
-    - run: npm run test:coverage
-      if: matrix.node-version == '24'
+    - run: npm run ${{ matrix.node-version == '24' && 'test:coverage' || 'test' }}
     - name: Record coverage environment
       if: matrix.node-version == '24'
       run: |
@@ -33,28 +29,6 @@ jobs:
           node -p "require('c8/package.json').version"
           npm pkg get scripts.test scripts.test:coverage
         } > coverage/environment.txt
-    - name: Find the base coverage run
-      id: base-run
-      if: matrix.node-version == '24' && github.event_name == 'pull_request' && github.base_ref == 'master'
-      continue-on-error: true
-      env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs" --method GET \
-          -f branch=master -f event=push -f status=success -f head_sha="$BASE_SHA" -F per_page=1 \
-          --jq '.workflow_runs[0].id // empty')
-        echo "id=$run_id" >> "$GITHUB_OUTPUT"
-    - name: Download base coverage
-      id: base-coverage
-      if: steps.base-run.outputs.id != ''
-      continue-on-error: true
-      uses: actions/download-artifact@v8
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ steps.base-run.outputs.id }}
-        name: test-coverage
-        path: coverage/base
     - uses: actions/upload-artifact@v7
       if: matrix.node-version == '24'
       with:
@@ -62,43 +36,12 @@ jobs:
         path: |
           coverage/coverage-summary.json
           coverage/environment.txt
-          ${{ steps.base-coverage.outcome == 'success' && 'coverage/base' || '' }}
         if-no-files-found: error
         overwrite: true
 
   report-coverage:
     needs: test
-    runs-on: ubuntu-latest
-    concurrency: coverage-report-${{ github.event.pull_request.number || github.run_id }}
     permissions:
+      actions: read
       pull-requests: write
-    steps:
-    - uses: actions/download-artifact@v8
-      with:
-        name: test-coverage
-        path: coverage
-    - name: Check whether to post a PR comment
-      id: comment
-      if: >-
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.actor != 'dependabot[bot]'
-      env:
-        GH_TOKEN: ${{ github.token }}
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      run: |
-        pr_revision=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state, .head.sha, .base.sha] | join(" ")')
-        if [[ "$pr_revision" == "open $PR_HEAD_SHA $PR_BASE_SHA" ]]; then
-          echo "enabled=true" >> "$GITHUB_OUTPUT"
-        fi
-    - name: Report test coverage
-      uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
-      with:
-        file-coverage-mode: none
-        json-summary-compare-path: >-
-          ${{ hashFiles('coverage/base/coverage-summary.json') != '' &&
-              hashFiles('coverage/environment.txt') == hashFiles('coverage/base/environment.txt') &&
-              'coverage/base/coverage-summary.json' || '' }}
-        comment-on: ${{ steps.comment.outputs.enabled == 'true' && 'pr' || 'none' }}
+    uses: ./.github/workflows/report-test-coverage.yml
