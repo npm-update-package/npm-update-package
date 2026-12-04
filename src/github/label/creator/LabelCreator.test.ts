@@ -1,135 +1,54 @@
-import assert from 'node:assert'
+import assert from 'node:assert/strict'
 import {
-  afterEach,
   describe,
   it,
-  mock
+  type TestContext
 } from 'node:test'
-import type { GitRepository } from '../../../git/GitRepository.js'
-import { isNotFoundError } from '../../errors/NotFoundError.js'
-import type {
-  GitHub,
-  Label
-} from '../../GitHub.js'
+import { RequestError } from '@octokit/request-error'
+import { GitRepository } from '../../../git/GitRepository.js'
+import type { GitHub } from '../../GitHub.js'
 import { LabelCreator } from './LabelCreator.js'
 
+const label = { name: 'npm-update-package', description: 'Package updates', color: 'A00F21' }
+const repository = { owner: 'example', repo: 'project' }
+
+const setup = ({ mock }: TestContext) => {
+  const gitRepo = GitRepository.of('https://github.com/example/project')
+  assert.ok(gitRepo)
+  const fetchLabel = mock.fn<GitHub['fetchLabel']>()
+  const createLabel = mock.fn<GitHub['createLabel']>()
+  const github = { fetchLabel, createLabel } as unknown as GitHub
+  return { creator: new LabelCreator({ github, gitRepo }), fetchLabel, createLabel }
+}
+
 await describe('LabelCreator', async () => {
-  // TODO: Activate when mock.module can use.
-  await describe.skip('create', async () => {
-    const isNotFoundErrorMock = mock.fn(isNotFoundError)
-    const createLabelMock = mock.fn<GitHub['createLabel']>()
-    const fetchLabelMock = mock.fn<GitHub['fetchLabel']>()
-    const github = {
-      createLabel: createLabelMock,
-      fetchLabel: fetchLabelMock
-    } as unknown as GitHub
-    const gitRepo = {
-      owner: 'npm-update-package',
-      name: 'example'
-    } as unknown as GitRepository
-    const labelCreator = new LabelCreator({
-      github,
-      gitRepo
-    })
+  await it('preserves an existing label', async (context) => {
+    const { creator, fetchLabel, createLabel } = setup(context)
+    fetchLabel.mock.mockImplementation(async () => ({ ...label, id: 1, node_id: 'node', url: 'https://api.github.com/label', default: false }))
 
-    afterEach(() => {
-      isNotFoundErrorMock.mock.resetCalls()
-      createLabelMock.mock.resetCalls()
-      fetchLabelMock.mock.resetCalls()
-    })
+    await creator.create(label)
 
-    await it('does not create label if it already exists', async () => {
-      fetchLabelMock.mock.mockImplementation(async () => await Promise.resolve({
-        name: 'npm-update-package'
-      } as unknown as Label))
+    assert.deepEqual(fetchLabel.mock.calls.map(call => call.arguments), [[{ ...repository, name: label.name }]])
+    assert.equal(createLabel.mock.callCount(), 0)
+  })
 
-      await labelCreator.create({
-        name: 'npm-update-package',
-        description: 'Created by npm-update-package',
-        color: 'A00F21'
-      })
+  await it('creates the label when GitHub returns 404', async (context) => {
+    const { creator, fetchLabel, createLabel } = setup(context)
+    fetchLabel.mock.mockImplementation(() => Promise.reject(new RequestError('Not found', 404, {
+      request: { method: 'GET', url: 'https://api.github.com/label', headers: {} }
+    })))
 
-      assert.strictEqual(fetchLabelMock.mock.callCount(), 1)
-      assert.deepStrictEqual(fetchLabelMock.mock.calls.map(call => call.arguments), [
-        [
-          {
-            owner: gitRepo.owner,
-            repo: gitRepo.name,
-            name: 'npm-update-package'
-          }
-        ]
-      ])
-      assert.strictEqual(isNotFoundErrorMock.mock.callCount(), 0)
-      assert.strictEqual(createLabelMock.mock.callCount(), 0)
-    })
+    await creator.create(label)
 
-    await it('creates label if it does not exist', async () => {
-      const error = new Error('error')
-      fetchLabelMock.mock.mockImplementation(async () => await Promise.reject(error))
-      isNotFoundErrorMock.mock.mockImplementation(async () => await Promise.resolve(true))
+    assert.deepEqual(createLabel.mock.calls.map(call => call.arguments), [[{ ...repository, ...label }]])
+  })
 
-      await labelCreator.create({
-        name: 'npm-update-package',
-        description: 'Created by npm-update-package',
-        color: 'A00F21'
-      })
+  await it('propagates an unexpected fetch error without creating a label', async (context) => {
+    const { creator, fetchLabel, createLabel } = setup(context)
+    const error = new Error('request failed')
+    fetchLabel.mock.mockImplementation(() => Promise.reject(error))
 
-      assert.strictEqual(fetchLabelMock.mock.callCount(), 1)
-      assert.deepStrictEqual(fetchLabelMock.mock.calls.map(call => call.arguments), [
-        [
-          {
-            owner: gitRepo.owner,
-            repo: gitRepo.name,
-            name: 'npm-update-package'
-          }
-        ]
-      ])
-      assert.strictEqual(isNotFoundErrorMock.mock.callCount(), 1)
-      assert.deepStrictEqual(isNotFoundErrorMock.mock.calls.map(call => call.arguments), [
-        [error]
-      ])
-      assert.strictEqual(createLabelMock.mock.callCount(), 1)
-      assert.deepStrictEqual(createLabelMock.mock.calls.map(call => call.arguments), [
-        [
-          {
-            owner: gitRepo.owner,
-            repo: gitRepo.name,
-            name: 'npm-update-package',
-            description: 'Created by npm-update-package',
-            color: 'A00F21'
-          }
-        ]
-      ])
-    })
-
-    await it('throws error if it occurred when fetching label', async () => {
-      const error = new Error('error')
-      fetchLabelMock.mock.mockImplementation(async () => await Promise.reject(error))
-      isNotFoundErrorMock.mock.mockImplementation(async () => await Promise.resolve(false))
-
-      assert.throws(async () => {
-        await labelCreator.create({
-          name: 'npm-update-package',
-          description: 'Created by npm-update-package',
-          color: 'A00F21'
-        })
-      }, error)
-
-      assert.strictEqual(fetchLabelMock.mock.callCount(), 1)
-      assert.deepStrictEqual(fetchLabelMock.mock.calls.map(call => call.arguments), [
-        [
-          {
-            owner: gitRepo.owner,
-            repo: gitRepo.name,
-            name: 'npm-update-package'
-          }
-        ]
-      ])
-      assert.strictEqual(isNotFoundErrorMock.mock.callCount(), 1)
-      assert.deepStrictEqual(isNotFoundErrorMock.mock.calls.map(call => call.arguments), [
-        [error]
-      ])
-      assert.strictEqual(createLabelMock.mock.callCount(), 0)
-    })
+    await assert.rejects(creator.create(label), error)
+    assert.equal(createLabel.mock.callCount(), 0)
   })
 })
