@@ -79,15 +79,15 @@ export class GitHub {
     owner: string
     repo: string
     name: string
-    description?: string
-    color?: string
+    description?: string | undefined
+    color?: string | undefined
   }): Promise<void> {
     await this.octokit.issues.createLabel({
       owner,
       repo,
       name,
-      description,
-      color
+      ...(description !== undefined && { description }),
+      ...(color !== undefined && { color })
     })
   }
 
@@ -115,7 +115,7 @@ export class GitHub {
       head: headBranch,
       title,
       body,
-      draft
+      ...(draft !== undefined && { draft })
     })
     return data
   }

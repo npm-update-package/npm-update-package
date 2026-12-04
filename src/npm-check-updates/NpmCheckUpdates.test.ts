@@ -68,7 +68,10 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
   name: 'test-project',
   version: '1.0.0',
   dependencies: { 'production-package': '^1.0.0' },
-  devDependencies: { 'development-package': '1.0.0' },
+  devDependencies: {
+    'development-package': '1.0.0',
+    'production-package': '^9.0.0'
+  },
   peerDependencies: { 'peer-package': '1.0.0' },
   bundledDependencies: { 'bundled-package': '1.0.0' },
   optionalDependencies: { 'optional-package': '1.0.0' }

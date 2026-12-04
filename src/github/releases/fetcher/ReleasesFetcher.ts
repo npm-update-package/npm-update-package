@@ -65,6 +65,8 @@ export class ReleasesFetcher {
         url
       }
     }
+
+    return undefined
   }
 
   private async fetchReleasesByTags ({

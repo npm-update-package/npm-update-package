@@ -24,7 +24,7 @@ export class ReviewersAdder {
   }: {
     pullNumber: number
     reviewers: string[]
-    size?: number
+    size?: number | undefined
   }): Promise<void> {
     await this.github.requestReviewers({
       owner: this.gitRepo.owner,

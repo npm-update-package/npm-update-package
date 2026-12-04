@@ -13,4 +13,6 @@ export const compareSemVers = (version1: SemVer, version2: SemVer): SemVerLevel 
   if (version1.patch !== version2.patch) {
     return SemVerLevel.Patch
   }
+
+  return undefined
 }

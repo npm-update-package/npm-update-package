@@ -10,7 +10,7 @@ export class PackageDiffsSectionCreator {
     gitRepo
   }: {
     outdatedPackage: OutdatedPackage
-    gitRepo?: GitRepository
+    gitRepo?: GitRepository | undefined
   }): string {
     const packageName = outdatedPackage.name
     const currentVersion = outdatedPackage.currentVersion.version

@@ -23,7 +23,7 @@ await describe('PackageDiffsSectionCreator', async () => {
         dependencyType: DependencyType.Dependencies
       }
       const inputs: Array<{
-        gitRepo?: GitRepository
+        gitRepo: GitRepository | undefined
         expected: string
       }> = [
         // Repository does not exist

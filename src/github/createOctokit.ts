@@ -8,7 +8,7 @@ export const createOctokit = ({
   token
 }: {
   host: string
-  token?: string
+  token?: string | undefined
 }): Octokit => {
   const userAgent = `${pkg.name}/${pkg.version}`
 

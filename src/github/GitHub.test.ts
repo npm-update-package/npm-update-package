@@ -25,16 +25,18 @@ const createPullRequests = (start: number, end: number): PullRequest[] => {
 }
 
 await describe('GitHub', async () => {
+  type RequestHandler<T extends (...args: never[]) => unknown> = (...args: Parameters<T>) => ReturnType<T>
+
   const gitDeleteRefMock = mock.fn<Octokit['git']['deleteRef']>()
   const issuesAddAssigneesMock = mock.fn<Octokit['issues']['addAssignees']>()
   const issuesAddLabelsMock = mock.fn<Octokit['issues']['addLabels']>()
   const issuesCreateLabelMock = mock.fn<Octokit['issues']['createLabel']>()
-  const issuesGetLabelMock = mock.fn<Octokit['issues']['getLabel']>()
-  const pullsCreateMock = mock.fn<Octokit['pulls']['create']>()
+  const issuesGetLabelMock = mock.fn<RequestHandler<Octokit['issues']['getLabel']>>()
+  const pullsCreateMock = mock.fn<RequestHandler<Octokit['pulls']['create']>>()
   const pullsListMock = mock.fn<Octokit['pulls']['list']>()
   const pullsRequestReviewersMock = mock.fn<Octokit['pulls']['requestReviewers']>()
   const pullsUpdateMock = mock.fn<Octokit['pulls']['update']>()
-  const reposGetMock = mock.fn<Octokit['repos']['get']>()
+  const reposGetMock = mock.fn<RequestHandler<Octokit['repos']['get']>>()
   const reposListBranchesMock = mock.fn<Octokit['repos']['listBranches']>()
   const octokit = {
     git: {
