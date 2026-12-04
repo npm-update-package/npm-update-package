@@ -15,9 +15,6 @@
     }
   },
   "src/git/GitTransaction.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
     "unicorn/consistent-class-member-order": {
       "count": 1
     }
@@ -154,13 +151,10 @@
   },
   "src/main.ts": {
     "sonarjs/todo-tag": {
-      "count": 2
+      "count": 1
     }
   },
   "src/npm-check-updates/NpmCheckUpdates.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
     "unicorn/consistent-class-member-order": {
       "count": 1
     },
@@ -239,25 +233,16 @@
     }
   },
   "src/outdated-package-processor/create/Create.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
   },
   "src/outdated-package-processor/recreate/Recreate.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
   },
   "src/outdated-package-processor/skip/Skip.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
     "unicorn/no-return-array-push": {
       "count": 1
     }
@@ -358,11 +343,6 @@
   },
   "src/semver/compareSemVers.test.ts": {
     "no-void": {
-      "count": 1
-    }
-  },
-  "src/terminal/Terminal.ts": {
-    "sonarjs/todo-tag": {
       "count": 1
     }
   },
