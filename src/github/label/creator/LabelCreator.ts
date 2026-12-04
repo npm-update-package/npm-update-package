@@ -52,8 +52,8 @@ export class LabelCreator {
     color
   }: {
     name: string
-    description?: string
-    color?: string
+    description?: string | undefined
+    color?: string | undefined
   }): Promise<void> {
     await this.github.createLabel({
       owner: this.gitRepo.owner,

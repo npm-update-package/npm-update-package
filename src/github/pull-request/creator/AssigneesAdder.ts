@@ -24,7 +24,7 @@ export class AssigneesAdder {
   }: {
     issueNumber: number
     assignees: string[]
-    size?: number
+    size?: number | undefined
   }): Promise<void> {
     await this.github.addAssignees({
       owner: this.gitRepo.owner,

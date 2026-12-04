@@ -15,7 +15,5 @@ export const extractPullRequestMetadata = (pullRequestBody: string): PullRequest
 
   const metadata: unknown = JSON.parse(json)
 
-  if (isPullRequestMetadata(metadata)) {
-    return metadata
-  }
+  return isPullRequestMetadata(metadata) ? metadata : undefined
 }

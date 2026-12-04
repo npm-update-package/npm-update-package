@@ -17,19 +17,21 @@ export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
   async check (): Promise<OutdatedPackage[]> {
-    const dep = createDepOptionValue(this.options.dependencyTypes)
+    const { packageManager, dependencyTypes, ignorePackages } = this.options
+    const dep = createDepOptionValue(dependencyTypes)
     logger.trace(`dep=${dep}`)
     return await this.run({
-      packageManager: this.options.packageManager,
+      ...(packageManager !== undefined && { packageManager }),
       jsonUpgraded: true,
       dep,
-      reject: this.options.ignorePackages
+      ...(ignorePackages !== undefined && { reject: ignorePackages })
     })
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
+    const { packageManager } = this.options
     return await this.run({
-      packageManager: this.options.packageManager,
+      ...(packageManager !== undefined && { packageManager }),
       jsonUpgraded: true,
       filter: outdatedPackage.name,
       upgrade: true
@@ -111,6 +113,8 @@ export class NpmCheckUpdates {
     } else if (optionalDependencies?.[packageName] !== undefined) {
       return optionalDependencies[packageName]
     }
+
+    return undefined
   }
 
   private extractDependencyType (pkg: PackageMetadata, packageName: string): DependencyType | undefined {
@@ -127,5 +131,7 @@ export class NpmCheckUpdates {
     } else if (optionalDependencies?.[packageName] !== undefined) {
       return DependencyType.OptionalDependencies
     }
+
+    return undefined
   }
 }

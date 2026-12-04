@@ -1,9 +1,9 @@
 {
   "extends": [
-    "@tsconfig/bases/node20"
+    "@tsconfig/bases/node20",
+    "@tsconfig/bases/strictest"
   ],
   "compilerOptions": {
-    "noUncheckedIndexedAccess": true,
     "resolveJsonModule": true
   }
 }
