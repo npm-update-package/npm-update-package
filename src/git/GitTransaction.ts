@@ -1,7 +1,6 @@
 import { logger } from '../logger/logger.js'
 import type { Git } from './Git.js'
 
-// TODO: Add test
 export class GitTransaction {
   private readonly git: Git
   private readonly branchName: string

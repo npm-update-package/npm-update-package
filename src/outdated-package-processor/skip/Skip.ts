@@ -18,7 +18,6 @@ import { logger } from '../../logger/logger.js'
 import type { PackageManager } from '../../package-manager/PackageManager.js'
 import type { OutdatedPackageProcessor } from '../OutdatedPackageProcessor.js'
 
-// TODO: Add test
 export class Skip implements OutdatedPackageProcessor {
   private readonly git: Git
   private readonly packageManager: PackageManager

@@ -1,6 +1,5 @@
 import { execa } from 'execa'
 
-// TODO: Add test
 export class Terminal {
   async run (
     command: string,

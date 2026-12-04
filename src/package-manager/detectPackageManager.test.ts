@@ -1,62 +1,49 @@
-import assert from 'node:assert'
+import assert from 'node:assert/strict'
 import {
-  afterEach,
+  mkdtemp,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
+import {
   describe,
   it,
-  mock
+  type TestContext
 } from 'node:test'
-import { canReadWrite } from '../file/canReadWrite.js'
 import { detectPackageManager } from './detectPackageManager.js'
 import { PackageManagerName } from './PackageManagerName.js'
 
-// TODO: Activate when mock.module can use.
-await describe.skip('detectPackageManager', async () => {
-  const canReadWriteMock = mock.fn(canReadWrite)
+const setup = async (context: TestContext) => {
+  const originalDirectory = process.cwd()
+  const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-locks-'))
+  context.after(async () => {
+    process.chdir(originalDirectory)
+    await rm(directory, { recursive: true, force: true })
+  })
+  process.chdir(directory)
+}
 
-  afterEach(() => {
-    canReadWriteMock.mock.resetCalls()
+await describe('detectPackageManager', async () => {
+  await it('prefers npm when both lock files exist', async (context) => {
+    await setup(context)
+    await writeFile('package-lock.json', '{}')
+    await writeFile('yarn.lock', '')
+
+    assert.equal(await detectPackageManager(), PackageManagerName.Npm)
   })
 
-  await it('returns PackageManagerName.Npm if package-lock.json exists', async () => {
-    // eslint-disable-next-line unicorn/consistent-function-scoping
-    const canReadWriteMockImplementation: typeof canReadWrite = async (path) => await Promise.resolve(path === 'package-lock.json')
-    canReadWriteMock.mock.mockImplementation(canReadWriteMockImplementation)
+  await it('selects Yarn when its lock file is the only one', async (context) => {
+    await setup(context)
+    await writeFile('yarn.lock', '')
 
-    const actual = await detectPackageManager()
-
-    assert.strictEqual(actual, PackageManagerName.Npm)
-    assert.strictEqual(canReadWriteMock.mock.callCount(), 1)
-    assert.deepStrictEqual(canReadWriteMock.mock.calls.map(call => call.arguments), [
-      ['package-lock.json']
-    ])
+    assert.equal(await detectPackageManager(), PackageManagerName.Yarn)
   })
 
-  await it('returns PackageManagerName.Yarn if package-lock.json does not exist and yarn.lock exists', async () => {
-    // eslint-disable-next-line unicorn/consistent-function-scoping
-    const canReadWriteMockImplementation: typeof canReadWrite = async (path) => await Promise.resolve(path === 'yarn.lock')
-    canReadWriteMock.mock.mockImplementation(canReadWriteMockImplementation)
+  await it('rejects a project without a lock file', async (context) => {
+    await setup(context)
 
-    const actual = await detectPackageManager()
-
-    assert.strictEqual(actual, PackageManagerName.Yarn)
-    assert.strictEqual(canReadWriteMock.mock.callCount(), 2)
-    assert.deepStrictEqual(canReadWriteMock.mock.calls.map(call => call.arguments), [
-      ['package-lock.json'],
-      ['yarn.lock']
-    ])
-  })
-
-  await it('throws error if no lock file exists', async () => {
-    // eslint-disable-next-line unicorn/consistent-function-scoping
-    const canReadWriteMockImplementation: typeof canReadWrite = async (path) => await Promise.resolve(false)
-    canReadWriteMock.mock.mockImplementation(canReadWriteMockImplementation)
-
-    assert.throws(async () => await detectPackageManager(), Error)
-
-    assert.strictEqual(canReadWriteMock.mock.callCount(), 2)
-    assert.deepStrictEqual(canReadWriteMock.mock.calls.map(call => call.arguments), [
-      ['package-lock.json'],
-      ['yarn.lock']
-    ])
+    await assert.rejects(detectPackageManager(), { message: 'No lock file exists.' })
   })
 })
