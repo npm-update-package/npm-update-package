@@ -4,6 +4,7 @@
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
+[![カバレッジ](https://img.shields.io/codecov/c/github/npm-update-package/npm-update-package/master?label=coverage)](https://app.codecov.io/gh/npm-update-package/npm-update-package/branch/master)
 
 # npm-update-package
 
