@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "release:check": "npm-run-all lint test build",
     "test": "glob -c 'node --test --import tsx/esm' 'src/**/*.test.ts'",
-    "test:coverage": "c8 --all --include='src/**/*.ts' --exclude='src/**/*.test.ts' --reporter=text --reporter=json-summary npm test"
+    "test:coverage": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include='src/**/*.ts' --test-coverage-exclude='src/**/*.test.ts' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov 'src/**/*.test.ts'"
   },
   "bin": "dist/src/bin/npm-update-package.js",
   "engines": {
@@ -40,7 +40,6 @@
     "@types/node": "20.14.12",
     "@types/parse-github-url": "1.0.3",
     "@types/semver": "7.7.1",
-    "c8": "12.0.0",
     "eslint": "10.16.0",
     "eslint-config-lodash": "5.0.0",
     "glob": "11.1.0",

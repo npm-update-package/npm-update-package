@@ -4,7 +4,6 @@ on:
   push:
     branches: [master]
 permissions:
-  actions: read
   contents: read
 jobs:
   test:
@@ -22,45 +21,10 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
     - run: npm run ${{ matrix.node-version == '24' && 'test:coverage' || 'test' }}
-    - name: Record coverage environment
-      if: matrix.node-version == '24'
-      run: |
-        {
-          node --version
-          node -p "require('c8/package.json').version"
-          npm pkg get scripts.test scripts.test:coverage
-        } > coverage/environment.txt
     - uses: actions/upload-artifact@v7
       if: matrix.node-version == '24'
       with:
         name: test-coverage
-        path: |
-          coverage/coverage-summary.json
-          coverage/environment.txt
+        path: coverage.lcov
         if-no-files-found: error
         overwrite: true
-
-    - name: Download base coverage
-      id: base-coverage
-      if: matrix.node-version == '24' && github.event_name == 'pull_request' && github.base_ref == 'master'
-      continue-on-error: true
-      env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        run_id=$(gh run list --repo "$GITHUB_REPOSITORY" -w test.yml -b master -e push -s success -c "$BASE_SHA" \
-          -L 1 --json databaseId --jq '.[0].databaseId // empty')
-        if [[ -n "$run_id" ]]; then
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n test-coverage -D coverage/base
-        fi
-    - name: Report test coverage
-      if: matrix.node-version == '24'
-      uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
-      with:
-        file-coverage-mode: none
-        json-summary-compare-path: >-
-          ${{ steps.base-coverage.outcome == 'success' &&
-              hashFiles('coverage/base/coverage-summary.json') != '' &&
-              hashFiles('coverage/environment.txt') == hashFiles('coverage/base/environment.txt') &&
-              'coverage/base/coverage-summary.json' || '' }}
-        comment-on: none
