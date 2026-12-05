@@ -9,7 +9,6 @@ import type { Options } from '../options/Options.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { compareSemVers } from '../semver/compareSemVers.js'
 import { SemVer } from '../semver/SemVer.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
@@ -57,7 +56,7 @@ export class NpmCheckUpdates {
     }
 
     // Run npm-check-updates
-    const result = await run({ ...options, packageManager: PackageManagerName.Npm })
+    const result = await run({ ...options, packageManager: 'npm' })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {

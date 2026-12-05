@@ -51,8 +51,8 @@ export const main = async (options: Options): Promise<void> => {
 
   const terminal = new Terminal()
   const packageManager = new Npm(terminal)
-  if (options.packageManager === undefined && !await canReadWrite(packageManager.lockFile)) {
-    throw new Error('No lock file exists.')
+  if (!await canReadWrite(packageManager.lockFile)) {
+    throw new Error('A readable and writable package-lock.json is required to update dependencies.')
   }
 
   const git = new Git(terminal)

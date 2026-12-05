@@ -4,7 +4,6 @@ import { it } from 'node:test'
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { cliOptions } from './cliOptions.js'
 import { createOptions } from './createOptions.js'
 import type { Options } from './Options.js'
@@ -46,8 +45,6 @@ await it('createOptions parses explicit CLI values', (context) => {
     'debug',
     '--outdated-pr-strategy',
     'create',
-    '--package-manager',
-    'npm',
     '--pr-body-github-host',
     'github.example',
     '--pr-body-notes',
@@ -81,7 +78,6 @@ await it('createOptions parses explicit CLI values', (context) => {
     ignorePackages: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
-    packageManager: PackageManagerName.Npm,
     prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
     prTitle: 'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',

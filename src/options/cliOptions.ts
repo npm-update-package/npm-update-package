@@ -1,7 +1,6 @@
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import type { CLIOption } from './CLIOption.js'
 import { OptionType } from './OptionType.js'
 
@@ -123,13 +122,6 @@ export const cliOptions: CLIOption[] = [
       OutdatedPullRequestStrategy.Skip
     ],
     default: OutdatedPullRequestStrategy.Recreate
-  },
-  {
-    name: 'package-manager',
-    description: 'Package manager of your project (npm only)',
-    type: OptionType.String,
-    required: false,
-    choices: [PackageManagerName.Npm]
   },
   {
     name: 'pr-body-github-host',

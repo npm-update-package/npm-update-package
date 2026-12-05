@@ -33,7 +33,6 @@
   - [`--ignore-packages`](#--ignore-packages)
   - [`--log-level`](#--log-level)
   - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--package-manager`](#--package-manager)
   - [`--pr-body-github-host`](#--pr-body-github-host)
   - [`--pr-body-notes`](#--pr-body-notes)
   - [`--pr-title`](#--pr-title)
@@ -57,7 +56,7 @@
 - npm
 - Git
 
-Yarn プロジェクトから移行する場合は、ワークフローを npm に切り替え、`package-lock.json` をコミットし、`yarn.lock` と `--package-manager yarn` を削除してください。`packageManager` フィールドで Yarn を宣言している場合は、その指定も更新してください。
+既存のワークフローから `--package-manager` 引数を削除してください。Yarn プロジェクトから移行する場合は、ワークフローを npm に切り替え、`package-lock.json` をコミットし、`yarn.lock` を削除してください。`packageManager` フィールドで Yarn を宣言している場合は、その指定も更新してください。
 
 ## 🌐 対応プラットフォーム
 
@@ -361,15 +360,6 @@ npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
 ```
-
-### `--package-manager`
-
-依存関係の確認と更新に npm を使います。このオプションは省略でき、指定できる値は `npm` です。
-
-|項目|値|
-|---|---|
-|型|string|
-|必須|❌|
 
 ### `--pr-body-github-host`
 

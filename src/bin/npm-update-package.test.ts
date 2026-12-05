@@ -33,13 +33,13 @@ await describe('npm-update-package CLI', async () => {
     assert.match(result.stderr, /Failed to parse command-line options/)
   })
 
-  await it('rejects an explicit Yarn option', async () => {
+  await it('rejects the removed package manager option', async () => {
     const result = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token', '--package-manager', 'yarn'
+      ...cliArgs, '--github-token', 'test-token', '--package-manager', 'npm'
     ], { reject: false })
 
     assert.equal(result.exitCode, 1)
-    assert.match(result.stderr, /Allowed choices are npm/)
+    assert.match(result.stderr, /unknown option '--package-manager'/)
   })
 
   for (const lockfiles of [['yarn.lock'], ['yarn.lock', 'package-lock.json']]) {
@@ -52,7 +52,7 @@ await describe('npm-update-package CLI', async () => {
       }
 
       const result = await execa(process.execPath, [
-        ...cliArgs, '--github-token', 'test-token', '--package-manager', 'npm'
+        ...cliArgs, '--github-token', 'test-token'
       ], { cwd: directory, reject: false })
 
       assert.equal(result.exitCode, 1)
@@ -85,7 +85,7 @@ await describe('npm-update-package CLI', async () => {
     await writeFile(path.join(directory, 'package.json'), JSON.stringify({ name: 'test-project', version: '1.0.0' }))
 
     const { stdout } = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token', '--package-manager', 'npm'
+      ...cliArgs, '--github-token', 'test-token'
     ], { cwd: directory })
 
     assert.match(stdout, /Start npm-update-package/)

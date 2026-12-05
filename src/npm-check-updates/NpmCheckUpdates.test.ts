@@ -20,7 +20,6 @@ import { LogLevel } from '../logger/LogLevel.js'
 import type { Options } from '../options/Options.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
@@ -46,7 +45,6 @@ const options: Options = {
   ignorePackages: ['ignored-package'],
   logLevel: LogLevel.Off,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  packageManager: PackageManagerName.Npm,
   prBodyGithubHost: 'github.com',
   prTitle: 'Update {{{packageName}}}'
 }
@@ -94,7 +92,7 @@ await describe('NpmCheckUpdates', async () => {
     const result = await checker.check()
 
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
-      packageManager: PackageManagerName.Npm,
+      packageManager: 'npm',
       jsonUpgraded: true,
       dep: 'prod,dev,peer,bundle,optional',
       reject: ['ignored-package']
@@ -137,20 +135,17 @@ await describe('NpmCheckUpdates', async () => {
 
     assert.deepEqual(await checker.update(outdatedPackage), [outdatedPackage])
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
-      packageManager: PackageManagerName.Npm,
+      packageManager: 'npm',
       jsonUpgraded: true,
       filter: outdatedPackage.name,
       upgrade: true
     }]])
   })
 
-  await it('uses npm by default and returns an empty list when there are no upgrades', async () => {
+  await it('returns an empty list when there are no upgrades', async () => {
     run.mock.mockImplementation(async () => ({}))
 
-    const defaultOptions = { ...options }
-    delete defaultOptions.packageManager
-    assert.deepEqual(await new NpmCheckUpdates(defaultOptions).check(), [])
-    assert.equal(run.mock.calls[0]?.arguments[0]?.packageManager, PackageManagerName.Npm)
+    assert.deepEqual(await checker.check(), [])
   })
 
   await it('rejects output that is not a dependency-version map', async () => {

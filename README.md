@@ -33,7 +33,6 @@
   - [`--ignore-packages`](#--ignore-packages)
   - [`--log-level`](#--log-level)
   - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--package-manager`](#--package-manager)
   - [`--pr-body-github-host`](#--pr-body-github-host)
   - [`--pr-body-notes`](#--pr-body-notes)
   - [`--pr-title`](#--pr-title)
@@ -57,7 +56,7 @@
 - npm
 - Git
 
-To migrate a Yarn project, switch its workflow to npm, commit `package-lock.json`, and remove `yarn.lock` and any `--package-manager yarn` argument. Update the `packageManager` field if it declares Yarn.
+Remove any `--package-manager` argument from existing workflows. To migrate a Yarn project, switch its workflow to npm, commit `package-lock.json`, and remove `yarn.lock`. Update the `packageManager` field if it declares Yarn.
 
 ## 🌐 Supported platforms
 
@@ -361,15 +360,6 @@ npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
 ```
-
-### `--package-manager`
-
-Use npm for dependency checks and updates. This option is optional and accepts `npm`.
-
-|Name|Value|
-|---|---|
-|type|string|
-|required|❌|
 
 ### `--pr-body-github-host`
 

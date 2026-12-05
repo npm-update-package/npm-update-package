@@ -21,7 +21,6 @@ import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPullRequestStrategy } from './outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from './package-json/DependencyType.js'
-import { PackageManagerName } from './package-manager/PackageManagerName.js'
 import { SemVer } from './semver/SemVer.js'
 import { SemVerLevel } from './semver/SemVerLevel.js'
 import { Terminal } from './terminal/Terminal.js'
@@ -37,7 +36,6 @@ const options: Options = {
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  packageManager: PackageManagerName.Npm,
   prBodyGithubHost: 'github.com',
   prTitle: 'Update {{{packageName}}}'
 }
