@@ -1,0 +1,30 @@
+name: doctoc
+on:
+  push:
+    paths:
+      - README.md
+      - README.ja.md
+      - package-lock.json
+      - .github/workflows/doctoc.yml
+permissions:
+  contents: write
+jobs:
+  doctoc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci
+      - run: npm run doctoc
+      - name: Commit updated tables of contents
+        run: |
+          git add -- README.md README.ja.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: Update TOC'
+          git push origin "HEAD:$GITHUB_REF"
