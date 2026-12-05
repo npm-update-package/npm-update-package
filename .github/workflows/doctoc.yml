@@ -17,7 +17,7 @@ jobs:
         with:
           node-version-file: '.nvmrc'
       - run: npm ci
-      - run: npm run docs:toc
+      - run: npm run doctoc
       - name: Commit updated tables of contents
         run: |
           git add -- README.md README.ja.md
