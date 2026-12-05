@@ -1,15 +1,15 @@
-name: toc-generator
+name: doctoc
 on:
   push:
     paths:
       - README.md
       - README.ja.md
       - package-lock.json
-      - .github/workflows/toc-generator.yml
+      - .github/workflows/doctoc.yml
 permissions:
   contents: write
 jobs:
-  toc-generator:
+  doctoc:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
