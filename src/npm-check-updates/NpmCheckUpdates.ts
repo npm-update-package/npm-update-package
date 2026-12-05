@@ -37,10 +37,11 @@ export class NpmCheckUpdates {
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
-    const { packageManager } = this.options
+    const { packageManager, dependencyTypes } = this.options
     return await this.run({
       ...(packageManager !== undefined && { packageManager }),
       jsonUpgraded: true,
+      dep: createDepOptionValue(dependencyTypes),
       filter: outdatedPackage.name,
       upgrade: true
     })
@@ -51,8 +52,8 @@ export class NpmCheckUpdates {
     const pkg = await readPackageJson('./package.json')
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
-    // Run npm-check-updates
-    const result = await run(options)
+    // Preserve the previous default of excluding deprecated releases.
+    const result = await run({ ...options, deprecated: false })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {

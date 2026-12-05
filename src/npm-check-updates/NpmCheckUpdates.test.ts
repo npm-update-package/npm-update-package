@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   mkdtemp,
+  readFile,
   rm,
   writeFile
 } from 'node:fs/promises'
@@ -15,6 +16,7 @@ import {
   it,
   mock
 } from 'node:test'
+import nock from 'nock'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { LogLevel } from '../logger/LogLevel.js'
 import type { Options } from '../options/Options.js'
@@ -27,6 +29,7 @@ import { SemVerLevel } from '../semver/SemVerLevel.js'
 // Mock the CommonJS export before Node captures it as an ESM named import.
 const require = createRequire(import.meta.url)
 const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
+const runNcu = ncu.run
 const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
 const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
 
@@ -97,7 +100,8 @@ await describe('NpmCheckUpdates', async () => {
       packageManager: PackageManagerName.Npm,
       jsonUpgraded: true,
       dep: 'prod,dev,peer,bundle,optional',
-      reject: ['ignored-package']
+      reject: ['ignored-package'],
+      deprecated: false
     }]])
     assert.deepEqual(result, [
       outdatedPackage,
@@ -139,8 +143,10 @@ await describe('NpmCheckUpdates', async () => {
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       packageManager: PackageManagerName.Npm,
       jsonUpgraded: true,
+      dep: 'prod,dev,peer,bundle,optional',
       filter: outdatedPackage.name,
-      upgrade: true
+      upgrade: true,
+      deprecated: false
     }]])
   })
 
@@ -166,5 +172,52 @@ await describe('NpmCheckUpdates', async () => {
     run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '^1.0.0' }))
 
     await assert.rejects(checker.check(), /Failed to running npm-check-updates.*production-package/)
+  })
+
+  await it('skips deprecated releases and updates only the configured dependency sections', async (context) => {
+    const registry = 'http://registry.test'
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath)
+    const manifest = {
+      name: 'test-project',
+      version: '1.0.0',
+      packageManager: 'npm@9.0.0',
+      devDependencies: { npm: '9.0.0' },
+      peerDependencies: { 'peer-package': '1.0.0' }
+    }
+    await writeFile(manifestPath, JSON.stringify(manifest, undefined, 2))
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(manifestPath, originalManifest)
+    })
+    nock.disableNetConnect()
+    nock(registry).persist()
+      .get('/npm').reply(200, {
+        'dist-tags': { latest: '11.0.0' },
+        versions: {
+          '10.0.0': { version: '10.0.0' },
+          '11.0.0': { version: '11.0.0', deprecated: 'Deprecated release' }
+        }
+      })
+      .get('/peer-package').reply(200, {
+        'dist-tags': { latest: '1.1.0' },
+        versions: { '1.1.0': { version: '1.1.0' } }
+      })
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0 }))
+
+    const updates = await checker.check()
+    assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
+      ['npm', '10.0.0'],
+      ['peer-package', '1.1.0']
+    ])
+    for (const update of updates) {
+      assert.deepEqual(await checker.update(update), [update])
+    }
+    assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
+      ...manifest,
+      devDependencies: { npm: '10.0.0' },
+      peerDependencies: { 'peer-package': '1.1.0' }
+    })
   })
 })
