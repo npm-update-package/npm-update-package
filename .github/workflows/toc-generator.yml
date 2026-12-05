@@ -26,5 +26,5 @@ jobs:
           fi
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m 'docs: 目次を更新'
+            commit -m 'docs: Update TOC'
           git push origin "HEAD:$GITHUB_REF"
