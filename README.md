@@ -56,8 +56,6 @@
 - npm
 - Git
 
-Remove any `--package-manager` argument from existing workflows.
-
 ## 🌐 Supported platforms
 
 - GitHub
