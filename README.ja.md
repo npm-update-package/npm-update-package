@@ -54,8 +54,10 @@
 ## ✅ 動作要件
 
 - Node.js 22、24、26 のいずれか（CI で検証済み）
-- npm または Yarn
+- npm
 - Git
+
+Yarn プロジェクトから移行する場合は、ワークフローを npm に切り替え、`package-lock.json` をコミットし、`yarn.lock` と `--package-manager yarn` を削除してください。`packageManager` フィールドで Yarn を宣言している場合は、その指定も更新してください。
 
 ## 🌐 対応プラットフォーム
 
@@ -362,29 +364,12 @@ npx npm-update-package \
 
 ### `--package-manager`
 
-プロジェクトで使うパッケージマネージャーを指定します。
-
-パッケージマネージャーは自動判定されるため、通常は指定不要です。
+依存関係の確認と更新に npm を使います。このオプションは省略でき、指定できる値は `npm` です。
 
 |項目|値|
 |---|---|
 |型|string|
 |必須|❌|
-
-指定できる値は次のとおりです。
-
-|値|説明|
-|---|---|
-|`npm`|npm を使用する|
-|`yarn`|Yarn を使用する|
-
-実行例を以下に示します。
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --package-manager yarn
-```
 
 ### `--pr-body-github-host`
 

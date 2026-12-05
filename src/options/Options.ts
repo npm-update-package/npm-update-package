@@ -53,10 +53,7 @@ const Options = intersection([
     gitUserEmail: string,
     gitUserName: string,
     ignorePackages: array(string),
-    packageManager: union([
-      literal(PackageManagerName.Npm),
-      literal(PackageManagerName.Yarn)
-    ]),
+    packageManager: literal(PackageManagerName.Npm),
     prBodyNotes: string,
     reviewers: array(string),
     reviewersSampleSize: number

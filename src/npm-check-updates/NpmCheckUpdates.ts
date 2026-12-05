@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import {
   run,
   type RunOptions
@@ -8,6 +9,7 @@ import type { Options } from '../options/Options.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
+import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { compareSemVers } from '../semver/compareSemVers.js'
 import { SemVer } from '../semver/SemVer.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
@@ -25,11 +27,10 @@ export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
   async check (): Promise<OutdatedPackage[]> {
-    const { packageManager, dependencyTypes, ignorePackages } = this.options
+    const { dependencyTypes, ignorePackages } = this.options
     const dep = createDepOptionValue(dependencyTypes)
     logger.trace(`dep=${dep}`)
     return await this.run({
-      ...(packageManager !== undefined && { packageManager }),
       jsonUpgraded: true,
       dep,
       ...(ignorePackages !== undefined && { reject: ignorePackages })
@@ -37,9 +38,7 @@ export class NpmCheckUpdates {
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
-    const { packageManager } = this.options
     return await this.run({
-      ...(packageManager !== undefined && { packageManager }),
       jsonUpgraded: true,
       filter: outdatedPackage.name,
       upgrade: true
@@ -51,8 +50,14 @@ export class NpmCheckUpdates {
     const pkg = await readPackageJson('./package.json')
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
+    const declaredManager = 'packageManager' in pkg ? pkg.packageManager : undefined
+    // npm can rewrite yarn.lock even when package-lock.json exists.
+    if (existsSync('yarn.lock') || (typeof declaredManager === 'string' && /^yarn(?:@|$)/.test(declaredManager))) {
+      throw new Error('Yarn projects are no longer supported. Migrate to npm and remove any yarn.lock file.')
+    }
+
     // Run npm-check-updates
-    const result = await run(options)
+    const result = await run({ ...options, packageManager: PackageManagerName.Npm })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {

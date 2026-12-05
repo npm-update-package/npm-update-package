@@ -126,13 +126,10 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'package-manager',
-    description: 'Package manager of your project',
+    description: 'Package manager of your project (npm only)',
     type: OptionType.String,
     required: false,
-    choices: [
-      PackageManagerName.Npm,
-      PackageManagerName.Yarn
-    ]
+    choices: [PackageManagerName.Npm]
   },
   {
     name: 'pr-body-github-host',

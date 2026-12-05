@@ -54,8 +54,10 @@
 ## ✅ Requirements
 
 - Node.js 22, 24, or 26 (tested in CI)
-- npm or Yarn
+- npm
 - Git
+
+To migrate a Yarn project, switch its workflow to npm, commit `package-lock.json`, and remove `yarn.lock` and any `--package-manager yarn` argument. Update the `packageManager` field if it declares Yarn.
 
 ## 🌐 Supported platforms
 
@@ -362,28 +364,12 @@ npx npm-update-package \
 
 ### `--package-manager`
 
-Package manager of your project.  
-Since npm-update-package automatically determines which package manager to use, it is usually not necessary to use this option.
+Use npm for dependency checks and updates. This option is optional and accepts `npm`.
 
 |Name|Value|
 |---|---|
 |type|string|
 |required|❌|
-
-Allowed values:
-
-|Value|Description|
-|---|---|
-|`npm`|Use npm|
-|`yarn`|Use Yarn|
-
-Example:
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --package-manager yarn
-```
 
 ### `--pr-body-github-host`
 

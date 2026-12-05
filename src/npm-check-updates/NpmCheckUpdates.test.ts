@@ -144,10 +144,13 @@ await describe('NpmCheckUpdates', async () => {
     }]])
   })
 
-  await it('returns an empty list when there are no upgrades', async () => {
+  await it('uses npm by default and returns an empty list when there are no upgrades', async () => {
     run.mock.mockImplementation(async () => ({}))
 
-    assert.deepEqual(await checker.check(), [])
+    const defaultOptions = { ...options }
+    delete defaultOptions.packageManager
+    assert.deepEqual(await new NpmCheckUpdates(defaultOptions).check(), [])
+    assert.equal(run.mock.calls[0]?.arguments[0]?.packageManager, PackageManagerName.Npm)
   })
 
   await it('rejects output that is not a dependency-version map', async () => {
