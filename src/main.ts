@@ -4,7 +4,6 @@ import {
 } from 'fp-ts/lib/Either.js'
 import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import { PackageUpdater } from './core/PackageUpdater.js'
-import { canReadWrite } from './file/canReadWrite.js'
 import { CommitMessageCreator } from './git/CommitMessageCreator.js'
 import { Git } from './git/Git.js'
 import { GitConfigInitializer } from './git/GitConfigInitializer.js'
@@ -51,10 +50,6 @@ export const main = async (options: Options): Promise<void> => {
 
   const terminal = new Terminal()
   const packageManager = new Npm(terminal)
-  if (!await canReadWrite(packageManager.lockFile)) {
-    throw new Error('A readable and writable package-lock.json is required to update dependencies.')
-  }
-
   const git = new Git(terminal)
   const remoteUrl = await git.getRemoteUrl()
   const gitRepo = GitRepository.of(remoteUrl)

@@ -54,6 +54,7 @@
 
 - Node.js 22, 24, or 26 (tested in CI)
 - npm
+- `package-lock.json` in the working directory
 - Git
 
 ## 🌐 Supported platforms
