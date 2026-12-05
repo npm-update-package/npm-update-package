@@ -26,13 +26,6 @@ import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
-// Mock the CommonJS export before Node captures it as an ESM named import.
-const require = createRequire(import.meta.url)
-const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
-const runNcu = ncu.run
-const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
-const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
-
 const options: Options = {
   commitMessage: 'Update {{{packageName}}}',
   dependencyTypes: [
@@ -79,7 +72,15 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
   bundledDependencies: { 'bundled-package': '1.0.0' },
   optionalDependencies: { 'optional-package': '1.0.0' }
 }))
+await writeFile(path.join(project, '.npmrc'), 'min-release-age=7\n')
 process.chdir(project)
+
+// Load the project config before Node captures the mocked CommonJS export as an ESM named import.
+const require = createRequire(import.meta.url)
+const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
+const runNcu = ncu.run
+const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
+const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
 
 await describe('NpmCheckUpdates', async () => {
   const checker = new NpmCheckUpdates(options)
@@ -204,7 +205,7 @@ await describe('NpmCheckUpdates', async () => {
         'dist-tags': { latest: '1.1.0' },
         versions: { '1.1.0': { version: '1.1.0' } }
       })
-    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0 }))
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
     const updates = await checker.check()
     assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
@@ -218,6 +219,60 @@ await describe('NpmCheckUpdates', async () => {
       ...manifest,
       devDependencies: { npm: '10.0.0' },
       peerDependencies: { 'peer-package': '1.1.0' }
+    })
+  })
+
+  await it('applies the npm release age to both checks and manifest upgrades', async (context) => {
+    const registry = 'http://registry.test'
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath)
+    const manifest = {
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: {
+        'recent-package': '1.0.0',
+        'mature-package': '1.0.0'
+      }
+    }
+    await writeFile(manifestPath, JSON.stringify(manifest, undefined, 2))
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(manifestPath, originalManifest)
+    })
+    nock.disableNetConnect()
+    const day = 24 * 60 * 60 * 1000
+    const now = Date.now()
+    const scope = nock(registry).persist()
+    for (const [name, daysAgo] of [['recent-package', 1], ['mature-package', 8]] as const) {
+      scope.get(`/${name}`).reply(200, {
+        'dist-tags': { latest: '1.1.0' },
+        versions: {
+          '1.0.0': { version: '1.0.0' },
+          '1.1.0': { version: '1.1.0' }
+        },
+        time: {
+          '1.0.0': new Date(now - 30 * day).toISOString(),
+          '1.1.0': new Date(now - daysAgo * day).toISOString()
+        }
+      })
+    }
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0 }))
+
+    const updates = await checker.check()
+    assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
+      ['mature-package', '1.1.0']
+    ])
+    const [update] = updates
+    assert.ok(update !== undefined)
+    assert.deepEqual(await checker.update({ ...update, name: 'recent-package' }), [])
+    assert.deepEqual(await checker.update(update), [update])
+    assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
+      ...manifest,
+      dependencies: {
+        ...manifest.dependencies,
+        'mature-package': '1.1.0'
+      }
     })
   })
 })
