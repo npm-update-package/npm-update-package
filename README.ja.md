@@ -56,7 +56,7 @@
 - npm
 - Git
 
-既存のワークフローから `--package-manager` 引数を削除してください。Yarn プロジェクトから移行する場合は、ワークフローを npm に切り替え、`package-lock.json` をコミットし、`yarn.lock` を削除してください。`packageManager` フィールドで Yarn を宣言している場合は、その指定も更新してください。
+既存のワークフローから `--package-manager` 引数を削除してください。
 
 ## 🌐 対応プラットフォーム
 

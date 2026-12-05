@@ -56,7 +56,7 @@
 - npm
 - Git
 
-Remove any `--package-manager` argument from existing workflows. To migrate a Yarn project, switch its workflow to npm, commit `package-lock.json`, and remove `yarn.lock`. Update the `packageManager` field if it declares Yarn.
+Remove any `--package-manager` argument from existing workflows.
 
 ## 🌐 Supported platforms
 
