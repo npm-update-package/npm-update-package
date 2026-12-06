@@ -3,6 +3,7 @@ import {
   type RunOptions
 } from 'npm-check-updates'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
 import type { Options } from '../options/Options.js'
 import { DependencyType } from '../package-json/DependencyType.js'
@@ -25,11 +26,15 @@ export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
   async check (): Promise<OutdatedPackage[]> {
-    const { packageManager, dependencyTypes, ignorePackages } = this.options
+    const pkg = await readPackageJson('./package.json')
+    if (!await canReadWrite('package-lock.json')) {
+      throw new Error('A readable and writable package-lock.json is required.')
+    }
+
+    const { dependencyTypes, ignorePackages } = this.options
     const dep = createDepOptionValue(dependencyTypes)
     logger.trace(`dep=${dep}`)
-    return await this.run({
-      ...(packageManager !== undefined && { packageManager }),
+    return await this.run(pkg, {
       jsonUpgraded: true,
       dep,
       ...(ignorePackages !== undefined && { reject: ignorePackages })
@@ -37,9 +42,9 @@ export class NpmCheckUpdates {
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
-    const { packageManager, dependencyTypes } = this.options
-    return await this.run({
-      ...(packageManager !== undefined && { packageManager }),
+    const { dependencyTypes } = this.options
+    const pkg = await readPackageJson('./package.json')
+    return await this.run(pkg, {
       jsonUpgraded: true,
       dep: createDepOptionValue(dependencyTypes),
       filter: outdatedPackage.name,
@@ -47,9 +52,7 @@ export class NpmCheckUpdates {
     })
   }
 
-  private async run (options: RunOptions): Promise<OutdatedPackage[]> {
-    // Read package.json before running npm-check-updates
-    const pkg = await readPackageJson('./package.json')
+  private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
     // Preserve the previous default of excluding deprecated releases.
