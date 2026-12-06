@@ -33,7 +33,6 @@
   - [`--ignore-packages`](#--ignore-packages)
   - [`--log-level`](#--log-level)
   - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--package-manager`](#--package-manager)
   - [`--pr-body-github-host`](#--pr-body-github-host)
   - [`--pr-body-notes`](#--pr-body-notes)
   - [`--pr-title`](#--pr-title)
@@ -54,7 +53,8 @@
 ## ✅ 動作要件
 
 - Node.js 22、24、26 のいずれか（CI で検証済み）
-- npm または Yarn
+- npm
+- 作業ディレクトリにある `package-lock.json`
 - Git
 
 ## 🌐 対応プラットフォーム
@@ -358,32 +358,6 @@ npx npm-update-package \
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
-```
-
-### `--package-manager`
-
-プロジェクトで使うパッケージマネージャーを指定します。
-
-パッケージマネージャーは自動判定されるため、通常は指定不要です。
-
-|項目|値|
-|---|---|
-|型|string|
-|必須|❌|
-
-指定できる値は次のとおりです。
-
-|値|説明|
-|---|---|
-|`npm`|npm を使用する|
-|`yarn`|Yarn を使用する|
-
-実行例を以下に示します。
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --package-manager yarn
 ```
 
 ### `--pr-body-github-host`

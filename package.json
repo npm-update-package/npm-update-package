@@ -1,6 +1,6 @@
 {
   "name": "npm-update-package",
-  "version": "5.0.0",
+  "version": "6.0.2",
   "description": "🔄 CLI tool for creating pull requests to update npm packages",
   "type": "module",
   "scripts": {
@@ -72,7 +72,6 @@
     "npm",
     "outdated",
     "package",
-    "update",
-    "yarn"
+    "update"
   ]
 }

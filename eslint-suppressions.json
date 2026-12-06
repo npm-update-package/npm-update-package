@@ -127,16 +127,6 @@
       "count": 1
     }
   },
-  "src/npm-check-updates/createDepOptionValue.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
-  "src/npm-check-updates/toDependency.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
   "src/options/OptionType.test.ts": {
     "no-void": {
       "count": 1
@@ -149,7 +139,7 @@
   },
   "src/options/Options.ts": {
     "unicorn/max-nested-calls": {
-      "count": 18
+      "count": 16
     }
   },
   "src/options/parseBooleanOption.test.ts": {
@@ -227,37 +217,12 @@
       "count": 1
     }
   },
-  "src/package-json/readPackageJson.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
-  "src/package-manager/PackageManagerCreator.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
-  "src/package-manager/PackageManagerName.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
   "src/package-manager/npm/Npm.test.ts": {
     "unicorn/no-useless-promise-resolve-reject": {
       "count": 3
     }
   },
   "src/package-manager/npm/NpmVersions.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
-  "src/package-manager/yarn/Yarn.test.ts": {
-    "unicorn/no-useless-promise-resolve-reject": {
-      "count": 2
-    }
-  },
-  "src/package-manager/yarn/YarnVersions.test.ts": {
     "no-void": {
       "count": 1
     }
