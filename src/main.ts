@@ -28,7 +28,7 @@ import { logger } from './logger/logger.js'
 import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPackageProcessorCreator } from './outdated-package-processor/OutdatedPackageProcessorCreator.js'
-import { PackageManagerCreator } from './package-manager/PackageManagerCreator.js'
+import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
 export const main = async (options: Options): Promise<void> => {
@@ -49,6 +49,7 @@ export const main = async (options: Options): Promise<void> => {
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
   const terminal = new Terminal()
+  const packageManager = new Npm(terminal)
   const git = new Git(terminal)
   const remoteUrl = await git.getRemoteUrl()
   const gitRepo = GitRepository.of(remoteUrl)
@@ -91,8 +92,6 @@ export const main = async (options: Options): Promise<void> => {
   })
 
   const branchFinder = new BranchFinder(branches)
-  const packageManagerCreator = new PackageManagerCreator(options)
-  const packageManager = await packageManagerCreator.create(terminal)
   const pullRequestTitleCreator = new PullRequestTitleCreator(options.prTitle)
   const releasesFetcher = new ReleasesFetcher({
     options,

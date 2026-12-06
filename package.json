@@ -72,7 +72,6 @@
     "npm",
     "outdated",
     "package",
-    "update",
-    "yarn"
+    "update"
   ]
 }

@@ -22,7 +22,6 @@ import { LogLevel } from '../logger/LogLevel.js'
 import type { Options } from '../options/Options.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
@@ -49,7 +48,6 @@ const options: Options = {
   ignorePackages: ['ignored-package'],
   logLevel: LogLevel.Off,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  packageManager: PackageManagerName.Npm,
   prBodyGithubHost: 'github.com',
   prTitle: 'Update {{{packageName}}}'
 }
@@ -79,6 +77,7 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
   bundledDependencies: { 'bundled-package': '1.0.0' },
   optionalDependencies: { 'optional-package': '1.0.0' }
 }))
+await writeFile(path.join(project, 'package-lock.json'), '{}')
 process.chdir(project)
 
 await describe('NpmCheckUpdates', async () => {
@@ -97,7 +96,6 @@ await describe('NpmCheckUpdates', async () => {
     const result = await checker.check()
 
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
-      packageManager: PackageManagerName.Npm,
       jsonUpgraded: true,
       dep: 'prod,dev,peer,bundle,optional',
       reject: ['ignored-package'],
@@ -141,7 +139,6 @@ await describe('NpmCheckUpdates', async () => {
 
     assert.deepEqual(await checker.update(outdatedPackage), [outdatedPackage])
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
-      packageManager: PackageManagerName.Npm,
       jsonUpgraded: true,
       dep: 'prod,dev,peer,bundle,optional',
       filter: outdatedPackage.name,

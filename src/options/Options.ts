@@ -13,7 +13,6 @@ import {
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 
 const Options = intersection([
   type({
@@ -53,10 +52,6 @@ const Options = intersection([
     gitUserEmail: string,
     gitUserName: string,
     ignorePackages: array(string),
-    packageManager: union([
-      literal(PackageManagerName.Npm),
-      literal(PackageManagerName.Yarn)
-    ]),
     prBodyNotes: string,
     reviewers: array(string),
     reviewersSampleSize: number
