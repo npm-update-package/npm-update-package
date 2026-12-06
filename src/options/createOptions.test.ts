@@ -124,3 +124,27 @@ await it('rejects a CLI override without a value when the option requires a stri
     'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--commit-message'
   ], cwd), { message: 'Failed to parse command-line options.' })
 })
+
+await it('uses defaults for undefined config values and preserves explicitly set values', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.mjs'), `
+    export default {
+      fetchInterval: undefined,
+      logLevel: undefined,
+      fetchReleaseNotes: false,
+      reviewers: [],
+      reviewersSampleSize: 0
+    }
+  `)
+
+  const options = await createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN'
+  ], cwd)
+
+  assert.equal(options.fetchInterval, 1000)
+  assert.equal(options.logLevel, LogLevel.Info)
+  assert.equal(options.fetchReleaseNotes, false)
+  assert.deepEqual(options.reviewers, [])
+  assert.equal(options.reviewersSampleSize, 0)
+})

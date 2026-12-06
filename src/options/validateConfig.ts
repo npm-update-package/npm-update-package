@@ -20,5 +20,7 @@ export const validateConfig = (config: unknown): Config => {
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
   }
 
-  return { ...result.right }
+  return Object.fromEntries(
+    Object.entries(result.right).filter(([, value]) => value !== undefined)
+  )
 }
