@@ -1,3 +1,4 @@
+import { loadConfig } from 'c12'
 import {
   parseJSON5,
   parseJSONC,
@@ -9,6 +10,7 @@ import { createJiti } from 'jiti'
 import {
   readFile,
   readdir,
+  realpath,
   stat
 } from 'node:fs/promises'
 import path from 'node:path'
@@ -40,18 +42,18 @@ const importConfigModule = async (filename: string): Promise<unknown> => {
   return import(pathToFileURL(filename).href)
 }
 
-const readConfigModule = async (filename: string): Promise<unknown> => {
-  const module = await importConfigModule(filename)
+// Validate exports before c12 can consume reserved keys such as $meta.
+const resolveConfigModule = (module: unknown): Config | ((context: unknown) => Promise<Config>) => {
   const exported = module !== null && (typeof module === 'object' || typeof module === 'function') && 'default' in module
     ? module.default
     : module
 
   if (typeof exported === 'function') {
     const createConfig = exported as (context: unknown) => unknown
-    return createConfig(undefined)
+    return async context => validateConfig(await createConfig(context))
   }
 
-  return exported
+  return validateConfig(exported)
 }
 
 export const readConfig = async (cwd: string): Promise<Config> => {
@@ -72,12 +74,25 @@ export const readConfig = async (cwd: string): Promise<Config> => {
       throw new Error('Expected a file.')
     }
 
-    const parse = dataParsers.get(path.extname(file))
-    const config = parse === undefined
-      ? await readConfigModule(configFile)
-      : parse(await readFile(configFile, 'utf8'))
+    const filename = await realpath(configFile)
+    const parse = dataParsers.get(path.extname(filename))
+    if (parse !== undefined) {
+      // c12 has no hook before metadata is removed from these formats.
+      return validateConfig(parse(await readFile(filename, 'utf8')))
+    }
 
-    return validateConfig(config)
+    const { config } = await loadConfig<Config>({
+      cwd,
+      configFile: filename,
+      configFileRequired: true,
+      rcFile: false,
+      extend: false,
+      envName: false,
+      import: importConfigModule,
+      resolveModule: resolveConfigModule
+    })
+
+    return config
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error.'
     throw new Error(`Failed to load configuration from ${configFile}. ${message}`, { cause: error })

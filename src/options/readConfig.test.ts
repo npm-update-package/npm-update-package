@@ -4,6 +4,7 @@ import {
   mkdtemp,
   readFile,
   rm,
+  symlink,
   writeFile
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -123,6 +124,16 @@ await it('rejects reserved c12 metadata returned by a configuration module', asy
   const project = await createProject(context)
   const file = path.join(project, `${configName}.mjs`)
   await writeFile(file, 'export default async () => ({ $meta: {} })')
+
+  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+})
+
+await it('validates the data format of a symlink target before c12 can consume metadata', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.mjs`)
+  const target = path.join(project, 'settings.yaml')
+  await writeFile(target, '$meta: {}\n')
+  await symlink(target, file)
 
   await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
 })
