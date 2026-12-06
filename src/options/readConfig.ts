@@ -1,4 +1,9 @@
-import { loadConfig } from 'c12'
+import {
+  parseJSON5,
+  parseJSONC,
+  parseTOML,
+  parseYAML
+} from 'confbox'
 import { isLeft } from 'fp-ts/lib/Either.js'
 import { createJiti } from 'jiti'
 import {
@@ -14,10 +19,19 @@ import {
 } from './Options.js'
 
 const CONFIG_NAME = 'npm-update-package.config'
-const CONFIG_EXTENSIONS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs', 'json', 'jsonc', 'json5', 'yaml', 'yml', 'toml']
+const TYPESCRIPT_EXTENSIONS = new Set(['.ts', '.mts', '.cts'])
+const dataParsers = new Map<string, (source: string) => unknown>([
+  ['.json', JSON.parse],
+  ['.jsonc', source => parseJSONC(source, { allowTrailingComma: true })],
+  ['.json5', parseJSON5],
+  ['.yaml', parseYAML],
+  ['.yml', parseYAML],
+  ['.toml', parseTOML]
+])
+const CONFIG_EXTENSIONS = [...TYPESCRIPT_EXTENSIONS, '.js', '.mjs', '.cjs', ...dataParsers.keys()]
 
 const importConfigModule = async (filename: string): Promise<unknown> => {
-  if (['.ts', '.mts', '.cts'].includes(path.extname(filename))) {
+  if (TYPESCRIPT_EXTENSIONS.has(path.extname(filename))) {
     const source = await readFile(filename, 'utf8')
     const jiti = createJiti(filename, { moduleCache: false })
     return jiti.evalModule(source, { filename, async: true, forceTranspile: true })
@@ -26,9 +40,23 @@ const importConfigModule = async (filename: string): Promise<unknown> => {
   return import(pathToFileURL(filename).href)
 }
 
+const readConfigModule = async (filename: string): Promise<unknown> => {
+  const module = await importConfigModule(filename)
+  const exported = module !== null && (typeof module === 'object' || typeof module === 'function') && 'default' in module
+    ? module.default
+    : module
+
+  if (typeof exported === 'function') {
+    const createConfig = exported as (context: unknown) => unknown
+    return createConfig(undefined)
+  }
+
+  return exported
+}
+
 export const readConfig = async (cwd: string): Promise<Config> => {
   const entries = await readdir(cwd)
-  const files = CONFIG_EXTENSIONS.map(extension => `${CONFIG_NAME}.${extension}`).filter(name => entries.includes(name))
+  const files = CONFIG_EXTENSIONS.map(extension => `${CONFIG_NAME}${extension}`).filter(name => entries.includes(name))
   const [file] = files
   if (file === undefined) {
     return {}
@@ -44,22 +72,12 @@ export const readConfig = async (cwd: string): Promise<Config> => {
       throw new Error('Expected a file.')
     }
 
-    const { layers, meta } = await loadConfig<Config>({
-      cwd,
-      configFile,
-      configFileRequired: true,
-      rcFile: false,
-      extend: false,
-      envName: false,
-      import: importConfigModule
-    })
+    const parse = dataParsers.get(path.extname(file))
+    const config = parse === undefined
+      ? await readConfigModule(configFile)
+      : parse(await readFile(configFile, 'utf8'))
 
-    if (Object.keys({ ...meta }).length > 0) {
-      throw new Error('Unknown option "$meta".')
-    }
-
-    // Validate the original file values because c12 may omit nulls from its merged config.
-    return validateConfig(layers?.[0]?.config)
+    return validateConfig(config)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error.'
     throw new Error(`Failed to load configuration from ${configFile}. ${message}`, { cause: error })

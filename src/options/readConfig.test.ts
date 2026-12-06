@@ -103,19 +103,31 @@ await it('rejects malformed JSONC instead of applying a partial config', async (
   await assert.rejects(readConfig(project), /Failed to load configuration.*config\.jsonc/)
 })
 
-await it('rejects invalid options from c12 before its default merge can omit them', async (context) => {
+await it('rejects an explicit null option in a data file', async (context) => {
   const project = await createProject(context)
   await writeFile(path.join(project, `${configName}.yaml`), 'logLevel: null\n')
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
-await it('rejects reserved c12 metadata as an unknown configuration option', async (context) => {
+await it('rejects reserved c12 metadata in data files even when it is empty', async (context) => {
   const project = await createProject(context)
-  await writeFile(path.join(project, `${configName}.yaml`), '$meta:\n  name: example\n')
-  await assert.rejects(readConfig(project), /Unknown option "\$meta"/)
+  const file = path.join(project, `${configName}.yaml`)
+
+  for (const content of ['$meta:\n  name: example\n', '$meta: {}\n', '$meta: null\n', '$meta: false\n']) {
+    await writeFile(file, content)
+    await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+  }
 })
 
-await it('rejects a non-object configuration loaded by c12', async (context) => {
+await it('rejects reserved c12 metadata returned by a configuration module', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.mjs`)
+  await writeFile(file, 'export default async () => ({ $meta: {} })')
+
+  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+})
+
+await it('rejects a non-object configuration in a data file', async (context) => {
   const project = await createProject(context)
   await writeFile(path.join(project, `${configName}.yaml`), 'false\n')
   await assert.rejects(readConfig(project), /Expected a configuration object/)

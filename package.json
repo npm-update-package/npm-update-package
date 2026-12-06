@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@octokit/rest": "22.0.1",
-    "c12": "4.0.0-rc.4",
     "commander": "12.1.0",
+    "confbox": "0.3.2",
     "execa": "9.1.0",
     "fp-ts": "2.16.11",
     "http-status-codes": "2.3.0",
