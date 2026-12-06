@@ -133,6 +133,38 @@ await it('rejects a non-object configuration in a data file', async (context) =>
   await assert.rejects(readConfig(project), /Expected a configuration object/)
 })
 
+await it('uses the result of a CommonJS TypeScript configuration function', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.cts`)
+  await writeFile(file, 'export = async () => ({ logLevel: "debug" })')
+
+  assert.deepEqual(await readConfig(project), { logLevel: 'debug' })
+})
+
+await it('loads a transpiled CommonJS configuration with named exports', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.cjs`)
+  await writeFile(file, `
+    Object.defineProperty(exports, '__esModule', { value: true })
+    exports.logLevel = 'debug'
+  `)
+
+  assert.deepEqual(await readConfig(project), { logLevel: 'debug' })
+})
+
+await it('rejects null and primitive CommonJS TypeScript exports', async (context) => {
+  const root = await createProject(context)
+
+  for (const value of ['null', 'false']) {
+    const project = path.join(root, value)
+    const file = path.join(project, `${configName}.cts`)
+    await mkdir(project)
+    await writeFile(file, `export = ${value}`)
+
+    await assert.rejects(readConfig(project), /Expected a configuration object/)
+  }
+})
+
 await it('reports the file when a configuration module throws a non-Error value', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.cjs`)
