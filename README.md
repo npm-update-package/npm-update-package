@@ -20,27 +20,27 @@
 - [📖 Usage](#-usage)
 - [📄 Configuration file](#-configuration-file)
   - [Configuration examples](#configuration-examples)
-- [⚙️ Options](#-options)
-  - [`--additional-labels`](#--additional-labels)
-  - [`--assignees`](#--assignees)
-  - [`--assignees-sample-size`](#--assignees-sample-size)
-  - [`--commit-message`](#--commit-message)
-  - [`--dependency-types`](#--dependency-types)
-  - [`--draft-pr`](#--draft-pr)
-  - [`--fetch-interval`](#--fetch-interval)
-  - [`--fetch-release-notes`](#--fetch-release-notes)
-  - [`--git-user-email`](#--git-user-email)
-  - [`--git-user-name`](#--git-user-name)
-  - [`--github-token`](#--github-token)
-  - [`--ignore-packages`](#--ignore-packages)
-  - [`--log-level`](#--log-level)
-  - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--pr-body-github-host`](#--pr-body-github-host)
-  - [`--pr-body-notes`](#--pr-body-notes)
-  - [`--pr-title`](#--pr-title)
-  - [`--reviewers`](#--reviewers)
-  - [`--reviewers-sample-size`](#--reviewers-sample-size)
+- [⚙️ Configuration options](#-configuration-options)
+  - [`additionalLabels`](#additionallabels)
+  - [`assignees`](#assignees)
+  - [`assigneesSampleSize`](#assigneessamplesize)
+  - [`commitMessage`](#commitmessage)
+  - [`dependencyTypes`](#dependencytypes)
+  - [`draftPr`](#draftpr)
+  - [`fetchInterval`](#fetchinterval)
+  - [`fetchReleaseNotes`](#fetchreleasenotes)
+  - [`gitUserEmail`](#gituseremail)
+  - [`gitUserName`](#gitusername)
+  - [`ignorePackages`](#ignorepackages)
+  - [`logLevel`](#loglevel)
+  - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`prBodyGithubHost`](#prbodygithubhost)
+  - [`prBodyNotes`](#prbodynotes)
+  - [`prTitle`](#prtitle)
+  - [`reviewers`](#reviewers)
+  - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub token](#-github-token)
+  - [`--github-token`](#--github-token)
 - [🤖 How to run on GitHub Actions](#-how-to-run-on-github-actions)
   - [Use token of GitHub Actions](#use-token-of-github-actions)
   - [Use token of GitHub App](#use-token-of-github-app)
@@ -92,7 +92,7 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 | YAML | `.yaml`, `.yml` |
 | TOML | `.toml` |
 
-See [Options](#-options) for each configuration key, its CLI flag, and the accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the GitHub token with `--github-token`.
+See [Configuration options](#-configuration-options) for each key and its accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the [GitHub token](#--github-token) with `--github-token`.
 
 ### Configuration examples
 
@@ -189,23 +189,27 @@ logLevel = "info"
 ignorePackages = ["@npm-update-package/example"]
 ```
 
-## ⚙️ Options
+<a name="options"></a>
 
-Each option lists its CLI flag and the corresponding configuration file key where available.
+## ⚙️ Configuration options
+
+Use the keys below in your configuration file. The CLI flag in each entry overrides the corresponding value for one run.
 
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
-### `--additional-labels`
+<a name="--additional-labels"></a>
+
+### `additionalLabels`
 
 Labels other than `npm-update-package` to add to pull request.
 
 |Name|Value|
 |---|---|
-|Configuration key|`additionalLabels`|
+|CLI flag|`--additional-labels`|
 |type|string[]|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -213,17 +217,19 @@ npx npm-update-package \
   --additional-labels bot dependencies
 ```
 
-### `--assignees`
+<a name="--assignees"></a>
+
+### `assignees`
 
 User names to assign to pull request.
 
 |Name|Value|
 |---|---|
-|Configuration key|`assignees`|
+|CLI flag|`--assignees`|
 |type|string[]|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -231,17 +237,19 @@ npx npm-update-package \
   --assignees alice bob
 ```
 
-### `--assignees-sample-size`
+<a name="--assignees-sample-size"></a>
+
+### `assigneesSampleSize`
 
 How many members to be assigned to assignees.
 
 |Name|Value|
 |---|---|
-|Configuration key|`assigneesSampleSize`|
+|CLI flag|`--assignees-sample-size`|
 |type|number|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -250,13 +258,15 @@ npx npm-update-package \
   --assignees-sample-size 1
 ```
 
-### `--commit-message`
+<a name="--commit-message"></a>
+
+### `commitMessage`
 
 Commit message template.
 
 |Name|Value|
 |---|---|
-|Configuration key|`commitMessage`|
+|CLI flag|`--commit-message`|
 |type|string|
 |required|❌|
 |default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -271,7 +281,7 @@ Available variables:
 |`level`|Semver level (`major`/`minor`/`patch`)|
 |`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -279,13 +289,15 @@ npx npm-update-package \
   --commit-message "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
-### `--dependency-types`
+<a name="--dependency-types"></a>
+
+### `dependencyTypes`
 
 Dependency types to be updated.
 
 |Name|Value|
 |---|---|
-|Configuration key|`dependencyTypes`|
+|CLI flag|`--dependency-types`|
 |type|string[]|
 |required|❌|
 |default|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
@@ -301,7 +313,7 @@ Allowed values:
 |`optionalDependencies`|optionalDependencies|
 
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -309,18 +321,20 @@ npx npm-update-package \
   --dependency-types dependencies devDependencies
 ```
 
-### `--draft-pr`
+<a name="--draft-pr"></a>
+
+### `draftPr`
 
 Whether to create pull request as draft.
 
 |Name|Value|
 |---|---|
-|Configuration key|`draftPr`|
+|CLI flag|`--draft-pr`|
 |type|boolean|
 |required|❌|
 |default|`false`|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -328,18 +342,20 @@ npx npm-update-package \
   --draft-pr true
 ```
 
-### `--fetch-interval`
+<a name="--fetch-interval"></a>
+
+### `fetchInterval`
 
 Sleep time between fetching (ms).
 
 |Name|Value|
 |---|---|
-|Configuration key|`fetchInterval`|
+|CLI flag|`--fetch-interval`|
 |type|number|
 |required|❌|
 |default|`1000`|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -347,18 +363,20 @@ npx npm-update-package \
   --fetch-interval 2000
 ```
 
-### `--fetch-release-notes`
+<a name="--fetch-release-notes"></a>
+
+### `fetchReleaseNotes`
 
 Whether to fetch release notes.
 
 |Name|Value|
 |---|---|
-|Configuration key|`fetchReleaseNotes`|
+|CLI flag|`--fetch-release-notes`|
 |type|boolean|
 |required|❌|
 |default|`true`|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -366,17 +384,19 @@ npx npm-update-package \
   --fetch-release-notes false
 ```
 
-### `--git-user-email`
+<a name="--git-user-email"></a>
+
+### `gitUserEmail`
 
 Git user email.
 
 |Name|Value|
 |---|---|
-|Configuration key|`gitUserEmail`|
+|CLI flag|`--git-user-email`|
 |type|string|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -384,17 +404,19 @@ npx npm-update-package \
   --git-user-email alice@example.com
 ```
 
-### `--git-user-name`
+<a name="--git-user-name"></a>
+
+### `gitUserName`
 
 Git user name.
 
 |Name|Value|
 |---|---|
-|Configuration key|`gitUserName`|
+|CLI flag|`--git-user-name`|
 |type|string|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -402,27 +424,19 @@ npx npm-update-package \
   --git-user-name alice
 ```
 
-### `--github-token`
+<a name="--ignore-packages"></a>
 
-[GitHub token](#-github-token).
-
-|Name|Value|
-|---|---|
-|Configuration key|CLI only|
-|type|string|
-|required|✅|
-
-### `--ignore-packages`
+### `ignorePackages`
 
 Package names to ignore.
 
 |Name|Value|
 |---|---|
-|Configuration key|`ignorePackages`|
+|CLI flag|`--ignore-packages`|
 |type|string[]|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -430,13 +444,15 @@ npx npm-update-package \
   --ignore-packages @types/jest jest
 ```
 
-### `--log-level`
+<a name="--log-level"></a>
+
+### `logLevel`
 
 Log level to show.
 
 |Name|Value|
 |---|---|
-|Configuration key|`logLevel`|
+|CLI flag|`--log-level`|
 |type|string|
 |required|❌|
 |default|`info`|
@@ -453,7 +469,7 @@ Allowed values:
 |`debug`|Output fatal/error/warn/info/debug logs.|
 |`trace`|Output fatal/error/warn/info/debug/trace logs.|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -461,13 +477,15 @@ npx npm-update-package \
   --log-level debug
 ```
 
-### `--outdated-pr-strategy`
+<a name="--outdated-pr-strategy"></a>
+
+### `outdatedPrStrategy`
 
 What to do when outdated pull requests exist.
 
 |Name|Value|
 |---|---|
-|Configuration key|`outdatedPrStrategy`|
+|CLI flag|`--outdated-pr-strategy`|
 |type|string|
 |required|❌|
 |default|`recreate`|
@@ -480,7 +498,7 @@ Allowed values:
 |`recreate`|Close outdated pull requests and create new pull request.|
 |`skip`|Skip creating pull request.|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -488,18 +506,20 @@ npx npm-update-package \
   --outdated-pr-strategy create
 ```
 
-### `--pr-body-github-host`
+<a name="--pr-body-github-host"></a>
+
+### `prBodyGithubHost`
 
 GitHub host of pull request body.
 
 |Name|Value|
 |---|---|
-|Configuration key|`prBodyGithubHost`|
+|CLI flag|`--pr-body-github-host`|
 |type|string|
 |required|❌|
 |default|`togithub.com`|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -507,17 +527,19 @@ npx npm-update-package \
   --pr-body-github-host "github.example"
 ```
 
-### `--pr-body-notes`
+<a name="--pr-body-notes"></a>
+
+### `prBodyNotes`
 
 Additional notes for Pull request body.
 
 |Name|Value|
 |---|---|
-|Configuration key|`prBodyNotes`|
+|CLI flag|`--pr-body-notes`|
 |type|string|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -525,13 +547,15 @@ npx npm-update-package \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
 ```
 
-### `--pr-title`
+<a name="--pr-title"></a>
+
+### `prTitle`
 
 Pull request title template.
 
 |Name|Value|
 |---|---|
-|Configuration key|`prTitle`|
+|CLI flag|`--pr-title`|
 |type|string|
 |required|❌|
 |default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -546,7 +570,7 @@ Available variables:
 |`level`|Semver level (`major`/`minor`/`patch`)|
 |`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -554,17 +578,19 @@ npx npm-update-package \
   --pr-title "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
-### `--reviewers`
+<a name="--reviewers"></a>
+
+### `reviewers`
 
 User names to request reviews.
 
 |Name|Value|
 |---|---|
-|Configuration key|`reviewers`|
+|CLI flag|`--reviewers`|
 |type|string[]|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -572,17 +598,19 @@ npx npm-update-package \
   --reviewers alice bob
 ```
 
-### `--reviewers-sample-size`
+<a name="--reviewers-sample-size"></a>
+
+### `reviewersSampleSize`
 
 How many members to be assigned to reviewers.
 
 |Name|Value|
 |---|---|
-|Configuration key|`reviewersSampleSize`|
+|CLI flag|`--reviewers-sample-size`|
 |type|number|
 |required|❌|
 
-Example:
+Example using the CLI
 
 ```sh
 npx npm-update-package \
@@ -617,6 +645,16 @@ We recommend using GitHub App for the following reasons.
 - When you use the token of GitHub Actions, the job will not trigger other actions.
 - Personal access token relies on personal account.
 - When you use the Personal access token, the author of pull requests will be the user who issued the token.
+
+### `--github-token`
+
+Pass the token with `--github-token <github-token>`.
+
+|Name|Value|
+|---|---|
+|type|string|
+|required|✅|
+
 
 ## 🤖 How to run on GitHub Actions
 

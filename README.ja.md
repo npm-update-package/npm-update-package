@@ -20,27 +20,27 @@
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
 - [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
-- [⚙️ オプション](#-%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
-  - [`--additional-labels`](#--additional-labels)
-  - [`--assignees`](#--assignees)
-  - [`--assignees-sample-size`](#--assignees-sample-size)
-  - [`--commit-message`](#--commit-message)
-  - [`--dependency-types`](#--dependency-types)
-  - [`--draft-pr`](#--draft-pr)
-  - [`--fetch-interval`](#--fetch-interval)
-  - [`--fetch-release-notes`](#--fetch-release-notes)
-  - [`--git-user-email`](#--git-user-email)
-  - [`--git-user-name`](#--git-user-name)
-  - [`--github-token`](#--github-token)
-  - [`--ignore-packages`](#--ignore-packages)
-  - [`--log-level`](#--log-level)
-  - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--pr-body-github-host`](#--pr-body-github-host)
-  - [`--pr-body-notes`](#--pr-body-notes)
-  - [`--pr-title`](#--pr-title)
-  - [`--reviewers`](#--reviewers)
-  - [`--reviewers-sample-size`](#--reviewers-sample-size)
+- [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
+  - [`additionalLabels`](#additionallabels)
+  - [`assignees`](#assignees)
+  - [`assigneesSampleSize`](#assigneessamplesize)
+  - [`commitMessage`](#commitmessage)
+  - [`dependencyTypes`](#dependencytypes)
+  - [`draftPr`](#draftpr)
+  - [`fetchInterval`](#fetchinterval)
+  - [`fetchReleaseNotes`](#fetchreleasenotes)
+  - [`gitUserEmail`](#gituseremail)
+  - [`gitUserName`](#gitusername)
+  - [`ignorePackages`](#ignorepackages)
+  - [`logLevel`](#loglevel)
+  - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`prBodyGithubHost`](#prbodygithubhost)
+  - [`prBodyNotes`](#prbodynotes)
+  - [`prTitle`](#prtitle)
+  - [`reviewers`](#reviewers)
+  - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub トークン](#-github-%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3)
+  - [`--github-token`](#--github-token)
 - [🤖 GitHub Actions で実行する](#-github-actions-%E3%81%A7%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B)
   - [GitHub Actions のトークンを使う](#github-actions-%E3%81%AE%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E4%BD%BF%E3%81%86)
   - [GitHub App のトークンを使う](#github-app-%E3%81%AE%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E4%BD%BF%E3%81%86)
@@ -92,7 +92,7 @@ npx npm-update-package@4 --github-token <github-token>
 | YAML | `.yaml`、`.yml` |
 | TOML | `.toml` |
 
-各設定キーに対応する CLI 引数や指定できる値は [オプション](#-オプション) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。GitHub トークンは `--github-token` で渡します。
+各キーと指定できる値は [設定項目](#-設定項目) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。[GitHub トークン](#--github-token) は `--github-token` で渡します。
 
 ### 設定例
 
@@ -189,23 +189,27 @@ logLevel = "info"
 ignorePackages = ["@npm-update-package/example"]
 ```
 
-## ⚙️ オプション
+<a name="オプション"></a>
 
-各項目に CLI 引数と、対応する設定ファイルのキーを記載しています。
+## ⚙️ 設定項目
+
+以下のキーを設定ファイルに記述できます。各項目の CLI 引数を使うと、その実行に限って設定値を上書きできます。
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
-### `--additional-labels`
+<a name="--additional-labels"></a>
+
+### `additionalLabels`
 
 プルリクエストに `npm-update-package` とあわせて付けるラベルです。
 
 |項目|値|
 |---|---|
-|設定キー|`additionalLabels`|
+|CLI 引数|`--additional-labels`|
 |型|string[]|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -213,17 +217,19 @@ npx npm-update-package \
   --additional-labels bot dependencies
 ```
 
-### `--assignees`
+<a name="--assignees"></a>
+
+### `assignees`
 
 プルリクエストの担当者に指定するユーザー名です。
 
 |項目|値|
 |---|---|
-|設定キー|`assignees`|
+|CLI 引数|`--assignees`|
 |型|string[]|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -231,17 +237,19 @@ npx npm-update-package \
   --assignees alice bob
 ```
 
-### `--assignees-sample-size`
+<a name="--assignees-sample-size"></a>
 
-`--assignees` で指定した候補から選ぶ担当者の人数です。
+### `assigneesSampleSize`
+
+[`assignees`](#assignees) で指定した候補から選ぶ担当者の人数です。
 
 |項目|値|
 |---|---|
-|設定キー|`assigneesSampleSize`|
+|CLI 引数|`--assignees-sample-size`|
 |型|number|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -250,13 +258,15 @@ npx npm-update-package \
   --assignees-sample-size 1
 ```
 
-### `--commit-message`
+<a name="--commit-message"></a>
+
+### `commitMessage`
 
 コミットメッセージのテンプレートです。
 
 |項目|値|
 |---|---|
-|設定キー|`commitMessage`|
+|CLI 引数|`--commit-message`|
 |型|string|
 |必須|❌|
 |既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -271,7 +281,7 @@ npx npm-update-package \
 |`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
 |`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -279,13 +289,15 @@ npx npm-update-package \
   --commit-message "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
-### `--dependency-types`
+<a name="--dependency-types"></a>
+
+### `dependencyTypes`
 
 更新対象にする依存関係の種類です。
 
 |項目|値|
 |---|---|
-|設定キー|`dependencyTypes`|
+|CLI 引数|`--dependency-types`|
 |型|string[]|
 |必須|❌|
 |既定値|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
@@ -300,7 +312,7 @@ npx npm-update-package \
 |`bundledDependencies`|パッケージに同梱する依存関係|
 |`optionalDependencies`|任意の依存関係|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -308,18 +320,20 @@ npx npm-update-package \
   --dependency-types dependencies devDependencies
 ```
 
-### `--draft-pr`
+<a name="--draft-pr"></a>
+
+### `draftPr`
 
 プルリクエストをドラフトで作成するかどうかを指定します。
 
 |項目|値|
 |---|---|
-|設定キー|`draftPr`|
+|CLI 引数|`--draft-pr`|
 |型|boolean|
 |必須|❌|
 |既定値|`false`|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -327,18 +341,20 @@ npx npm-update-package \
   --draft-pr true
 ```
 
-### `--fetch-interval`
+<a name="--fetch-interval"></a>
+
+### `fetchInterval`
 
 取得処理の間隔をミリ秒で指定します。
 
 |項目|値|
 |---|---|
-|設定キー|`fetchInterval`|
+|CLI 引数|`--fetch-interval`|
 |型|number|
 |必須|❌|
 |既定値|`1000`|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -346,18 +362,20 @@ npx npm-update-package \
   --fetch-interval 2000
 ```
 
-### `--fetch-release-notes`
+<a name="--fetch-release-notes"></a>
+
+### `fetchReleaseNotes`
 
 リリースノートを取得するかどうかを指定します。
 
 |項目|値|
 |---|---|
-|設定キー|`fetchReleaseNotes`|
+|CLI 引数|`--fetch-release-notes`|
 |型|boolean|
 |必須|❌|
 |既定値|`true`|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -365,17 +383,19 @@ npx npm-update-package \
   --fetch-release-notes false
 ```
 
-### `--git-user-email`
+<a name="--git-user-email"></a>
+
+### `gitUserEmail`
 
 Git のユーザー設定に使うメールアドレスです。
 
 |項目|値|
 |---|---|
-|設定キー|`gitUserEmail`|
+|CLI 引数|`--git-user-email`|
 |型|string|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -383,17 +403,19 @@ npx npm-update-package \
   --git-user-email alice@example.com
 ```
 
-### `--git-user-name`
+<a name="--git-user-name"></a>
+
+### `gitUserName`
 
 Git のユーザー設定に使う名前です。
 
 |項目|値|
 |---|---|
-|設定キー|`gitUserName`|
+|CLI 引数|`--git-user-name`|
 |型|string|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -401,27 +423,19 @@ npx npm-update-package \
   --git-user-name alice
 ```
 
-### `--github-token`
+<a name="--ignore-packages"></a>
 
-認証に使用する [GitHub トークン](#-github-トークン)です。
-
-|項目|値|
-|---|---|
-|設定キー|CLI のみ|
-|型|string|
-|必須|✅|
-
-### `--ignore-packages`
+### `ignorePackages`
 
 更新対象から除外するパッケージ名です。
 
 |項目|値|
 |---|---|
-|設定キー|`ignorePackages`|
+|CLI 引数|`--ignore-packages`|
 |型|string[]|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -429,13 +443,15 @@ npx npm-update-package \
   --ignore-packages @types/jest jest
 ```
 
-### `--log-level`
+<a name="--log-level"></a>
+
+### `logLevel`
 
 出力するログのレベルです。
 
 |項目|値|
 |---|---|
-|設定キー|`logLevel`|
+|CLI 引数|`--log-level`|
 |型|string|
 |必須|❌|
 |既定値|`info`|
@@ -452,7 +468,7 @@ npx npm-update-package \
 |`debug`|致命的エラー、エラー、警告、情報、デバッグログを出力する。|
 |`trace`|致命的エラー、エラー、警告、情報、デバッグログ、トレースログを出力する。|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -460,13 +476,15 @@ npx npm-update-package \
   --log-level debug
 ```
 
-### `--outdated-pr-strategy`
+<a name="--outdated-pr-strategy"></a>
+
+### `outdatedPrStrategy`
 
 古い更新先を示すプルリクエストがすでにある場合の動作を指定します。
 
 |項目|値|
 |---|---|
-|設定キー|`outdatedPrStrategy`|
+|CLI 引数|`--outdated-pr-strategy`|
 |型|string|
 |必須|❌|
 |既定値|`recreate`|
@@ -479,7 +497,7 @@ npx npm-update-package \
 |`recreate`|古いプルリクエストを閉じて、新しいプルリクエストを作成する。|
 |`skip`|プルリクエストの作成をスキップする。|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -487,18 +505,20 @@ npx npm-update-package \
   --outdated-pr-strategy create
 ```
 
-### `--pr-body-github-host`
+<a name="--pr-body-github-host"></a>
+
+### `prBodyGithubHost`
 
 プルリクエスト本文の GitHub リンクに使うホスト名です。
 
 |項目|値|
 |---|---|
-|設定キー|`prBodyGithubHost`|
+|CLI 引数|`--pr-body-github-host`|
 |型|string|
 |必須|❌|
 |既定値|`togithub.com`|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -506,17 +526,19 @@ npx npm-update-package \
   --pr-body-github-host "github.example"
 ```
 
-### `--pr-body-notes`
+<a name="--pr-body-notes"></a>
+
+### `prBodyNotes`
 
 プルリクエスト本文に追記する内容です。
 
 |項目|値|
 |---|---|
-|設定キー|`prBodyNotes`|
+|CLI 引数|`--pr-body-notes`|
 |型|string|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -524,13 +546,15 @@ npx npm-update-package \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
 ```
 
-### `--pr-title`
+<a name="--pr-title"></a>
+
+### `prTitle`
 
 プルリクエストのタイトルのテンプレートです。
 
 |項目|値|
 |---|---|
-|設定キー|`prTitle`|
+|CLI 引数|`--pr-title`|
 |型|string|
 |必須|❌|
 |既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -545,7 +569,7 @@ npx npm-update-package \
 |`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
 |`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -553,17 +577,19 @@ npx npm-update-package \
   --pr-title "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
-### `--reviewers`
+<a name="--reviewers"></a>
+
+### `reviewers`
 
 レビューを依頼するユーザー名です。
 
 |項目|値|
 |---|---|
-|設定キー|`reviewers`|
+|CLI 引数|`--reviewers`|
 |型|string[]|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -571,17 +597,19 @@ npx npm-update-package \
   --reviewers alice bob
 ```
 
-### `--reviewers-sample-size`
+<a name="--reviewers-sample-size"></a>
 
-`--reviewers` で指定した候補から選ぶレビュアーの人数です。
+### `reviewersSampleSize`
+
+[`reviewers`](#reviewers) で指定した候補から選ぶレビュアーの人数です。
 
 |項目|値|
 |---|---|
-|設定キー|`reviewersSampleSize`|
+|CLI 引数|`--reviewers-sample-size`|
 |型|number|
 |必須|❌|
 
-実行例を以下に示します。
+CLI での指定例です。
 
 ```sh
 npx npm-update-package \
@@ -617,6 +645,16 @@ npm-update-package の実行には GitHub トークンが必要です。
 - GitHub Actions のトークンを使うと、作成したプルリクエストから別のワークフローが起動しません。
 - 個人アクセストークンは個人アカウントに依存します。
 - 個人アクセストークンを使うと、トークンを発行したユーザーがプルリクエストの作成者になります。
+
+### `--github-token`
+
+トークンは CLI 引数 `--github-token <github-token>` で渡します。
+
+|項目|値|
+|---|---|
+|型|string|
+|必須|✅|
+
 
 ## 🤖 GitHub Actions で実行する
 
