@@ -7,7 +7,6 @@ import { each } from 'test-each'
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { isOptions } from './Options.js'
 import type { Options } from './Options.js'
 
@@ -31,7 +30,6 @@ await describe('isOptions', async () => {
       githubToken: 'test githubToken',
       logLevel: LogLevel.Info,
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-      packageManager: PackageManagerName.Npm,
       prBodyGithubHost: 'github.test',
       prTitle: 'test prTitle',
       ignorePackages: ['@npm-update-package/example'],
