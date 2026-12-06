@@ -2,7 +2,6 @@ import {
   loadConfig,
   SUPPORTED_EXTENSIONS
 } from 'c12'
-import { isLeft } from 'fp-ts/lib/Either.js'
 import { createJiti } from 'jiti'
 import {
   readFile,
@@ -11,10 +10,8 @@ import {
 } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import {
-  configSchema,
-  type Config
-} from './Options.js'
+import type { Config } from './Options.js'
+import { validateConfig } from './validateConfig.js'
 
 const CONFIG_NAME = 'npm-update-package.config'
 const TYPESCRIPT_EXTENSIONS = new Set(['.ts', '.mts', '.cts'])
@@ -63,23 +60,4 @@ export const readConfig = async (cwd: string): Promise<Config> => {
     const message = error instanceof Error ? error.message : 'Unknown error.'
     throw new Error(`Failed to load configuration from ${configFile}. ${message}`, { cause: error })
   }
-}
-
-const validateConfig = (config: unknown): Config => {
-  if (config === null || typeof config !== 'object' || Array.isArray(config)) {
-    throw new Error('Expected a configuration object.')
-  }
-
-  const unknownOptions = Object.keys(config).filter(key => !Object.hasOwn(configSchema.props, key))
-  if (unknownOptions.length > 0) {
-    throw new Error(`Unknown configuration options: ${unknownOptions.join(', ')}.`)
-  }
-
-  const result = configSchema.decode(config)
-  if (isLeft(result)) {
-    const invalidOptions = new Set(result.left.map(({ context }) => context[1]?.key))
-    throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
-  }
-
-  return { ...result.right }
 }
