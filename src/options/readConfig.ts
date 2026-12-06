@@ -1,8 +1,6 @@
 import { loadConfig } from 'c12'
-import { parseJSONC } from 'confbox/jsonc'
 import { isLeft } from 'fp-ts/lib/Either.js'
 import {
-  readFile,
   readdir,
   stat
 } from 'node:fs/promises'
@@ -31,16 +29,6 @@ export const readConfig = async (cwd: string): Promise<Config> => {
     const entry = await stat(configFile)
     if (!entry.isFile()) {
       throw new Error('Expected a file.')
-    }
-
-    if (file.endsWith('.json')) {
-      const contents = await readFile(configFile, 'utf8')
-      return validateConfig(JSON.parse(contents))
-    }
-    if (file.endsWith('.jsonc')) {
-      // c12 3.3.2's bundled JSONC parser can return a partial object for invalid input.
-      const contents = await readFile(configFile, 'utf8')
-      return validateConfig(parseJSONC(contents, { allowTrailingComma: true }))
     }
 
     const { layers, meta } = await loadConfig<Config>({
@@ -80,5 +68,5 @@ const validateConfig = (config: unknown): Config => {
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
   }
 
-  return result.right
+  return { ...result.right }
 }
