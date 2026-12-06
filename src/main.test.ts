@@ -64,6 +64,16 @@ await describe('main', async () => {
     assert.ok(!debugOutput.includes(options.githubToken))
   })
 
+  await it('logs an empty token as an empty string', async ({ mock }) => {
+    mock.method(NpmCheckUpdates.prototype, 'check', async () => [])
+    const debug = mock.method(logger, 'debug')
+    const optionsWithoutToken = { ...options, githubToken: '' }
+
+    await main(optionsWithoutToken)
+
+    assert.equal(debug.mock.calls[0]?.arguments[0], `options=${JSON.stringify(optionsWithoutToken)}`)
+  })
+
   await it('stops when the Git remote cannot be parsed', async ({ mock }) => {
     mock.method(NpmCheckUpdates.prototype, 'check', async () => [examplePackage])
     mock.method(Terminal.prototype, 'run', () => Promise.resolve('invalid remote'))
