@@ -68,6 +68,12 @@ await it('rejects multiple configuration files', async (context) => {
   await assert.rejects(readConfig(project), /Multiple configuration files.*config\.ts.*config\.json/)
 })
 
+await it('rejects a directory with a configuration filename', async (context) => {
+  const project = await createProject(context)
+  await mkdir(path.join(project, `${configName}.json`))
+  await assert.rejects(readConfig(project), /config\.json\. Expected a file/)
+})
+
 await it('rejects invalid JSON and reports invalid options without their values', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.json`)
@@ -75,6 +81,12 @@ await it('rejects invalid JSON and reports invalid options without their values'
   await assert.rejects(readConfig(project), /Failed to load configuration.*config\.json/)
 
   await writeFile(file, '[]')
+  await assert.rejects(readConfig(project), /Expected a configuration object/)
+
+  await writeFile(file, 'null')
+  await assert.rejects(readConfig(project), /Expected a configuration object/)
+
+  await writeFile(file, '1')
   await assert.rejects(readConfig(project), /Expected a configuration object/)
 
   await writeFile(file, '{"githubToken":"do-not-print"}')
@@ -94,4 +106,23 @@ await it('rejects invalid options from c12 before its default merge can omit the
   const project = await createProject(context)
   await writeFile(path.join(project, `${configName}.yaml`), 'logLevel: null\n')
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
+})
+
+await it('rejects reserved c12 metadata as an unknown configuration option', async (context) => {
+  const project = await createProject(context)
+  await writeFile(path.join(project, `${configName}.yaml`), '$meta:\n  name: example\n')
+  await assert.rejects(readConfig(project), /Unknown option "\$meta"/)
+})
+
+await it('rejects a non-object configuration loaded by c12', async (context) => {
+  const project = await createProject(context)
+  await writeFile(path.join(project, `${configName}.yaml`), 'false\n')
+  await assert.rejects(readConfig(project), /Expected a configuration object/)
+})
+
+await it('reports the file when a configuration module throws a non-Error value', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.cjs`)
+  await writeFile(file, "throw 'example'")
+  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown error.` })
 })

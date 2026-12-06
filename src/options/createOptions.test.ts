@@ -114,3 +114,13 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.equal(options.fetchInterval, 1000)
   assert.equal(options.githubToken, 'TEST_TOKEN')
 })
+
+await it('rejects a CLI override without a value when the option requires a string', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"commitMessage":"From config"}')
+
+  await assert.rejects(createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--commit-message'
+  ], cwd), { message: 'Failed to parse command-line options.' })
+})

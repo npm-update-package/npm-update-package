@@ -52,7 +52,7 @@ export const readConfig = async (cwd: string): Promise<Config> => {
       envName: false
     })
 
-    if (Object.keys(meta ?? {}).length > 0) {
+    if (Object.keys({ ...meta }).length > 0) {
       throw new Error('Unknown option "$meta".')
     }
 
