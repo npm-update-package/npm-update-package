@@ -42,9 +42,11 @@ export class NpmCheckUpdates {
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
+    const { dependencyTypes } = this.options
     const pkg = await readPackageJson('./package.json')
     return await this.run(pkg, {
       jsonUpgraded: true,
+      dep: createDepOptionValue(dependencyTypes),
       filter: outdatedPackage.name,
       upgrade: true
     })
