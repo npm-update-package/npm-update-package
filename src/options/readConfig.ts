@@ -1,3 +1,4 @@
+import { isLeft } from 'fp-ts/lib/Either.js'
 import {
   readFile,
   readdir,
@@ -42,22 +43,21 @@ export const readConfig = async (cwd: string): Promise<Config> => {
     }
 
     const { loadConfig } = await import('c12')
-    const { config, meta } = await loadConfig<Config>({
+    const { layers, meta } = await loadConfig<Config>({
       cwd,
       configFile,
       configFileRequired: true,
       rcFile: false,
       extend: false,
-      envName: false,
-      // Keep invalid values such as null properties for validation instead of merging defaults.
-      merger: (_overrides, settings) => settings ?? {}
+      envName: false
     })
 
     if (Object.keys(meta ?? {}).length > 0) {
       throw new Error('Unknown option "$meta".')
     }
 
-    return validateConfig(config)
+    // Validate the original file values because c12 may omit nulls from its merged config.
+    return validateConfig(layers?.[0]?.config)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error.'
     throw new Error(`Failed to load configuration from ${configFile}. ${message}`, { cause: error })
@@ -75,7 +75,7 @@ const validateConfig = (config: unknown): Config => {
   }
 
   const result = configSchema.decode(config)
-  if (result._tag === 'Left') {
+  if (isLeft(result)) {
     const invalidOptions = new Set(result.left.map(({ context }) => context[1]?.key))
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
   }

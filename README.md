@@ -80,7 +80,7 @@ npx npm-update-package@4 --github-token <github-token>
 
 ## 📄 Configuration file
 
-Place an `npm-update-package.config` file next to the `package.json` that you want to update and run the CLI from that directory. Use one configuration file with any of these extensions.
+Place an `npm-update-package.config` file next to the `package.json` that you want to update and run the CLI from that directory. Use one configuration file in any of the following formats.
 
 | Format | Extensions |
 |---|---|
@@ -170,6 +170,7 @@ module.exports = {
 ```json5
 {
   logLevel: 'info',
+  // Keep the example package at its current version.
   ignorePackages: ['@npm-update-package/example'],
 }
 ```
@@ -178,6 +179,7 @@ module.exports = {
 
 ```yaml
 logLevel: info
+# Keep the example package at its current version.
 ignorePackages:
   - '@npm-update-package/example'
 ```
@@ -186,6 +188,7 @@ ignorePackages:
 
 ```toml
 logLevel = "info"
+# Keep the example package at its current version.
 ignorePackages = ["@npm-update-package/example"]
 ```
 

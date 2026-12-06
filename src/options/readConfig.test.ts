@@ -89,3 +89,9 @@ await it('rejects malformed JSONC instead of applying a partial config', async (
   await writeFile(path.join(project, `${configName}.jsonc`), '{"logLevel":"info", invalid}')
   await assert.rejects(readConfig(project), /Failed to load configuration.*config\.jsonc/)
 })
+
+await it('rejects invalid options from c12 before its default merge can omit them', async (context) => {
+  const project = await createProject(context)
+  await writeFile(path.join(project, `${configName}.yaml`), 'logLevel: null\n')
+  await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
+})

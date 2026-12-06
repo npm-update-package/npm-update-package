@@ -80,7 +80,7 @@ npx npm-update-package@4 --github-token <github-token>
 
 ## 📄 設定ファイル
 
-更新対象の `package.json` と同じディレクトリに `npm-update-package.config` で始まるファイルを1つ置き、そのディレクトリで CLI を実行します。次の拡張子に対応しています。
+更新対象の `package.json` と同じディレクトリに `npm-update-package.config` で始まるファイルを1つ置き、そのディレクトリで CLI を実行します。次のファイル形式に対応しています。
 
 | 形式 | 拡張子 |
 |---|---|
@@ -170,6 +170,7 @@ module.exports = {
 ```json5
 {
   logLevel: 'info',
+  // サンプルパッケージは現在のバージョンを維持します。
   ignorePackages: ['@npm-update-package/example'],
 }
 ```
@@ -178,6 +179,7 @@ module.exports = {
 
 ```yaml
 logLevel: info
+# サンプルパッケージは現在のバージョンを維持します。
 ignorePackages:
   - '@npm-update-package/example'
 ```
@@ -186,6 +188,7 @@ ignorePackages:
 
 ```toml
 logLevel = "info"
+# サンプルパッケージは現在のバージョンを維持します。
 ignorePackages = ["@npm-update-package/example"]
 ```
 
