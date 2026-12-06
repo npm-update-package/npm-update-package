@@ -1,3 +1,5 @@
+import { loadConfig } from 'c12'
+import { parseJSONC } from 'confbox/jsonc'
 import { isLeft } from 'fp-ts/lib/Either.js'
 import {
   readFile,
@@ -37,12 +39,10 @@ export const readConfig = async (cwd: string): Promise<Config> => {
     }
     if (file.endsWith('.jsonc')) {
       // c12 3.3.2's bundled JSONC parser can return a partial object for invalid input.
-      const { parseJSONC } = await import('confbox/jsonc')
       const contents = await readFile(configFile, 'utf8')
       return validateConfig(parseJSONC(contents, { allowTrailingComma: true }))
     }
 
-    const { loadConfig } = await import('c12')
     const { layers, meta } = await loadConfig<Config>({
       cwd,
       configFile,
