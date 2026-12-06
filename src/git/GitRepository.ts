@@ -59,11 +59,7 @@ export class GitRepository {
       return undefined
     }
 
-    const host = protocol === 'github:' ? HOST_GITHUB : result.host
-
-    if (host === null) {
-      return undefined
-    }
+    const host = protocol === 'github:' ? HOST_GITHUB : String(result.host)
 
     if (!host.includes('.')) {
       return undefined
