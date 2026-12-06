@@ -18,8 +18,8 @@
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
-- [Configuration file](#configuration-file)
-- [Options](#options)
+- [📄 Configuration file](#-configuration-file)
+- [⚙️ Options](#-options)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
   - [`--assignees-sample-size`](#--assignees-sample-size)
@@ -77,7 +77,7 @@ Alternatively, you can use a specific version as follows:
 npx npm-update-package@4 --github-token <github-token>
 ```
 
-## Configuration file
+## 📄 Configuration file
 
 Place an `npm-update-package.config` file next to the `package.json` that you want to update and run the CLI from that directory. Use one configuration file with any of these extensions.
 
@@ -85,11 +85,13 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 |---|---|
 | TypeScript | `.ts`, `.mts`, `.cts` |
 | JavaScript | `.js`, `.mjs`, `.cjs` |
-| JSON | `.json`, `.jsonc`, `.json5` |
+| JSON | `.json` |
+| JSONC | `.jsonc` |
+| JSON5 | `.json5` |
 | YAML | `.yaml`, `.yml` |
 | TOML | `.toml` |
 
-Use the camelCase name for each CLI option, such as `logLevel` for `--log-level`. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the GitHub token with `--github-token`.
+See [Options](#-options) for each configuration key, its CLI flag, and the accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the GitHub token with `--github-token`.
 
 Install `npm-update-package` as a dev dependency for editor completion with `npm-update-package.config.ts`.
 
@@ -104,7 +106,7 @@ const config: Config = {
 export default config
 ```
 
-Use `npm-update-package.config.jsonc` to add comments to a data file.
+Use `npm-update-package.config.jsonc` to include comments in the configuration file.
 
 ```jsonc
 {
@@ -113,9 +115,10 @@ Use `npm-update-package.config.jsonc` to add comments to a data file.
 }
 ```
 
-## Options
+## ⚙️ Options
 
-You can customize behavior via CLI options.  
+Each option lists its CLI flag and the corresponding configuration file key where available.
+
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
 ### `--additional-labels`
@@ -124,6 +127,7 @@ Labels other than `npm-update-package` to add to pull request.
 
 |Name|Value|
 |---|---|
+|Configuration key|`additionalLabels`|
 |type|string[]|
 |required|❌|
 
@@ -141,6 +145,7 @@ User names to assign to pull request.
 
 |Name|Value|
 |---|---|
+|Configuration key|`assignees`|
 |type|string[]|
 |required|❌|
 
@@ -158,6 +163,7 @@ How many members to be assigned to assignees.
 
 |Name|Value|
 |---|---|
+|Configuration key|`assigneesSampleSize`|
 |type|number|
 |required|❌|
 
@@ -176,6 +182,7 @@ Commit message template.
 
 |Name|Value|
 |---|---|
+|Configuration key|`commitMessage`|
 |type|string|
 |required|❌|
 |default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -204,6 +211,7 @@ Dependency types to be updated.
 
 |Name|Value|
 |---|---|
+|Configuration key|`dependencyTypes`|
 |type|string[]|
 |required|❌|
 |default|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
@@ -233,6 +241,7 @@ Whether to create pull request as draft.
 
 |Name|Value|
 |---|---|
+|Configuration key|`draftPr`|
 |type|boolean|
 |required|❌|
 |default|`false`|
@@ -251,6 +260,7 @@ Sleep time between fetching (ms).
 
 |Name|Value|
 |---|---|
+|Configuration key|`fetchInterval`|
 |type|number|
 |required|❌|
 |default|`1000`|
@@ -269,6 +279,7 @@ Whether to fetch release notes.
 
 |Name|Value|
 |---|---|
+|Configuration key|`fetchReleaseNotes`|
 |type|boolean|
 |required|❌|
 |default|`true`|
@@ -287,6 +298,7 @@ Git user email.
 
 |Name|Value|
 |---|---|
+|Configuration key|`gitUserEmail`|
 |type|string|
 |required|❌|
 
@@ -304,6 +316,7 @@ Git user name.
 
 |Name|Value|
 |---|---|
+|Configuration key|`gitUserName`|
 |type|string|
 |required|❌|
 
@@ -321,6 +334,7 @@ npx npm-update-package \
 
 |Name|Value|
 |---|---|
+|Configuration key|CLI only|
 |type|string|
 |required|✅|
 
@@ -330,6 +344,7 @@ Package names to ignore.
 
 |Name|Value|
 |---|---|
+|Configuration key|`ignorePackages`|
 |type|string[]|
 |required|❌|
 
@@ -347,6 +362,7 @@ Log level to show.
 
 |Name|Value|
 |---|---|
+|Configuration key|`logLevel`|
 |type|string|
 |required|❌|
 |default|`info`|
@@ -377,6 +393,7 @@ What to do when outdated pull requests exist.
 
 |Name|Value|
 |---|---|
+|Configuration key|`outdatedPrStrategy`|
 |type|string|
 |required|❌|
 |default|`recreate`|
@@ -403,6 +420,7 @@ GitHub host of pull request body.
 
 |Name|Value|
 |---|---|
+|Configuration key|`prBodyGithubHost`|
 |type|string|
 |required|❌|
 |default|`togithub.com`|
@@ -421,6 +439,7 @@ Additional notes for Pull request body.
 
 |Name|Value|
 |---|---|
+|Configuration key|`prBodyNotes`|
 |type|string|
 |required|❌|
 
@@ -438,6 +457,7 @@ Pull request title template.
 
 |Name|Value|
 |---|---|
+|Configuration key|`prTitle`|
 |type|string|
 |required|❌|
 |default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -466,6 +486,7 @@ User names to request reviews.
 
 |Name|Value|
 |---|---|
+|Configuration key|`reviewers`|
 |type|string[]|
 |required|❌|
 
@@ -483,6 +504,7 @@ How many members to be assigned to reviewers.
 
 |Name|Value|
 |---|---|
+|Configuration key|`reviewersSampleSize`|
 |type|number|
 |required|❌|
 

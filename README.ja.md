@@ -18,8 +18,8 @@
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
-- [設定ファイル](#%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
-- [オプション](#%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
+- [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
+- [⚙️ オプション](#-%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
   - [`--assignees-sample-size`](#--assignees-sample-size)
@@ -77,7 +77,7 @@ npx npm-update-package --github-token <github-token>
 npx npm-update-package@4 --github-token <github-token>
 ```
 
-## 設定ファイル
+## 📄 設定ファイル
 
 更新対象の `package.json` と同じディレクトリに `npm-update-package.config` で始まるファイルを1つ置き、そのディレクトリで CLI を実行します。次の拡張子に対応しています。
 
@@ -85,11 +85,13 @@ npx npm-update-package@4 --github-token <github-token>
 |---|---|
 | TypeScript | `.ts`、`.mts`、`.cts` |
 | JavaScript | `.js`、`.mjs`、`.cjs` |
-| JSON | `.json`、`.jsonc`、`.json5` |
+| JSON | `.json` |
+| JSONC | `.jsonc` |
+| JSON5 | `.json5` |
 | YAML | `.yaml`、`.yml` |
 | TOML | `.toml` |
 
-各キーには、`--log-level` に対する `logLevel` のように CLI オプション名の camelCase を使います。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。GitHub トークンは `--github-token` で渡します。
+各設定キーに対応する CLI 引数や指定できる値は [オプション](#-オプション) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。GitHub トークンは `--github-token` で渡します。
 
 `npm-update-package` を開発依存に追加すると、`npm-update-package.config.ts` でエディターの型補完を使えます。
 
@@ -104,7 +106,7 @@ const config: Config = {
 export default config
 ```
 
-データファイルにコメントを書く場合は `npm-update-package.config.jsonc` を使えます。
+設定ファイルにコメントを書く場合は `npm-update-package.config.jsonc` を使えます。
 
 ```jsonc
 {
@@ -113,9 +115,9 @@ export default config
 }
 ```
 
-## オプション
+## ⚙️ オプション
 
-CLI オプションで動作を変更できます。
+各項目に CLI 引数と、対応する設定ファイルのキーを記載しています。
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
@@ -125,6 +127,7 @@ CLI オプションで動作を変更できます。
 
 |項目|値|
 |---|---|
+|設定キー|`additionalLabels`|
 |型|string[]|
 |必須|❌|
 
@@ -142,6 +145,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`assignees`|
 |型|string[]|
 |必須|❌|
 
@@ -159,6 +163,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`assigneesSampleSize`|
 |型|number|
 |必須|❌|
 
@@ -177,6 +182,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`commitMessage`|
 |型|string|
 |必須|❌|
 |既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -205,6 +211,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`dependencyTypes`|
 |型|string[]|
 |必須|❌|
 |既定値|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
@@ -233,6 +240,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`draftPr`|
 |型|boolean|
 |必須|❌|
 |既定値|`false`|
@@ -251,6 +259,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`fetchInterval`|
 |型|number|
 |必須|❌|
 |既定値|`1000`|
@@ -269,6 +278,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`fetchReleaseNotes`|
 |型|boolean|
 |必須|❌|
 |既定値|`true`|
@@ -287,6 +297,7 @@ Git のユーザー設定に使うメールアドレスです。
 
 |項目|値|
 |---|---|
+|設定キー|`gitUserEmail`|
 |型|string|
 |必須|❌|
 
@@ -304,6 +315,7 @@ Git のユーザー設定に使う名前です。
 
 |項目|値|
 |---|---|
+|設定キー|`gitUserName`|
 |型|string|
 |必須|❌|
 
@@ -321,6 +333,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|CLI のみ|
 |型|string|
 |必須|✅|
 
@@ -330,6 +343,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`ignorePackages`|
 |型|string[]|
 |必須|❌|
 
@@ -347,6 +361,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`logLevel`|
 |型|string|
 |必須|❌|
 |既定値|`info`|
@@ -377,6 +392,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`outdatedPrStrategy`|
 |型|string|
 |必須|❌|
 |既定値|`recreate`|
@@ -403,6 +419,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`prBodyGithubHost`|
 |型|string|
 |必須|❌|
 |既定値|`togithub.com`|
@@ -421,6 +438,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`prBodyNotes`|
 |型|string|
 |必須|❌|
 
@@ -438,6 +456,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`prTitle`|
 |型|string|
 |必須|❌|
 |既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
@@ -466,6 +485,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`reviewers`|
 |型|string[]|
 |必須|❌|
 
@@ -483,6 +503,7 @@ npx npm-update-package \
 
 |項目|値|
 |---|---|
+|設定キー|`reviewersSampleSize`|
 |型|number|
 |必須|❌|
 
