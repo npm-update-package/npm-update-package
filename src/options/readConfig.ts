@@ -9,12 +9,12 @@ import {
   type Config
 } from './Options.js'
 
-const configName = 'npm-update-package.config'
-const extensions = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs', 'json', 'jsonc', 'json5', 'yaml', 'yml', 'toml']
+const CONFIG_NAME = 'npm-update-package.config'
+const CONFIG_EXTENSIONS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs', 'json', 'jsonc', 'json5', 'yaml', 'yml', 'toml']
 
 export const readConfig = async (cwd: string): Promise<Config> => {
   const entries = await readdir(cwd)
-  const files = extensions.map(extension => `${configName}.${extension}`).filter(name => entries.includes(name))
+  const files = CONFIG_EXTENSIONS.map(extension => `${CONFIG_NAME}.${extension}`).filter(name => entries.includes(name))
   const [file] = files
   if (file === undefined) {
     return {}
