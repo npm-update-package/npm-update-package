@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import {
   run,
   type RunOptions
@@ -28,13 +27,6 @@ export class NpmCheckUpdates {
 
   async check (): Promise<OutdatedPackage[]> {
     const pkg = await readPackageJson('./package.json')
-    const hasYarnPackageManager = 'packageManager' in pkg &&
-      typeof pkg.packageManager === 'string' &&
-      /^yarn(?:@|$)/.test(pkg.packageManager)
-    // npm install can rewrite yarn.lock even when package-lock.json exists.
-    if (hasYarnPackageManager || existsSync('yarn.lock')) {
-      throw new Error('Yarn projects are no longer supported.')
-    }
     if (!await canReadWrite('package-lock.json')) {
       throw new Error('A readable and writable package-lock.json is required.')
     }

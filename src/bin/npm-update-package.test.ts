@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import {
   mkdir,
   mkdtemp,
-  readdir,
   rm,
   writeFile
 } from 'node:fs/promises'
@@ -43,49 +42,12 @@ await describe('npm-update-package CLI', async () => {
     assert.match(result.stderr, /unknown option '--package-manager'/)
   })
 
-  for (const lockfiles of [['yarn.lock'], ['yarn.lock', 'package-lock.json']]) {
-    await it(`rejects ${lockfiles.join(' and ')} without changing the project files`, async (context) => {
-      const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-cli-'))
-      context.after(async () => { await rm(directory, { recursive: true, force: true }) })
-      await writeFile(path.join(directory, 'package.json'), JSON.stringify({ name: 'test-project', version: '1.0.0' }))
-      for (const lockfile of lockfiles) {
-        await writeFile(path.join(directory, lockfile), '')
-      }
-
-      const result = await execa(process.execPath, [
-        ...cliArgs, '--github-token', 'test-token'
-      ], { cwd: directory, reject: false })
-
-      assert.equal(result.exitCode, 1)
-      assert.match(result.stderr, /Yarn projects are no longer supported/)
-      assert.deepEqual(new Set(await readdir(directory)), new Set(['package.json', ...lockfiles]))
-    })
-  }
-
-  await it('rejects a project declaring Yarn even when an npm lockfile exists', async (context) => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-cli-'))
-    context.after(async () => { await rm(directory, { recursive: true, force: true }) })
-    await writeFile(path.join(directory, 'package.json'), JSON.stringify({
-      name: 'test-project',
-      version: '1.0.0',
-      packageManager: 'yarn@1.22.22'
-    }))
-    await writeFile(path.join(directory, 'package-lock.json'), '{}')
-
-    const result = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token'
-    ], { cwd: directory, reject: false })
-
-    assert.equal(result.exitCode, 1)
-    assert.match(result.stderr, /Yarn projects are no longer supported/)
-  })
-
   await it('requires the npm lockfile in the working directory', async (context) => {
     const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-cli-'))
     context.after(async () => { await rm(directory, { recursive: true, force: true }) })
     const project = path.join(directory, 'project')
     await mkdir(project)
-    await writeFile(path.join(directory, 'yarn.lock'), '')
+    await writeFile(path.join(directory, 'package-lock.json'), '{}')
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ name: 'test-project', version: '1.0.0' }))
 
     const result = await execa(process.execPath, [
