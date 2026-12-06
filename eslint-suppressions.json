@@ -137,11 +137,6 @@
       "count": 1
     }
   },
-  "src/options/Options.ts": {
-    "unicorn/max-nested-calls": {
-      "count": 16
-    }
-  },
   "src/options/parseBooleanOption.test.ts": {
     "no-void": {
       "count": 2

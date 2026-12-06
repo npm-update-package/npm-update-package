@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import {
+  mkdir,
+  mkdtemp,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import {
+  it,
+  type TestContext
+} from 'node:test'
+import { readConfig } from './readConfig.js'
+
+const configName = 'npm-update-package.config'
+
+const createProject = async (context: TestContext): Promise<string> => {
+  const project = await mkdtemp(path.join(tmpdir(), 'npm-update-package-config-'))
+  context.after(async () => { await rm(project, { recursive: true, force: true }) })
+  return project
+}
+
+await it('reads only a config in the working directory', async (context) => {
+  const parent = await createProject(context)
+  const project = path.join(parent, 'project')
+  await mkdir(path.join(project, '.config'), { recursive: true })
+  await writeFile(path.join(parent, `${configName}.json`), '{"logLevel":"debug"}')
+  await writeFile(path.join(project, '.config', `${configName}.json`), '{"logLevel":"debug"}')
+  assert.deepEqual(await readConfig(project), {})
+})
+
+await it('loads the supported config formats', async (context) => {
+  const root = await createProject(context)
+  const esm = "export default { logLevel: 'info' }"
+  const typed = "const logLevel: string = 'info'; export default { logLevel }"
+  const commonjs = "module.exports = { logLevel: 'info' }"
+  const json = '{"logLevel":"info"}'
+  const yaml = 'logLevel: info'
+  const formats = {
+    ts: typed,
+    mts: typed,
+    cts: typed,
+    js: esm,
+    mjs: esm,
+    cjs: commonjs,
+    json,
+    jsonc: '{/* Log level */ "logLevel":"info",}',
+    json5: "{logLevel:'info',}",
+    yaml,
+    yml: yaml,
+    toml: 'logLevel = "info"'
+  }
+
+  for (const [extension, content] of Object.entries(formats)) {
+    const project = path.join(root, extension)
+    await mkdir(project)
+    await writeFile(path.join(project, 'package.json'), '{"type":"module"}')
+    await writeFile(path.join(project, `${configName}.${extension}`), content)
+    assert.deepEqual(await readConfig(project), { logLevel: 'info' }, extension)
+  }
+})
+
+await it('rejects multiple configuration files', async (context) => {
+  const project = await createProject(context)
+  await writeFile(path.join(project, `${configName}.json`), '{}')
+  await writeFile(path.join(project, `${configName}.ts`), 'export default {}')
+  await assert.rejects(readConfig(project), /Multiple configuration files.*config\.ts.*config\.json/)
+})
+
+await it('rejects invalid JSON and reports invalid options without their values', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.json`)
+  await writeFile(file, '{/* comments belong in JSONC */}')
+  await assert.rejects(readConfig(project), /Failed to load configuration.*config\.json/)
+
+  await writeFile(file, '[]')
+  await assert.rejects(readConfig(project), /Expected a configuration object/)
+
+  await writeFile(file, '{"githubToken":"do-not-print"}')
+  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: githubToken.` })
+
+  await writeFile(file, '{"logLevel":null}')
+  await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
+})
+
+await it('rejects malformed JSONC instead of applying a partial config', async (context) => {
+  const project = await createProject(context)
+  await writeFile(path.join(project, `${configName}.jsonc`), '{"logLevel":"info", invalid}')
+  await assert.rejects(readConfig(project), /Failed to load configuration.*config\.jsonc/)
+})

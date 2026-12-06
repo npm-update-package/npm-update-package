@@ -18,6 +18,7 @@
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
+- [設定ファイル](#%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
 - [オプション](#%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
@@ -74,6 +75,42 @@ npx npm-update-package --github-token <github-token>
 
 ```sh
 npx npm-update-package@4 --github-token <github-token>
+```
+
+## 設定ファイル
+
+更新対象の `package.json` と同じディレクトリに `npm-update-package.config` で始まるファイルを1つ置き、そのディレクトリで CLI を実行します。次の拡張子に対応しています。
+
+| 形式 | 拡張子 |
+|---|---|
+| TypeScript | `.ts`、`.mts`、`.cts` |
+| JavaScript | `.js`、`.mjs`、`.cjs` |
+| JSON | `.json`、`.jsonc`、`.json5` |
+| YAML | `.yaml`、`.yml` |
+| TOML | `.toml` |
+
+各キーには、`--log-level` に対する `logLevel` のように CLI オプション名の camelCase を使います。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。GitHub トークンは `--github-token` で渡します。
+
+`npm-update-package` を開発依存に追加すると、`npm-update-package.config.ts` でエディターの型補完を使えます。
+
+```ts
+import type { Config } from 'npm-update-package'
+
+const config: Config = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+
+export default config
+```
+
+データファイルにコメントを書く場合は `npm-update-package.config.jsonc` を使えます。
+
+```jsonc
+{
+  // サンプルパッケージは現在のバージョンを維持します。
+  "ignorePackages": ["@npm-update-package/example"]
+}
 ```
 
 ## オプション

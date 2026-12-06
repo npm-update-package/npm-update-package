@@ -18,6 +18,7 @@
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
+- [Configuration file](#configuration-file)
 - [Options](#options)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
@@ -74,6 +75,42 @@ Alternatively, you can use a specific version as follows:
 
 ```sh
 npx npm-update-package@4 --github-token <github-token>
+```
+
+## Configuration file
+
+Place an `npm-update-package.config` file next to the `package.json` that you want to update and run the CLI from that directory. Use one configuration file with any of these extensions.
+
+| Format | Extensions |
+|---|---|
+| TypeScript | `.ts`, `.mts`, `.cts` |
+| JavaScript | `.js`, `.mjs`, `.cjs` |
+| JSON | `.json`, `.jsonc`, `.json5` |
+| YAML | `.yaml`, `.yml` |
+| TOML | `.toml` |
+
+Use the camelCase name for each CLI option, such as `logLevel` for `--log-level`. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the GitHub token with `--github-token`.
+
+Install `npm-update-package` as a dev dependency for editor completion with `npm-update-package.config.ts`.
+
+```ts
+import type { Config } from 'npm-update-package'
+
+const config: Config = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+
+export default config
+```
+
+Use `npm-update-package.config.jsonc` to add comments to a data file.
+
+```jsonc
+{
+  // Keep the example package at its current version.
+  "ignorePackages": ["@npm-update-package/example"]
+}
 ```
 
 ## Options

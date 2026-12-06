@@ -14,48 +14,54 @@ import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 
+const defaultedOptions = {
+  commitMessage: string,
+  dependencyTypes: array(union([
+    literal(DependencyType.Dependencies),
+    literal(DependencyType.DevDependencies),
+    literal(DependencyType.PeerDependencies),
+    literal(DependencyType.BundledDependencies),
+    literal(DependencyType.OptionalDependencies)
+  ])),
+  draftPr: boolean,
+  fetchInterval: number,
+  fetchReleaseNotes: boolean,
+  logLevel: union([
+    literal(LogLevel.Off),
+    literal(LogLevel.Fatal),
+    literal(LogLevel.Error),
+    literal(LogLevel.Warn),
+    literal(LogLevel.Info),
+    literal(LogLevel.Debug),
+    literal(LogLevel.Trace)
+  ]),
+  outdatedPrStrategy: union([
+    literal(OutdatedPullRequestStrategy.Create),
+    literal(OutdatedPullRequestStrategy.Recreate),
+    literal(OutdatedPullRequestStrategy.Skip)
+  ]),
+  prBodyGithubHost: string,
+  prTitle: string
+}
+
+const optionalOptions = {
+  additionalLabels: array(string),
+  assignees: array(string),
+  assigneesSampleSize: number,
+  gitUserEmail: string,
+  gitUserName: string,
+  ignorePackages: array(string),
+  prBodyNotes: string,
+  reviewers: array(string),
+  reviewersSampleSize: number
+}
+
+export const configSchema = partial({ ...defaultedOptions, ...optionalOptions })
+export type Config = TypeOf<typeof configSchema>
+
 const Options = intersection([
-  type({
-    commitMessage: string,
-    dependencyTypes: array(union([
-      literal(DependencyType.Dependencies),
-      literal(DependencyType.DevDependencies),
-      literal(DependencyType.PeerDependencies),
-      literal(DependencyType.BundledDependencies),
-      literal(DependencyType.OptionalDependencies)
-    ])),
-    draftPr: boolean,
-    fetchInterval: number,
-    fetchReleaseNotes: boolean,
-    githubToken: string,
-    logLevel: union([
-      literal(LogLevel.Off),
-      literal(LogLevel.Fatal),
-      literal(LogLevel.Error),
-      literal(LogLevel.Warn),
-      literal(LogLevel.Info),
-      literal(LogLevel.Debug),
-      literal(LogLevel.Trace)
-    ]),
-    outdatedPrStrategy: union([
-      literal(OutdatedPullRequestStrategy.Create),
-      literal(OutdatedPullRequestStrategy.Recreate),
-      literal(OutdatedPullRequestStrategy.Skip)
-    ]),
-    prBodyGithubHost: string,
-    prTitle: string
-  }),
-  partial({
-    additionalLabels: array(string),
-    assignees: array(string),
-    assigneesSampleSize: number,
-    gitUserEmail: string,
-    gitUserName: string,
-    ignorePackages: array(string),
-    prBodyNotes: string,
-    reviewers: array(string),
-    reviewersSampleSize: number
-  })
+  type({ ...defaultedOptions, githubToken: string }),
+  partial(optionalOptions)
 ])
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
