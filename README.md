@@ -33,7 +33,6 @@
   - [`--ignore-packages`](#--ignore-packages)
   - [`--log-level`](#--log-level)
   - [`--outdated-pr-strategy`](#--outdated-pr-strategy)
-  - [`--package-manager`](#--package-manager)
   - [`--pr-body-github-host`](#--pr-body-github-host)
   - [`--pr-body-notes`](#--pr-body-notes)
   - [`--pr-title`](#--pr-title)
@@ -54,7 +53,8 @@
 ## ✅ Requirements
 
 - Node.js 22, 24, or 26 (tested in CI)
-- npm or Yarn
+- npm
+- `package-lock.json` in the working directory
 - Git
 
 ## 🌐 Supported platforms
@@ -358,31 +358,6 @@ Example:
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
-```
-
-### `--package-manager`
-
-Package manager of your project.  
-Since npm-update-package automatically determines which package manager to use, it is usually not necessary to use this option.
-
-|Name|Value|
-|---|---|
-|type|string|
-|required|❌|
-
-Allowed values:
-
-|Value|Description|
-|---|---|
-|`npm`|Use npm|
-|`yarn`|Use Yarn|
-
-Example:
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --package-manager yarn
 ```
 
 ### `--pr-body-github-host`
