@@ -110,6 +110,21 @@ await it('rejects an explicit null option in a data file', async (context) => {
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
+await it('rejects NaN in numeric configuration options', async (context) => {
+  const cases = {
+    yaml: ['fetchInterval: .nan', 'fetchInterval'],
+    json5: ['{ assigneesSampleSize: NaN, reviewersSampleSize: NaN }', 'assigneesSampleSize, reviewersSampleSize']
+  } as const
+
+  for (const [extension, [content, keys]] of Object.entries(cases)) {
+    const project = await createProject(context)
+    const file = path.join(project, `${configName}.${extension}`)
+    await writeFile(file, content)
+
+    await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Invalid configuration options: ${keys}.` })
+  }
+})
+
 await it('ignores c12 metadata in data files', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.yaml`)
