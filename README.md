@@ -19,6 +19,7 @@
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
 - [📄 Configuration file](#-configuration-file)
+  - [Configuration examples](#configuration-examples)
 - [⚙️ Options](#-options)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
@@ -93,7 +94,11 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 
 See [Options](#-options) for each configuration key, its CLI flag, and the accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the GitHub token with `--github-token`.
 
-Install `npm-update-package` as a dev dependency for editor completion with `npm-update-package.config.ts`.
+### Configuration examples
+
+Install `npm-update-package` as a dev dependency for editor completion with the TypeScript examples.
+
+**`npm-update-package.config.ts` or `npm-update-package.config.mts`**
 
 ```ts
 import type { Config } from 'npm-update-package'
@@ -106,13 +111,82 @@ const config: Config = {
 export default config
 ```
 
-Use `npm-update-package.config.jsonc` to include comments in the configuration file.
+**`npm-update-package.config.cts`**
+
+```ts
+import type { Config } from 'npm-update-package'
+
+const config: Config = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+
+export = config
+```
+
+**`npm-update-package.config.js` or `npm-update-package.config.mjs`**
+
+The `.js` filename uses this syntax when `package.json` has `"type": "module"`.
+
+```js
+export default {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+```
+
+**`npm-update-package.config.cjs`**
+
+In a CommonJS project, you can also save this example as `npm-update-package.config.js`.
+
+```js
+module.exports = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+```
+
+**`npm-update-package.config.json`**
+
+```json
+{
+  "logLevel": "info",
+  "ignorePackages": ["@npm-update-package/example"]
+}
+```
+
+**`npm-update-package.config.jsonc`**
 
 ```jsonc
 {
+  "logLevel": "info",
   // Keep the example package at its current version.
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignorePackages": ["@npm-update-package/example"],
 }
+```
+
+**`npm-update-package.config.json5`**
+
+```json5
+{
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example'],
+}
+```
+
+**`npm-update-package.config.yaml` or `npm-update-package.config.yml`**
+
+```yaml
+logLevel: info
+ignorePackages:
+  - '@npm-update-package/example'
+```
+
+**`npm-update-package.config.toml`**
+
+```toml
+logLevel = "info"
+ignorePackages = ["@npm-update-package/example"]
 ```
 
 ## ⚙️ Options

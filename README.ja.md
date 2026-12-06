@@ -19,6 +19,7 @@
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
 - [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
+  - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ オプション](#-%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3)
   - [`--additional-labels`](#--additional-labels)
   - [`--assignees`](#--assignees)
@@ -93,7 +94,11 @@ npx npm-update-package@4 --github-token <github-token>
 
 各設定キーに対応する CLI 引数や指定できる値は [オプション](#-オプション) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。GitHub トークンは `--github-token` で渡します。
 
-`npm-update-package` を開発依存に追加すると、`npm-update-package.config.ts` でエディターの型補完を使えます。
+### 設定例
+
+`npm-update-package` を開発依存に追加すると、TypeScript の設定例でエディターの型補完を使えます。
+
+**`npm-update-package.config.ts` または `npm-update-package.config.mts`**
 
 ```ts
 import type { Config } from 'npm-update-package'
@@ -106,13 +111,82 @@ const config: Config = {
 export default config
 ```
 
-設定ファイルにコメントを書く場合は `npm-update-package.config.jsonc` を使えます。
+**`npm-update-package.config.cts`**
+
+```ts
+import type { Config } from 'npm-update-package'
+
+const config: Config = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+
+export = config
+```
+
+**`npm-update-package.config.js` または `npm-update-package.config.mjs`**
+
+`package.json` に `"type": "module"` がある場合は、`.js` でもこの書き方を使えます。
+
+```js
+export default {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+```
+
+**`npm-update-package.config.cjs`**
+
+CommonJS プロジェクトでは、この例を `npm-update-package.config.js` としても使えます。
+
+```js
+module.exports = {
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example']
+}
+```
+
+**`npm-update-package.config.json`**
+
+```json
+{
+  "logLevel": "info",
+  "ignorePackages": ["@npm-update-package/example"]
+}
+```
+
+**`npm-update-package.config.jsonc`**
 
 ```jsonc
 {
+  "logLevel": "info",
   // サンプルパッケージは現在のバージョンを維持します。
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignorePackages": ["@npm-update-package/example"],
 }
+```
+
+**`npm-update-package.config.json5`**
+
+```json5
+{
+  logLevel: 'info',
+  ignorePackages: ['@npm-update-package/example'],
+}
+```
+
+**`npm-update-package.config.yaml` または `npm-update-package.config.yml`**
+
+```yaml
+logLevel: info
+ignorePackages:
+  - '@npm-update-package/example'
+```
+
+**`npm-update-package.config.toml`**
+
+```toml
+logLevel = "info"
+ignorePackages = ["@npm-update-package/example"]
 ```
 
 ## ⚙️ オプション
