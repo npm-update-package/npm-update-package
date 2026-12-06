@@ -127,16 +127,6 @@
       "count": 1
     }
   },
-  "src/npm-check-updates/createDepOptionValue.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
-  "src/npm-check-updates/toDependency.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
   "src/options/OptionType.test.ts": {
     "no-void": {
       "count": 1
@@ -224,11 +214,6 @@
   },
   "src/package-json/parsePackageJson.ts": {
     "unicorn/no-useless-else": {
-      "count": 1
-    }
-  },
-  "src/package-json/readPackageJson.ts": {
-    "sonarjs/todo-tag": {
       "count": 1
     }
   },
