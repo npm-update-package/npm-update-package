@@ -55,7 +55,8 @@ export class NpmCheckUpdates {
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
-    const result = await run(options)
+    // Preserve the previous default of excluding deprecated releases.
+    const result = await run({ ...options, deprecated: false })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {
