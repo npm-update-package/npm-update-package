@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   mkdir,
   mkdtemp,
+  readFile,
   rm,
   writeFile
 } from 'node:fs/promises'
@@ -125,4 +126,24 @@ await it('reports the file when a configuration module throws a non-Error value'
   const file = path.join(project, `${configName}.cjs`)
   await writeFile(file, "throw 'example'")
   await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown error.` })
+})
+
+await it('executes a failing configuration module only once', async (context) => {
+  const root = await createProject(context)
+
+  for (const extension of ['mjs', 'ts']) {
+    const project = path.join(root, extension)
+    const marker = path.join(project, 'executions')
+    const file = path.join(project, `${configName}.${extension}`)
+    await mkdir(project)
+    await writeFile(path.join(project, 'package.json'), '{"type":"module"}')
+    await writeFile(file, String.raw`
+      import { appendFileSync } from 'node:fs'
+      appendFileSync(${JSON.stringify(marker)}, 'run\n')
+      throw new Error('configuration failed')
+    `)
+
+    await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. configuration failed` })
+    assert.equal(await readFile(marker, 'utf8'), 'run\n', extension)
+  }
 })

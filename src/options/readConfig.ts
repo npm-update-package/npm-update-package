@@ -1,10 +1,13 @@
 import { loadConfig } from 'c12'
 import { isLeft } from 'fp-ts/lib/Either.js'
+import { createJiti } from 'jiti'
 import {
+  readFile,
   readdir,
   stat
 } from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import {
   configSchema,
   type Config
@@ -12,6 +15,16 @@ import {
 
 const CONFIG_NAME = 'npm-update-package.config'
 const CONFIG_EXTENSIONS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs', 'json', 'jsonc', 'json5', 'yaml', 'yml', 'toml']
+
+const importConfigModule = async (filename: string): Promise<unknown> => {
+  if (['.ts', '.mts', '.cts'].includes(path.extname(filename))) {
+    const source = await readFile(filename, 'utf8')
+    const jiti = createJiti(filename, { moduleCache: false })
+    return jiti.evalModule(source, { filename, async: true, forceTranspile: true })
+  }
+
+  return import(pathToFileURL(filename).href)
+}
 
 export const readConfig = async (cwd: string): Promise<Config> => {
   const entries = await readdir(cwd)
@@ -37,7 +50,8 @@ export const readConfig = async (cwd: string): Promise<Config> => {
       configFileRequired: true,
       rcFile: false,
       extend: false,
-      envName: false
+      envName: false,
+      import: importConfigModule
     })
 
     if (Object.keys({ ...meta }).length > 0) {
