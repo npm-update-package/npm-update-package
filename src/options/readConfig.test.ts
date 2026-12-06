@@ -110,32 +110,32 @@ await it('rejects an explicit null option in a data file', async (context) => {
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
-await it('rejects reserved c12 metadata in data files even when it is empty', async (context) => {
+await it('ignores c12 metadata in data files', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.yaml`)
 
   for (const content of ['$meta:\n  name: example\n', '$meta: {}\n', '$meta: null\n', '$meta: false\n']) {
-    await writeFile(file, content)
-    await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+    await writeFile(file, `logLevel: debug\n${content}`)
+    assert.deepEqual(await readConfig(project), { logLevel: 'debug' })
   }
 })
 
-await it('rejects reserved c12 metadata returned by a configuration module', async (context) => {
+await it('ignores c12 metadata returned by a configuration module', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.mjs`)
-  await writeFile(file, 'export default async () => ({ $meta: {} })')
+  await writeFile(file, 'export default async () => ({ logLevel: "debug", $meta: {} })')
 
-  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+  assert.deepEqual(await readConfig(project), { logLevel: 'debug' })
 })
 
-await it('validates the data format of a symlink target before c12 can consume metadata', async (context) => {
+await it('loads a symlink using the configuration format of its target', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.mjs`)
   const target = path.join(project, 'settings.yaml')
-  await writeFile(target, '$meta: {}\n')
+  await writeFile(target, 'logLevel: debug\n')
   await symlink(target, file)
 
-  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: $meta.` })
+  assert.deepEqual(await readConfig(project), { logLevel: 'debug' })
 })
 
 await it('rejects a non-object configuration in a data file', async (context) => {
