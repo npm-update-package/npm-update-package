@@ -36,6 +36,12 @@ export class PullRequestBodyCreator {
     this.releaseNotesSectionCreator = releaseNotesSectionCreator
   }
 
+  /**
+   * Builds the pull request body for a dependency update.
+   * @param outdatedPackage - The dependency update to describe.
+   * @param headSha - The managed commit ID to embed in metadata, when available.
+   * @returns The rendered Markdown body.
+   */
   async create (outdatedPackage: OutdatedPackage, headSha?: string): Promise<string> {
     const sections: string[] = []
     const outdatedPackagesTable = createOutdatedPackagesTable(outdatedPackage)

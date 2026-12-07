@@ -24,6 +24,10 @@ import { SemVer } from '../../semver/SemVer.js'
 import { seriesOf } from './releaseSeries.js'
 import { skipUpdate } from './skipUpdate.js'
 
+/**
+ * Verifies and updates an existing dependency pull request.
+ * @remarks If the branch push succeeds before the pull request edit fails, a subsequent run can finish the edit.
+ */
 export class ExistingPullRequestUpdater {
   constructor (private readonly dependencies: {
     git: Git
@@ -103,6 +107,13 @@ export class ExistingPullRequestUpdater {
     return { status: 'updated', outdatedPackage }
   }
 
+  /**
+   * Checks whether a branch tip matches the original generated update when the PR has no recorded head SHA.
+   * @param outdatedPackage - The dependency update reported in the pull request.
+   * @param head - The candidate managed commit.
+   * @param base - The current base commit.
+   * @returns Whether the commit's parent, author, message, and changed files match the expected update.
+   */
   private async isLegacyHead (outdatedPackage: OutdatedPackage, head: string, base: string): Promise<boolean> {
     const { git, commitMessageCreator, packageManager } = this.dependencies
     const { parents, author, message } = await git.getCommit(head)
@@ -124,6 +135,13 @@ export class ExistingPullRequestUpdater {
       coerce(version, { includePrerelease: true })?.version === newVersion.version
   }
 
+  /**
+   * Verifies the pull request and its branch before pushing an update or repairing an interrupted edit.
+   * @param outdatedPackage - The dependency and release series to process.
+   * @param pullRequest - The pull request as observed when it was selected.
+   * @param mode - Use `repair-only` to finish a pending edit without pushing a new version.
+   * @returns The result of updating, repairing, or skipping the pull request.
+   */
   async update (
     outdatedPackage: OutdatedPackage,
     pullRequest: PullRequest,

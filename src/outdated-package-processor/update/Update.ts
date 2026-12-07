@@ -21,6 +21,9 @@ import {
 } from './releaseSeries.js'
 import { skipUpdate } from './skipUpdate.js'
 
+/**
+ * Keeps one open pull request per dependency and release series when possible.
+ */
 export class Update implements OutdatedPackageProcessor {
   private readonly existingPullRequestUpdater: ExistingPullRequestUpdater
 
@@ -32,6 +35,12 @@ export class Update implements OutdatedPackageProcessor {
     this.existingPullRequestUpdater = new ExistingPullRequestUpdater(dependencies)
   }
 
+  /**
+   * Retries interrupted pull request edits for other release series.
+   * @param outdatedPackage - The dependency selected for this run.
+   * @param pullRequests - The open pull requests outside the selected series.
+   * @param prefix - The dependency's branch prefix.
+   */
   private async repairOlderSeries (outdatedPackage: OutdatedPackage, pullRequests: PullRequest[], prefix: string): Promise<void> {
     for (const pullRequest of pullRequests) {
       const metadata = extractPullRequestMetadata(pullRequest.body ?? '', pullRequest.number)
@@ -54,6 +63,11 @@ export class Update implements OutdatedPackageProcessor {
     }
   }
 
+  /**
+   * Updates the matching pull request or creates one on an available series branch.
+   * @param outdatedPackage - The dependency update selected for this run.
+   * @returns The result of processing the selected update.
+   */
   async process (outdatedPackage: OutdatedPackage): Promise<OutdatedPackageResult> {
     const { git, pullRequestCreator, pullRequestFinder, branchFinder } = this.dependencies
     try {

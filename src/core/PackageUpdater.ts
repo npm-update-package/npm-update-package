@@ -17,6 +17,12 @@ export class PackageUpdater {
     this.ncu = ncu
   }
 
+  /**
+   * Updates a dependency in the manifest and installs dependencies to refresh the lockfile.
+   * @param outdatedPackage - The dependency update requested by the strategy.
+   * @param requiresExactVersion - Whether to reject a version that differs from the selected candidate.
+   * @throws If the manifest update does not report exactly one dependency or reports a different required version.
+   */
   async update (outdatedPackage: OutdatedPackage, requiresExactVersion = false): Promise<void> {
     const updatedPackages = await this.ncu.update(outdatedPackage)
 

@@ -26,6 +26,10 @@ const dependencyLookupOrder = [
 export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
+  /**
+   * Finds candidate updates for the configured dependency types.
+   * @returns The dependency updates selected by npm-check-updates.
+   */
   async check (): Promise<OutdatedPackage[]> {
     const pkg = await readPackageJson('./package.json')
     if (!await canReadWrite('package-lock.json')) {
@@ -42,6 +46,11 @@ export class NpmCheckUpdates {
     })
   }
 
+  /**
+   * Runs npm-check-updates in write mode with a filter for the selected dependency.
+   * @param outdatedPackage - The dependency to update in the manifest.
+   * @returns The updates reported by npm-check-updates.
+   */
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
     const { dependencyTypes } = this.options
     const pkg = await readPackageJson('./package.json')
@@ -53,6 +62,12 @@ export class NpmCheckUpdates {
     })
   }
 
+  /**
+   * Applies the strategy's release filters and converts npm-check-updates output to dependency updates.
+   * @param pkg - The manifest before npm-check-updates runs.
+   * @param options - The options for the check or manifest update.
+   * @returns The reported upgrades with their original dependency types.
+   */
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 

@@ -7,6 +7,7 @@ import type {
   GitHub,
   Repository as GitHubRepository
 } from '../../GitHub.js'
+import type { PullRequestDetails } from '../PullRequestDetails.js'
 import type { AssigneesAdder } from './AssigneesAdder.js'
 import type { LabelsAdder } from './LabelsAdder.js'
 import type { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
@@ -59,7 +60,13 @@ export class PullRequestCreator {
     return this.githubRepo.default_branch
   }
 
-  async createDetails (outdatedPackage: OutdatedPackage, headSha?: string): Promise<{ title: string, body: string }> {
+  /**
+   * Builds the title and body for a dependency update pull request.
+   * @param outdatedPackage - The dependency update to describe.
+   * @param headSha - The managed commit ID to embed in metadata, when available.
+   * @returns The generated title and body.
+   */
+  async createDetails (outdatedPackage: OutdatedPackage, headSha?: string): Promise<PullRequestDetails> {
     const title = this.pullRequestTitleCreator.create(outdatedPackage)
     logger.debug(`title=${title}`)
 

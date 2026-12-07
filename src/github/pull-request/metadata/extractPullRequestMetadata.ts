@@ -4,6 +4,12 @@ import { parseMarkdown } from '../../../markdown/parseMarkdown.js'
 import type { PullRequestMetadata } from './PullRequestMetadata.js'
 import { isPullRequestMetadata } from './PullRequestMetadata.js'
 
+/**
+ * Reads and validates the npm-update-package metadata embedded in a pull request body.
+ * @param pullRequestBody - The pull request body as Markdown.
+ * @param pullRequestNumber - The pull request number to include in warnings, if known.
+ * @returns The metadata, or `undefined` when it is missing or invalid.
+ */
 export const extractPullRequestMetadata = (pullRequestBody: string, pullRequestNumber?: number): PullRequestMetadata | undefined => {
   const html = parseMarkdown(pullRequestBody)
   const document = parseHTML(html)

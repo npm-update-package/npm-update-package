@@ -1,6 +1,9 @@
 import { logger } from '../logger/logger.js'
 import type { Git } from './Git.js'
 
+/**
+ * Runs an operation on a temporary branch and restores the original checkout afterward.
+ */
 export class GitTransaction {
   private readonly git: Git
   private readonly branchName: string
@@ -25,6 +28,11 @@ export class GitTransaction {
     this.startCommit = startCommit
   }
 
+  /**
+   * Runs an operation on the temporary branch and attempts cleanup even if the operation fails.
+   * @param operation - The work to run with the temporary branch checked out.
+   * @returns The result of the operation.
+   */
   async run<T> (operation: (params: {
     git: Git
     branchName: string

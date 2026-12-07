@@ -17,12 +17,21 @@ export interface CreateDependencyPullRequestDependencies {
   packageUpdater: PackageUpdater
 }
 
+/**
+ * Updates dependency files, pushes the commit, and opens a pull request.
+ * @param dependencies - The Git, package manager, and pull request operations.
+ * @param outdatedPackage - The dependency update used to create the pull request.
+ * @param branchName - The destination branch on origin.
+ * @param isSeriesBranch - Whether to use a temporary local branch, require the selected version, and record the pushed commit.
+ * @returns The created result or the failure to update the dependency files.
+ */
 export const createDependencyPullRequest = async (
-  { git, packageManager, pullRequestCreator, commitMessageCreator, packageUpdater }: CreateDependencyPullRequestDependencies,
+  dependencies: CreateDependencyPullRequestDependencies,
   outdatedPackage: OutdatedPackage,
   branchName: string,
   isSeriesBranch = false
 ): Promise<OutdatedPackageResult> => {
+  const { git, packageManager, pullRequestCreator, commitMessageCreator, packageUpdater } = dependencies
   const files = [packageManager.packageFile, packageManager.lockFile]
   const transaction = new GitTransaction({
     git,
