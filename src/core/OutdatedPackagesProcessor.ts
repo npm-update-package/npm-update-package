@@ -1,15 +1,13 @@
-import type { Either } from 'fp-ts/lib/Either.js'
 import { logger } from '../logger/logger.js'
 import type { OutdatedPackageProcessor } from '../outdated-package-processor/OutdatedPackageProcessor.js'
-import type { FailedResult } from './FailedResult.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
-import type { SucceededResult } from './SucceededResult.js'
+import type { OutdatedPackageResult } from './OutdatedPackageResult.js'
 
 export class OutdatedPackagesProcessor {
   constructor (private readonly outdatedPackageProcessor: OutdatedPackageProcessor) {}
 
-  async process (outdatedPackages: OutdatedPackage[]): Promise<Array<Either<FailedResult, SucceededResult>>> {
-    const results: Array<Either<FailedResult, SucceededResult>> = []
+  async process (outdatedPackages: OutdatedPackage[]): Promise<OutdatedPackageResult[]> {
+    const results: OutdatedPackageResult[] = []
 
     for (const outdatedPackage of outdatedPackages) {
       logger.debug(`outdatedPackage=${JSON.stringify(outdatedPackage)}`)

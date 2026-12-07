@@ -3,10 +3,6 @@ import {
   describe,
   it
 } from 'node:test'
-import {
-  left,
-  right
-} from 'fp-ts/lib/Either.js'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
 import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import {
@@ -98,9 +94,9 @@ await describe('main', async () => {
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
     const processUpdates = mock.method(OutdatedPackagesProcessor.prototype, 'process', async () => [
-      right({ outdatedPackage: created, created: true }),
-      right({ outdatedPackage: skipped, skipped: true }),
-      left({ outdatedPackage: failed, error: new Error('update failed') })
+      { status: 'created', outdatedPackage: created },
+      { status: 'skipped', outdatedPackage: skipped },
+      { status: 'failed', outdatedPackage: failed, error: new Error('update failed') }
     ])
     const info = mock.method(logger, 'info')
 

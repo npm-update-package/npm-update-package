@@ -1,7 +1,3 @@
-import {
-  isLeft,
-  isRight
-} from 'fp-ts/lib/Either.js'
 import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import { PackageUpdater } from './core/PackageUpdater.js'
 import { CommitMessageCreator } from './git/CommitMessageCreator.js'
@@ -158,33 +154,27 @@ export const main = async (options: Options): Promise<void> => {
   const results = await outdatedPackagesProcessor.process(outdatedPackages)
   logger.debug(`results=${JSON.stringify(results)}`)
 
-  const succeededResults = results
-    // eslint-disable-next-line unicorn/no-array-callback-reference
-    .filter(isRight)
-    .map(({ right }) => right)
+  const succeededResults = results.filter(({ status }) => status !== 'failed')
   logger.debug(`succeededResults=${JSON.stringify(succeededResults)}`)
 
   const createdPackages = succeededResults
-    .filter(({ created }) => created)
+    .filter(({ status }) => status === 'created')
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`createdPackages=${JSON.stringify(createdPackages)}`)
 
   const skippedPackages = succeededResults
-    .filter(({ skipped }) => skipped)
+    .filter(({ status }) => status === 'skipped')
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`skippedPackages=${JSON.stringify(skippedPackages)}`)
 
-  const failedResults = results
-    // eslint-disable-next-line unicorn/no-array-callback-reference
-    .filter(isLeft)
-    .map(({ left }) => left)
+  const failedResults = results.filter(({ status }) => status === 'failed')
   logger.debug(`failedResults=${JSON.stringify(failedResults)}`)
 
   const failedPackages = failedResults.map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`failedPackages=${JSON.stringify(failedPackages)}`)
 
   // TODO: Show as table
-  logger.info(`Processed ${succeededResults.length + failedPackages.length} packages:
+  logger.info(`Processed ${results.length} packages:
 - ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})
 - ${skippedPackages.length} packages: skipped: (${skippedPackages.map(({ name }) => name).join(',')})
 - ${failedPackages.length} packages: failed: (${failedPackages.map(({ name }) => name).join(',')})`)
