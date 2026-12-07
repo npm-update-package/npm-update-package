@@ -3,6 +3,9 @@
 [![npm version](https://badge.fury.io/js/npm-update-package.svg)](https://badge.fury.io/js/npm-update-package)
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
+[![secretlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml)
+[![lockfile-lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml)
+[![actionlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
 [![Codecov coverage](https://codecov.io/gh/npm-update-package/npm-update-package/branch/master/graph/badge.svg)](https://app.codecov.io/gh/npm-update-package/npm-update-package/branch/master)
 
