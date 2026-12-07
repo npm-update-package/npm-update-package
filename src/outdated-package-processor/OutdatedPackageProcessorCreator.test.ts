@@ -11,6 +11,7 @@ import type { Git } from '../git/Git.js'
 import type { BranchFinder } from '../github/branch/finder/BranchFinder.js'
 import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
+import type { PullRequestEditor } from '../github/pull-request/editor/PullRequestEditor.js'
 import type { PullRequestFinder } from '../github/pull-request/finder/PullRequestFinder.js'
 import type { Options } from '../options/Options.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
@@ -40,6 +41,7 @@ await describe('OutdatedPackageProcessorCreator', async () => {
           const git = {} as unknown as Git
           const packageManager = {} as unknown as PackageManager
           const pullRequestCreator = {} as unknown as PullRequestCreator
+          const pullRequestEditor = {} as unknown as PullRequestEditor
           const branchFinder = {} as unknown as BranchFinder
           const commitMessageCreator = {} as unknown as CommitMessageCreator
           const pullRequestFinder = {} as unknown as PullRequestFinder
@@ -50,6 +52,7 @@ await describe('OutdatedPackageProcessorCreator', async () => {
             git,
             packageManager,
             pullRequestCreator,
+            pullRequestEditor,
             branchFinder,
             commitMessageCreator,
             pullRequestFinder,

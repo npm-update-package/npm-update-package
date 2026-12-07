@@ -5,10 +5,8 @@ import type { Options } from '../../../options/Options.js'
 import type {
   CreatedPullRequest,
   GitHub,
-  PullRequest,
   Repository as GitHubRepository
 } from '../../GitHub.js'
-import { isPullRequestByNpmUpdatePackage } from '../finder/isPullRequestByNpmUpdatePackage.js'
 import type { AssigneesAdder } from './AssigneesAdder.js'
 import type { LabelsAdder } from './LabelsAdder.js'
 import type { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
@@ -68,22 +66,6 @@ export class PullRequestCreator {
     const body = await this.pullRequestBodyCreator.create(outdatedPackage, headSha)
     logger.debug(`body=${body}`)
     return { title, body }
-  }
-
-  async verifyCurrent (pullRequest: PullRequest, headSha: string): Promise<void> {
-    const target = { owner: this.gitRepo.owner, repo: this.gitRepo.name, pullNumber: pullRequest.number }
-    const current = await this.github.fetchPullRequest(target)
-    if (current.state !== 'open' || current.head.sha !== headSha || current.head.ref !== pullRequest.head.ref ||
-      current.base.ref !== pullRequest.base.ref || !isPullRequestByNpmUpdatePackage(current) ||
-      current.title !== pullRequest.title || current.body !== pullRequest.body) {
-      throw new Error(`Pull request #${pullRequest.number} changed before its title and body could be updated.`)
-    }
-  }
-
-  async update (pullRequest: PullRequest, headSha: string, details: { title: string, body: string }): Promise<void> {
-    await this.verifyCurrent(pullRequest, headSha)
-    const target = { owner: this.gitRepo.owner, repo: this.gitRepo.name, pullNumber: pullRequest.number }
-    await this.github.updatePullRequest({ ...target, ...details })
   }
 
   async create ({ outdatedPackage, branchName, headSha }: {

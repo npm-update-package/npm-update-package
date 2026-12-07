@@ -18,6 +18,7 @@ import { PullRequestCreator } from './github/pull-request/creator/PullRequestCre
 import { PullRequestTitleCreator } from './github/pull-request/creator/PullRequestTitleCreator.js'
 import { ReleaseNotesSectionCreator } from './github/pull-request/creator/ReleaseNotesSectionCreator.js'
 import { ReviewersAdder } from './github/pull-request/creator/ReviewersAdder.js'
+import { PullRequestEditor } from './github/pull-request/editor/PullRequestEditor.js'
 import { PullRequestFinder } from './github/pull-request/finder/PullRequestFinder.js'
 import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
 import { logger } from './logger/logger.js'
@@ -127,6 +128,7 @@ export const main = async (options: Options): Promise<void> => {
     assigneesAdder,
     reviewersAdder
   })
+  const pullRequestEditor = new PullRequestEditor({ github, gitRepo })
   const commitMessageCreator = new CommitMessageCreator(options.commitMessage)
   const pullRequestFinder = new PullRequestFinder(pullRequests)
   const pullRequestCloser = new PullRequestCloser(github)
@@ -140,6 +142,7 @@ export const main = async (options: Options): Promise<void> => {
     git,
     packageManager,
     pullRequestCreator,
+    pullRequestEditor,
     branchFinder,
     commitMessageCreator,
     pullRequestFinder,

@@ -1,0 +1,186 @@
+import { randomUUID } from 'node:crypto'
+import {
+  coerce,
+  gt,
+  valid
+} from 'semver'
+import type { OutdatedPackage } from '../../core/OutdatedPackage.js'
+import type { OutdatedPackageResult } from '../../core/OutdatedPackageResult.js'
+import type { PackageUpdater } from '../../core/PackageUpdater.js'
+import type { CommitMessageCreator } from '../../git/CommitMessageCreator.js'
+import { createBranchName } from '../../git/createBranchName.js'
+import type { Git } from '../../git/Git.js'
+import { GitTransaction } from '../../git/GitTransaction.js'
+import type { PullRequest } from '../../github/GitHub.js'
+import type { PullRequestCreator } from '../../github/pull-request/creator/PullRequestCreator.js'
+import type { PullRequestEditor } from '../../github/pull-request/editor/PullRequestEditor.js'
+import { isPullRequestByNpmUpdatePackage } from '../../github/pull-request/finder/isPullRequestByNpmUpdatePackage.js'
+import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
+import { logger } from '../../logger/logger.js'
+import type { PackageManager } from '../../package-manager/PackageManager.js'
+import { readPackageJson } from '../../package-json/readPackageJson.js'
+import { compareSemVers } from '../../semver/compareSemVers.js'
+import { SemVer } from '../../semver/SemVer.js'
+import { seriesOf } from './releaseSeries.js'
+import { skipUpdate } from './skipUpdate.js'
+
+export class ExistingPullRequestUpdater {
+  constructor (private readonly dependencies: {
+    git: Git
+    packageManager: PackageManager
+    pullRequestCreator: PullRequestCreator
+    pullRequestEditor: PullRequestEditor
+    commitMessageCreator: CommitMessageCreator
+    packageUpdater: PackageUpdater
+  }) {}
+
+  private async repair (
+    outdatedPackage: OutdatedPackage,
+    pullRequest: PullRequest,
+    head: string,
+    author: string,
+    marker: RegExpMatchArray,
+    transaction: GitTransaction
+  ): Promise<OutdatedPackageResult> {
+    const { git, packageManager, pullRequestCreator, pullRequestEditor } = this.dependencies
+    const from = marker[2]
+    const to = marker[3]
+    if (from === undefined || to === undefined || valid(from) === null || valid(to) === null ||
+      author !== await git.getAuthor() || seriesOf(SemVer.of(to)) !== seriesOf(outdatedPackage.newVersion)) {
+      return skipUpdate(outdatedPackage, `cannot verify the pending update to pull request #${pullRequest.number}`)
+    }
+    const currentVersion = SemVer.of(from)
+    const newVersion = SemVer.of(to)
+    const level = compareSemVers(currentVersion, newVersion)
+    if (level === undefined || !gt(to, from)) {
+      return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} has an invalid pending version`)
+    }
+    const recovered = { ...outdatedPackage, currentVersion, newVersion, level }
+    return await transaction.run(async () => {
+      if (!await this.hasVersion(recovered)) {
+        return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} does not contain the pending version`)
+      }
+      await packageManager.install()
+      const details = await pullRequestCreator.createDetails(recovered, head)
+      await pullRequestEditor.update(pullRequest, head, details)
+      logger.info(`Repaired the details of pull request #${pullRequest.number}.`)
+      return { status: 'updated', outdatedPackage: recovered }
+    })
+  }
+
+  private async pushUpdate (
+    outdatedPackage: OutdatedPackage,
+    pullRequest: PullRequest,
+    previous: OutdatedPackage,
+    base: string,
+    branchName: string,
+    files: string[]
+  ): Promise<OutdatedPackageResult> {
+    const { git, packageUpdater, commitMessageCreator, pullRequestCreator, pullRequestEditor } = this.dependencies
+    if (!await this.hasVersion(previous)) {
+      return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} does not contain its reported version`)
+    }
+    try {
+      await git.mergeWithoutCommit(base)
+    } catch {
+      return skipUpdate(outdatedPackage, `could not merge the base into pull request #${pullRequest.number}`)
+    }
+
+    await packageUpdater.update(outdatedPackage, true)
+    if (!await this.hasVersion(outdatedPackage)) {
+      return skipUpdate(outdatedPackage, `the manifest no longer contains the selected update for #${pullRequest.number}`)
+    }
+
+    await git.add(...files)
+    const message = commitMessageCreator.create(outdatedPackage)
+    await git.commit(`${message}\n\nnpm-update-package-pr: ${pullRequest.number} ${outdatedPackage.currentVersion.version} ${outdatedPackage.newVersion.version}`)
+    const head = await git.getRevision()
+    const details = await pullRequestCreator.createDetails(outdatedPackage, head)
+    await pullRequestEditor.verifyCurrent(pullRequest, pullRequest.head.sha)
+    await git.pushToBranch(branchName, pullRequest.head.ref)
+    await pullRequestEditor.update(pullRequest, head, details)
+    logger.info(`Updated pull request #${pullRequest.number}. ${pullRequest.html_url}`)
+    return { status: 'updated', outdatedPackage }
+  }
+
+  private async isLegacyHead (outdatedPackage: OutdatedPackage, head: string, base: string): Promise<boolean> {
+    const { git, commitMessageCreator, packageManager } = this.dependencies
+    const { parents, author, message } = await git.getCommit(head)
+    const [parent] = parents
+    if (parent === undefined || parents.length !== 1 ||
+      message !== commitMessageCreator.create(outdatedPackage).trim() ||
+      author !== await git.getAuthor() || !await git.isAncestor(parent, base)) {
+      return false
+    }
+    const files = await git.changedFiles(parent, head)
+    return files.includes(packageManager.packageFile) &&
+      files.every(file => file === packageManager.packageFile || file === packageManager.lockFile)
+  }
+
+  private async hasVersion ({ name, dependencyType, newVersion }: OutdatedPackage): Promise<boolean> {
+    const manifest = await readPackageJson(this.dependencies.packageManager.packageFile)
+    const version = manifest[dependencyType]?.[name]
+    return typeof version === 'string' &&
+      coerce(version, { includePrerelease: true })?.version === newVersion.version
+  }
+
+  async update (
+    outdatedPackage: OutdatedPackage,
+    pullRequest: PullRequest,
+    mode: 'update' | 'repair-only' = 'update'
+  ): Promise<OutdatedPackageResult> {
+    const { git, packageManager } = this.dependencies
+    const metadata = extractPullRequestMetadata(pullRequest.body ?? '', pullRequest.number)
+    const reported = metadata?.packages[0]
+    if (!isPullRequestByNpmUpdatePackage(pullRequest) || metadata?.packages.length !== 1 ||
+      reported?.name !== outdatedPackage.name || valid(reported.currentVersion) === null ||
+      valid(reported.newVersion) === null || seriesOf(SemVer.of(reported.newVersion)) !== seriesOf(outdatedPackage.newVersion)) {
+      return skipUpdate(outdatedPackage, `cannot verify ownership of pull request #${pullRequest.number}`)
+    }
+
+    const base = await git.getRevision()
+    const head = await git.fetchBranch(pullRequest.head.ref)
+    if (head !== pullRequest.head.sha) {
+      return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} changed during the run`)
+    }
+
+    const previous = {
+      ...outdatedPackage,
+      level: reported.level,
+      currentVersion: SemVer.of(reported.currentVersion),
+      newVersion: SemVer.of(reported.newVersion)
+    }
+    if (metadata.headSha === undefined && pullRequest.head.ref !== createBranchName(previous)) {
+      return skipUpdate(outdatedPackage, `cannot verify the legacy branch of pull request #${pullRequest.number}`)
+    }
+    const commit = await git.getCommit(head)
+    const pending = commit.message.split('\n').at(-1)?.match(/^npm-update-package-pr: (\d+) (\d+\.\d+\.\d+) (\d+\.\d+\.\d+)$/)
+    const isRecovery = pending?.[1] === String(pullRequest.number) && metadata.headSha !== head
+    if (mode === 'repair-only' && !isRecovery) {
+      return { status: 'skipped', outdatedPackage }
+    }
+    const managedHead = isRecovery ? commit.parents[0] : head
+    if (managedHead === undefined || !(metadata.headSha === undefined
+      ? await this.isLegacyHead(previous, managedHead, base)
+      : metadata.headSha === managedHead)) {
+      return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} contains an unrecognized commit`)
+    }
+
+    const transaction = new GitTransaction({
+      git,
+      branchName: `npm-update-package-work/${randomUUID()}`,
+      files: [packageManager.packageFile, packageManager.lockFile],
+      startCommit: head
+    })
+
+    if (isRecovery) {
+      return await this.repair(outdatedPackage, pullRequest, head, commit.author, pending, transaction)
+    }
+
+    return gt(outdatedPackage.newVersion.version, reported.newVersion)
+      ? await transaction.run(async ({ branchName, files }) =>
+        await this.pushUpdate(outdatedPackage, pullRequest, previous, base, branchName, files)
+      )
+      : skipUpdate(outdatedPackage, `pull request #${pullRequest.number} already targets that version or a newer one`)
+  }
+}

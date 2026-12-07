@@ -25,6 +25,7 @@ import type {
 } from '../../github/GitHub.js'
 import { createMetadataSection } from '../../github/pull-request/creator/createMetadataSection.js'
 import type { PullRequestCreator } from '../../github/pull-request/creator/PullRequestCreator.js'
+import type { PullRequestEditor } from '../../github/pull-request/editor/PullRequestEditor.js'
 import { PullRequestFinder } from '../../github/pull-request/finder/PullRequestFinder.js'
 import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
 import { DependencyType } from '../../package-json/DependencyType.js'
@@ -114,22 +115,22 @@ const setup = async (context: TestContext) => {
   const packageUpdater = {
     update: updatePackage
   } as unknown as PackageUpdater
-  const update = mock.fn<PullRequestCreator['update']>(async () => {})
+  const update = mock.fn<PullRequestEditor['update']>(async () => {})
   const create = mock.fn<PullRequestCreator['create']>(async () => ({ html_url: pullRequest.html_url }) as Awaited<ReturnType<PullRequestCreator['create']>>)
   const pullRequestCreator = {
     defaultBranch: 'main',
     create,
-    verifyCurrent: async () => {},
     createDetails: async (outdatedPackage: OutdatedPackage, sha: string) => ({
       title: messageCreator.create(outdatedPackage),
       body: createMetadataSection(outdatedPackage, sha)
-    }),
-    update
+    })
   } as unknown as PullRequestCreator
+  const pullRequestEditor = { verifyCurrent: async () => {}, update } as unknown as PullRequestEditor
   const processor = (pullRequests: PullRequest[], names: string[] = []) => new Update({
     git,
     packageManager,
     pullRequestCreator,
+    pullRequestEditor,
     branchFinder: new BranchFinder(names.map(name => ({ name }) as Branch)),
     commitMessageCreator: messageCreator,
     pullRequestFinder: new PullRequestFinder(pullRequests),
