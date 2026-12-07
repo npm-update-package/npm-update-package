@@ -45,6 +45,8 @@ const previous: OutdatedPackage = {
   dependencyType: DependencyType.Dependencies
 }
 const next = { ...previous, newVersion: SemVer.of('1.2.0') }
+// eslint-disable-next-line unicorn/no-null -- GitHub returns null for pull requests without a body.
+const emptyPullRequestBody: PullRequest['body'] = null
 
 const setup = async (context: TestContext) => {
   const { mock } = context
@@ -282,6 +284,8 @@ await describe('update strategy', async () => {
     const cases = [
       { candidate: pullRequest, target: previous },
       { candidate: { ...pullRequest, labels: [] }, target: next },
+      { candidate: { ...pullRequest, body: emptyPullRequestBody }, target: next },
+      { candidate: { ...pullRequest, body: createMetadataSection({ ...previous, newVersion: SemVer.of('2.1.0') }) }, target: next },
       { candidate: pullRequest, target: { ...next, dependencyType: DependencyType.DevDependencies } },
       { candidate: { ...pullRequest, head: { ...pullRequest.head, sha: 'stale' } }, target: next },
       { candidate: { ...pullRequest, head: { ...pullRequest.head, ref } }, target: next },
@@ -361,7 +365,7 @@ await describe('update strategy', async () => {
     assert.equal(result.status, 'skipped')
 
     const major = { ...next, newVersion: SemVer.of('2.0.0'), level: SemVerLevel.Major }
-    const noMetadata = { ...edited, body: '', head: { ...edited.head, ref: 'npm-update-package/example/v0.3.x' } }
+    const noMetadata = { ...edited, body: emptyPullRequestBody, head: { ...edited.head, ref: 'npm-update-package/example/v0.3.x' } }
     const majorResult = await processor([edited, noMetadata]).process(major)
     assert.equal(majorResult.status, 'created')
     const duplicate = { ...edited, number: 43, head: { ...edited.head, ref: 'npm-update-package/example/v1.x' } }
