@@ -277,12 +277,18 @@ await describe('update strategy', async () => {
   })
 
   await it('does no work for an up-to-date, moved, or unverifiable pull request', async context => {
-    const { command, head, manifest, processor, pullRequest, remoteHead, update, updatePackage } = await setup(context)
+    const { command, create, head, manifest, processor, pullRequest, remoteHead, update, updatePackage } = await setup(context)
     const ref = 'npm-update-package/example/v1.x'
     await command('push', 'origin', `${head}:refs/heads/${ref}`)
+    const suffixed = `${ref}-2`
+    await command('push', 'origin', `${head}:refs/heads/${suffixed}`)
 
     const cases = [
       { candidate: pullRequest, target: previous },
+      {
+        candidate: { ...pullRequest, body: createMetadataSection(previous, head), head: { ...pullRequest.head, ref: suffixed } },
+        target: previous
+      },
       { candidate: { ...pullRequest, labels: [] }, target: next },
       { candidate: { ...pullRequest, body: emptyPullRequestBody }, target: next },
       { candidate: { ...pullRequest, body: createMetadataSection({ ...previous, newVersion: SemVer.of('2.1.0') }) }, target: next },
@@ -307,6 +313,7 @@ await describe('update strategy', async () => {
     assert.equal(dirtyResult.status, 'skipped')
     assert.equal(await command('status', '--porcelain'), ' M package.json')
     assert.equal(await remoteHead(), head)
+    assert.equal(create.mock.callCount(), 0)
     assert.equal(updatePackage.mock.callCount(), 0)
     assert.equal(update.mock.callCount(), 0)
   })
