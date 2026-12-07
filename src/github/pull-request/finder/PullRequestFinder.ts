@@ -5,6 +5,13 @@ import { isPullRequestByNpmUpdatePackage } from './isPullRequestByNpmUpdatePacka
 export class PullRequestFinder {
   constructor (private readonly pullRequests: PullRequest[]) {}
 
+  findOpenByBranchPrefix (baseBranch: string, prefix: string): PullRequest[] {
+    return this.pullRequests.filter(pullRequest =>
+      pullRequest.state === 'open' && pullRequest.base.ref === baseBranch &&
+      pullRequest.head.repo?.id === pullRequest.base.repo.id && pullRequest.head.ref.startsWith(prefix)
+    )
+  }
+
   findByPackageName (packageName: string): PullRequest[] {
     return this.pullRequests
       .filter(pullRequest => isPullRequestByNpmUpdatePackage(pullRequest))

@@ -1,7 +1,8 @@
 export const OutdatedPullRequestStrategy = {
   Create: 'create',
   Recreate: 'recreate',
-  Skip: 'skip'
+  Skip: 'skip',
+  Update: 'update'
 } as const
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export type OutdatedPullRequestStrategy = typeof OutdatedPullRequestStrategy[keyof typeof OutdatedPullRequestStrategy]

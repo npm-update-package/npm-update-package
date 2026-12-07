@@ -86,6 +86,18 @@ await describe('NpmCheckUpdates', async () => {
   const checker = new NpmCheckUpdates(options)
   beforeEach(() => { run.mock.resetCalls() })
 
+  await it('omits prereleases when using the update strategy', async () => {
+    run.mock.mockImplementation(async () => ({
+      'production-package': '^2.0.0-rc.1',
+      'development-package': '1.1.0'
+    }))
+    const updateChecker = new NpmCheckUpdates({ ...options, outdatedPrStrategy: OutdatedPullRequestStrategy.Update })
+
+    const upgrades = await updateChecker.check()
+
+    assert.deepEqual(upgrades.map(({ name }) => name), ['development-package'])
+  })
+
   await it('passes the requested dependency types and maps upgrades to their original dependency types', async () => {
     run.mock.mockImplementation(async () => ({
       'production-package': '^2.0.0',

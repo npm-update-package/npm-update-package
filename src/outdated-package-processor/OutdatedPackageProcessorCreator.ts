@@ -12,6 +12,7 @@ import type { OutdatedPackageProcessor } from './OutdatedPackageProcessor.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 import { Recreate } from './recreate/Recreate.js'
 import { Skip } from './skip/Skip.js'
+import { Update } from './update/Update.js'
 
 export class OutdatedPackageProcessorCreator {
   constructor (private readonly options: Options) {}
@@ -65,6 +66,24 @@ export class OutdatedPackageProcessorCreator {
           commitMessageCreator,
           pullRequestFinder,
           packageUpdater
+        })
+      case OutdatedPullRequestStrategy.Update:
+        return new Update({
+          git,
+          packageManager,
+          pullRequestCreator,
+          branchFinder,
+          commitMessageCreator,
+          pullRequestFinder,
+          packageUpdater,
+          create: new Create({
+            git,
+            packageManager,
+            pullRequestCreator,
+            branchFinder,
+            commitMessageCreator,
+            packageUpdater
+          })
         })
     }
   }

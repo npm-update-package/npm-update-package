@@ -2,8 +2,8 @@ import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import { toJSON } from '../../../json/toJSON.js'
 import { createPullRequestMetadata } from '../metadata/createPullRequestMetadata.js'
 
-export const createMetadataSection = (outdatedPackage: OutdatedPackage): string => {
-  const metadata = createPullRequestMetadata([outdatedPackage])
+export const createMetadataSection = (outdatedPackage: OutdatedPackage, headSha?: string): string => {
+  const metadata = createPullRequestMetadata([outdatedPackage], headSha)
   const json = toJSON(metadata, {
     pretty: true
   })

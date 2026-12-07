@@ -2,10 +2,12 @@ import {
   run,
   type RunOptions
 } from 'npm-check-updates'
+import { coerce } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
 import type { Options } from '../options/Options.js'
+import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
@@ -63,7 +65,10 @@ export class NpmCheckUpdates {
       throw new Error(`npm-check-updates has outputted unexpected result. result=${JSON.stringify(result)}`)
     }
 
-    const resultEntries = Object.entries(result)
+    const resultEntries = Object.entries(result).filter(([, version]) =>
+      this.options.outdatedPrStrategy !== OutdatedPullRequestStrategy.Update ||
+      (coerce(version, { includePrerelease: true })?.prerelease.length ?? 0) === 0
+    )
     logger.trace(`resultEntries=${JSON.stringify(resultEntries)}`)
 
     const outdatedPackages: OutdatedPackage[] = resultEntries

@@ -20,6 +20,7 @@ import { OutdatedPackageProcessorCreator } from './OutdatedPackageProcessorCreat
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 import { Recreate } from './recreate/Recreate.js'
 import { Skip } from './skip/Skip.js'
+import { Update } from './update/Update.js'
 
 await describe('OutdatedPackageProcessorCreator', async () => {
   await describe('create', async () => {
@@ -27,7 +28,8 @@ await describe('OutdatedPackageProcessorCreator', async () => {
       const inputs: Array<[outdatedPrStrategy: OutdatedPullRequestStrategy, expected: Class<OutdatedPackageProcessor>]> = [
         [OutdatedPullRequestStrategy.Create, Create],
         [OutdatedPullRequestStrategy.Recreate, Recreate],
-        [OutdatedPullRequestStrategy.Skip, Skip]
+        [OutdatedPullRequestStrategy.Skip, Skip],
+        [OutdatedPullRequestStrategy.Update, Update]
       ]
       each(inputs, ({ title }, [outdatedPrStrategy, expected]) => {
         void it(title, () => {

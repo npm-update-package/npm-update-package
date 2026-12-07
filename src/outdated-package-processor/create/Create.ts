@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { OutdatedPackage } from '../../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../../core/OutdatedPackageResult.js'
 import type { PackageUpdater } from '../../core/PackageUpdater.js'
@@ -42,8 +43,8 @@ export class Create implements OutdatedPackageProcessor {
     this.packageUpdater = packageUpdater
   }
 
-  async process (outdatedPackage: OutdatedPackage): Promise<OutdatedPackageResult> {
-    const branchName = createBranchName(outdatedPackage)
+  async process (outdatedPackage: OutdatedPackage, seriesBranch?: string): Promise<OutdatedPackageResult> {
+    const branchName = seriesBranch ?? createBranchName(outdatedPackage)
     logger.trace(`branchName=${branchName}`)
 
     if (this.branchFinder.findByName(branchName) !== undefined) {
@@ -56,12 +57,17 @@ export class Create implements OutdatedPackageProcessor {
 
     const transaction = new GitTransaction({
       git: this.git,
-      branchName,
-      files: [this.packageManager.packageFile, this.packageManager.lockFile]
+      branchName: seriesBranch === undefined ? branchName : `npm-update-package-work/${randomUUID()}`,
+      files: [this.packageManager.packageFile, this.packageManager.lockFile],
+      ...(seriesBranch !== undefined && { startPoint: await this.git.getRevision() })
     })
-    return await transaction.run<OutdatedPackageResult>(async ({ git, branchName }) => {
+    return await transaction.run<OutdatedPackageResult>(async ({ git, branchName: localBranch }) => {
       try {
-        await this.packageUpdater.update(outdatedPackage)
+        if (seriesBranch === undefined) {
+          await this.packageUpdater.update(outdatedPackage)
+        } else {
+          await this.packageUpdater.update(outdatedPackage, true)
+        }
       } catch (error) {
         logger.error(error)
         return {
@@ -76,10 +82,16 @@ export class Create implements OutdatedPackageProcessor {
       const message = this.commitMessageCreator.create(outdatedPackage)
       logger.trace(`message=${message}`)
       await git.commit(message)
-      await git.push(branchName)
+      const headSha = seriesBranch === undefined ? undefined : await git.getRevision()
+      if (seriesBranch === undefined) {
+        await git.push(localBranch)
+      } else {
+        await git.pushToBranch(localBranch, branchName)
+      }
       const pullRequest = await this.pullRequestCreator.create({
         outdatedPackage,
-        branchName
+        branchName,
+        ...(headSha !== undefined && { headSha })
       })
       logger.trace(`pullRequest=${JSON.stringify(pullRequest)}`)
       logger.info(`Pull request for ${outdatedPackage.name} has created. ${pullRequest.html_url}`)

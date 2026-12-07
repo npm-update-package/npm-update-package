@@ -2,7 +2,7 @@ import type { OutdatedPackage } from './OutdatedPackage.js'
 
 export type OutdatedPackageResult =
   | {
-    status: 'created' | 'skipped'
+    status: 'created' | 'updated' | 'skipped'
     outdatedPackage: OutdatedPackage
   }
   | {

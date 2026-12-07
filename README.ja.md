@@ -37,6 +37,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+    - [既存のプルリクエストを更新する](#%E6%97%A2%E5%AD%98%E3%81%AE%E3%83%97%E3%83%AB%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%82%92%E6%9B%B4%E6%96%B0%E3%81%99%E3%82%8B)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -589,7 +590,7 @@ npx npm-update-package \
 
 ### `outdatedPrStrategy`
 
-古い更新先を示すプルリクエストがすでにある場合の動作を指定します。
+依存パッケージの新しい更新先が見つかったとき、npm-update-package が作成済みのプルリクエストをどう扱うか指定します。
 
 |項目|値|
 |---|---|
@@ -598,19 +599,26 @@ npx npm-update-package \
 |必須|❌|
 |既定値|`recreate`|
 
-指定できる値は次のとおりです。
+|値|同じバージョン系列に新しいリリースが出た場合|別のバージョン系列に新しいリリースが出た場合|
+|---|---|---|
+|`create`|既存 PR を残して新しい PR を作る。|既存 PR を残して新しい PR を作る。|
+|`recreate`|新しい PR を作り、同じ依存の古い PR を閉じる。|新しい PR を作り、同じ依存の古い PR を閉じる。|
+|`skip`|既存 PR を残し、新しい更新を見送る。|既存 PR を残し、新しい更新を見送る。|
+|`update`|既存 PR の番号とブランチを維持して更新する。|既存 PR を残して別の PR を作る。|
 
-|値|説明|
-|---|---|
-|`create`|新しいプルリクエストを作成する。|
-|`recreate`|古いプルリクエストを閉じて、新しいプルリクエストを作成する。|
-|`skip`|プルリクエストの作成をスキップする。|
+#### 既存のプルリクエストを更新する
+
+`1.0.0` 以降はメジャーバージョンを系列として扱います。たとえば `31.0.0` と `31.1.0` は同じ `npm-update-package/jsdom/v31.x` を使い、`32.0.0` は `npm-update-package/jsdom/v32.x` を使います。`0.x` は `v0.3.x` のようにマイナーバージョンで系列を分けます。`update` は通常リリースを対象とし、1回の実行で処理する候補は依存ごとに1件です。
+
+同じ系列の open PR がなければ新規作成します。既存 PR が完全なバージョン番号を含むブランチを使っている場合、そのブランチを引き継げます。該当 PR がなく、優先するブランチ名が使用済みの場合は、`v31.x-2` のように空いている連番を使います。
+
+更新対象は、同じリポジトリ内のブランチからデフォルトブランチに向けた PR です。候補が複数ある場合、直前の更新コミットを確認できない場合、手動コミットがある場合、ベースを競合なく取り込めない場合は更新を見送ります。更新には通常の Git push を使い、PR のタイトルと本文を更新します。ドラフト状態、ラベル、担当者は引き継ぎます。push が成功したあとに PR の編集が失敗した場合は、その依存を次に処理したときに、再度 push せずタイトルと本文を修復できます。
 
 設定ファイルでの指定例です。
 
 ```json
 {
-  "outdatedPrStrategy": "create"
+  "outdatedPrStrategy": "update"
 }
 ```
 
@@ -619,7 +627,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --github-token <github-token> \
-  --outdated-pr-strategy create
+  --outdated-pr-strategy update
 ```
 
 <a name="--pr-body-github-host"></a>

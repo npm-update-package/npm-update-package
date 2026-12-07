@@ -37,6 +37,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+    - [Updating an existing pull request](#updating-an-existing-pull-request)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -590,7 +591,7 @@ npx npm-update-package \
 
 ### `outdatedPrStrategy`
 
-What to do when outdated pull requests exist.
+How to handle existing npm-update-package pull requests when a dependency has a newer update.
 
 |Name|Value|
 |---|---|
@@ -599,19 +600,26 @@ What to do when outdated pull requests exist.
 |required|❌|
 |default|`recreate`|
 
-Allowed values:
+|Value|A newer release in the same series|A newer release in a different series|
+|---|---|---|
+|`create`|Open a new PR and leave the existing PR open.|Open a new PR and leave the existing PR open.|
+|`recreate`|Open a new PR and close outdated PRs for the dependency.|Open a new PR and close outdated PRs for the dependency.|
+|`skip`|Leave the existing PR open and skip the new update.|Leave the existing PR open and skip the new update.|
+|`update`|Update the existing PR and keep its number and branch.|Open a separate PR and leave the existing PR open.|
 
-|Value|Description|
-|---|---|
-|`create`|Create new pull request.|
-|`recreate`|Close outdated pull requests and create new pull request.|
-|`skip`|Skip creating pull request.|
+#### Updating an existing pull request
+
+For releases at `1.0.0` or later, a series is a major version. For example, `31.0.0` and `31.1.0` share the branch `npm-update-package/jsdom/v31.x`, while `32.0.0` uses `npm-update-package/jsdom/v32.x`. For `0.x` releases, a series is a minor version, such as `v0.3.x`. The `update` strategy handles stable releases and processes one selected candidate per dependency on each run.
+
+If no open PR matches the selected series, `update` creates one. If a matching PR already uses a version-specific branch, it can keep that branch. When a preferred name is already taken and there is no matching PR, the new branch uses the next free suffix, such as `v31.x-2`.
+
+The existing PR must target the default branch and use a branch in the same repository. npm-update-package skips the update if it finds multiple matching PRs, cannot verify the branch's previous update commit, finds manual commits, or cannot merge the current base cleanly. Updates use a normal Git push. They refresh the PR title and body while preserving its draft state, labels, and assignees. If the push succeeds and the PR edit fails, the next run that processes the dependency can repair the title and body without pushing the update again.
 
 Example using the configuration file
 
 ```json
 {
-  "outdatedPrStrategy": "create"
+  "outdatedPrStrategy": "update"
 }
 ```
 
@@ -620,7 +628,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token <github-token> \
-  --outdated-pr-strategy create
+  --outdated-pr-strategy update
 ```
 
 <a name="--pr-body-github-host"></a>

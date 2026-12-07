@@ -36,7 +36,7 @@ export class PullRequestBodyCreator {
     this.releaseNotesSectionCreator = releaseNotesSectionCreator
   }
 
-  async create (outdatedPackage: OutdatedPackage): Promise<string> {
+  async create (outdatedPackage: OutdatedPackage, headSha?: string): Promise<string> {
     const sections: string[] = []
     const outdatedPackagesTable = createOutdatedPackagesTable(outdatedPackage)
     sections.push(`This PR updates these packages:\n\n${outdatedPackagesTable}`)
@@ -66,7 +66,7 @@ export class PullRequestBodyCreator {
       sections.push(notesSection)
     }
 
-    const metadataSection = createMetadataSection(outdatedPackage)
+    const metadataSection = createMetadataSection(outdatedPackage, headSha)
     sections.push(`---\n${metadataSection}`)
     const footer = createFooter()
     sections.push(`---\n${footer}`)

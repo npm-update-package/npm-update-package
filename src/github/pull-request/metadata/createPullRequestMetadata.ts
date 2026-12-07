@@ -4,9 +4,10 @@ import type { PullRequestMetadata } from './PullRequestMetadata.js'
 
 const pkg = createRequirePackageJSON(import.meta.url)('../../../../package.json')
 
-export const createPullRequestMetadata = (outdatedPackages: OutdatedPackage[]): PullRequestMetadata => {
+export const createPullRequestMetadata = (outdatedPackages: OutdatedPackage[], headSha?: string): PullRequestMetadata => {
   return {
     version: pkg.version,
+    ...(headSha !== undefined && { headSha }),
     packages: outdatedPackages.map(({
       name,
       currentVersion,

@@ -84,11 +84,6 @@
       "count": 1
     }
   },
-  "src/github/pull-request/metadata/PullRequestMetadata.ts": {
-    "unicorn/max-nested-calls": {
-      "count": 4
-    }
-  },
   "src/github/pull-request/metadata/extractPullRequestMetadata.test.ts": {
     "no-void": {
       "count": 1

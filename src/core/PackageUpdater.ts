@@ -17,11 +17,15 @@ export class PackageUpdater {
     this.ncu = ncu
   }
 
-  async update (outdatedPackage: OutdatedPackage): Promise<void> {
+  async update (outdatedPackage: OutdatedPackage, requiresExactVersion = false): Promise<void> {
     const updatedPackages = await this.ncu.update(outdatedPackage)
 
     if (updatedPackages.length !== 1) {
       throw new Error(`Failed to update ${outdatedPackage.name}.`)
+    }
+
+    if (requiresExactVersion && updatedPackages[0]?.newVersion.version !== outdatedPackage.newVersion.version) {
+      throw new Error(`The selected version for ${outdatedPackage.name} changed. Run the update again.`)
     }
 
     await this.packageManager.install()

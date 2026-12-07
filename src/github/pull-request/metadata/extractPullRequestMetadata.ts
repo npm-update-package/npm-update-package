@@ -13,7 +13,10 @@ export const extractPullRequestMetadata = (pullRequestBody: string): PullRequest
     return undefined
   }
 
-  const metadata: unknown = JSON.parse(json)
-
-  return isPullRequestMetadata(metadata) ? metadata : undefined
+  try {
+    const metadata: unknown = JSON.parse(json)
+    return isPullRequestMetadata(metadata) ? metadata : undefined
+  } catch {
+    return undefined
+  }
 }

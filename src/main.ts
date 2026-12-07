@@ -24,6 +24,7 @@ import { logger } from './logger/logger.js'
 import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPackageProcessorCreator } from './outdated-package-processor/OutdatedPackageProcessorCreator.js'
+import { OutdatedPullRequestStrategy } from './outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
@@ -162,6 +163,13 @@ export const main = async (options: Options): Promise<void> => {
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`createdPackages=${JSON.stringify(createdPackages)}`)
 
+  const updatedPackages = succeededResults
+    .filter(({ status }) => status === 'updated')
+    .map(({ outdatedPackage }) => outdatedPackage)
+  const updatedSummary = options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update
+    ? `\n- ${updatedPackages.length} packages: updated (${updatedPackages.map(({ name }) => name).join(', ')})`
+    : ''
+
   const skippedPackages = succeededResults
     .filter(({ status }) => status === 'skipped')
     .map(({ outdatedPackage }) => outdatedPackage)
@@ -175,7 +183,7 @@ export const main = async (options: Options): Promise<void> => {
 
   // TODO: Show as table
   logger.info(`Processed ${results.length} packages:
-- ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})
+- ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})${updatedSummary}
 - ${skippedPackages.length} packages: skipped: (${skippedPackages.map(({ name }) => name).join(',')})
 - ${failedPackages.length} packages: failed: (${failedPackages.map(({ name }) => name).join(',')})`)
 

@@ -5,19 +5,23 @@ export class GitTransaction {
   private readonly git: Git
   private readonly branchName: string
   private readonly files: string[]
+  private readonly startPoint: string | undefined
 
   constructor ({
     git,
     branchName,
-    files
+    files,
+    startPoint
   }: {
     git: Git
     branchName: string
-    files: string[]
+    files: string[],
+    startPoint?: string
   }) {
     this.git = git
     this.branchName = branchName
     this.files = files
+    this.startPoint = startPoint
   }
 
   async run<T> (operation: (params: {
@@ -25,7 +29,7 @@ export class GitTransaction {
     branchName: string
     files: string[]
   }) => Promise<T>): Promise<T> {
-    await this.git.createBranch(this.branchName)
+    await this.git.createBranch(this.branchName, this.startPoint)
     logger.info(`${this.branchName} branch has created.`)
 
     try {
@@ -40,7 +44,12 @@ export class GitTransaction {
   }
 
   private async rollback (): Promise<void> {
-    await this.git.restore(...this.files)
+    if (this.startPoint === undefined) {
+      await this.git.restore(...this.files)
+    } else {
+      await this.git.abortMerge()
+      await this.git.restoreTrackedFiles(...this.files)
+    }
     await this.git.switch('-')
     await this.git.removeBranch(this.branchName)
     logger.info(`${this.branchName} branch has removed.`)
