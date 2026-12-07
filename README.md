@@ -105,6 +105,7 @@ import type { Config } from 'npm-update-package'
 
 const config: Config = {
   logLevel: 'info',
+  // Keep the example package at its current version.
   ignorePackages: ['@npm-update-package/example']
 }
 
@@ -118,6 +119,7 @@ import type { Config } from 'npm-update-package'
 
 const config: Config = {
   logLevel: 'info',
+  // Keep the example package at its current version.
   ignorePackages: ['@npm-update-package/example']
 }
 
@@ -131,6 +133,7 @@ The `.js` filename uses this syntax when `package.json` has `"type": "module"`.
 ```js
 export default {
   logLevel: 'info',
+  // Keep the example package at its current version.
   ignorePackages: ['@npm-update-package/example']
 }
 ```
@@ -142,6 +145,7 @@ In a CommonJS project, you can also save this example as `npm-update-package.con
 ```js
 module.exports = {
   logLevel: 'info',
+  // Keep the example package at its current version.
   ignorePackages: ['@npm-update-package/example']
 }
 ```

@@ -105,6 +105,7 @@ import type { Config } from 'npm-update-package'
 
 const config: Config = {
   logLevel: 'info',
+  // サンプルパッケージは現在のバージョンを維持します。
   ignorePackages: ['@npm-update-package/example']
 }
 
@@ -118,6 +119,7 @@ import type { Config } from 'npm-update-package'
 
 const config: Config = {
   logLevel: 'info',
+  // サンプルパッケージは現在のバージョンを維持します。
   ignorePackages: ['@npm-update-package/example']
 }
 
@@ -131,6 +133,7 @@ export = config
 ```js
 export default {
   logLevel: 'info',
+  // サンプルパッケージは現在のバージョンを維持します。
   ignorePackages: ['@npm-update-package/example']
 }
 ```
@@ -142,6 +145,7 @@ CommonJS プロジェクトでは、この例を `npm-update-package.config.js` 
 ```js
 module.exports = {
   logLevel: 'info',
+  // サンプルパッケージは現在のバージョンを維持します。
   ignorePackages: ['@npm-update-package/example']
 }
 ```
