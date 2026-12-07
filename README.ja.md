@@ -87,7 +87,7 @@ npx npm-update-package@4 --github-token <github-token>
 | TypeScript | `.ts`、`.mts`、`.cts` |
 | JavaScript | `.js`、`.mjs`、`.cjs` |
 | JSON | `.json` |
-| JSONC | `.jsonc` |
+| JSONC（コメント可、末尾カンマ不可） | `.jsonc` |
 | JSON5 | `.json5` |
 | YAML | `.yaml`、`.yml` |
 | TOML | `.toml` |
@@ -165,7 +165,7 @@ module.exports = {
 {
   "logLevel": "info",
   // サンプルパッケージは現在のバージョンを維持します。
-  "ignorePackages": ["@npm-update-package/example"],
+  "ignorePackages": ["@npm-update-package/example"]
 }
 ```
 

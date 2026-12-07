@@ -87,7 +87,7 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 | TypeScript | `.ts`, `.mts`, `.cts` |
 | JavaScript | `.js`, `.mjs`, `.cjs` |
 | JSON | `.json` |
-| JSONC | `.jsonc` |
+| JSONC (comments allowed, no trailing commas) | `.jsonc` |
 | JSON5 | `.json5` |
 | YAML | `.yaml`, `.yml` |
 | TOML | `.toml` |
@@ -165,7 +165,7 @@ module.exports = {
 {
   "logLevel": "info",
   // Keep the example package at its current version.
-  "ignorePackages": ["@npm-update-package/example"],
+  "ignorePackages": ["@npm-update-package/example"]
 }
 ```
 

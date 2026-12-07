@@ -2,10 +2,12 @@ import {
   loadConfig,
   SUPPORTED_EXTENSIONS
 } from 'c12'
+import { parseJSONC } from 'confbox/jsonc'
 import { createJiti } from 'jiti'
 import {
   readFile,
   readdir,
+  realpath,
   stat
 } from 'node:fs/promises'
 import path from 'node:path'
@@ -39,14 +41,20 @@ export const readConfig = async (cwd: string): Promise<Config> => {
 
   const configFile = path.resolve(cwd, file)
   try {
-    const entry = await stat(configFile)
+    const filename = await realpath(configFile)
+    const entry = await stat(filename)
     if (!entry.isFile()) {
       throw new Error('Expected a file.')
     }
 
+    if (path.extname(filename) === '.jsonc') {
+      // c12 always enables trailing commas in its JSONC loader.
+      return validateConfig(parseJSONC(await readFile(filename, 'utf8'), { allowTrailingComma: false }))
+    }
+
     const { layers } = await loadConfig<Config>({
       cwd,
-      configFile,
+      configFile: filename,
       configFileRequired: true,
       rcFile: false,
       extend: false,

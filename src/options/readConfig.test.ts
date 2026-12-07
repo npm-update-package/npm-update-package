@@ -47,7 +47,7 @@ await it('loads the supported config formats', async (context) => {
     mjs: esm,
     cjs: commonjs,
     json,
-    jsonc: '{/* Log level */ "logLevel":"info",}',
+    jsonc: '{/* Log level */ "logLevel":"info"}',
     json5: "{logLevel:'info',}",
     yaml,
     yml: yaml,
@@ -102,6 +102,24 @@ await it('rejects malformed JSONC instead of applying a partial config', async (
   const project = await createProject(context)
   await writeFile(path.join(project, `${configName}.jsonc`), '{"logLevel":"info", invalid}')
   await assert.rejects(readConfig(project), /Failed to load configuration.*config\.jsonc/)
+})
+
+await it('rejects trailing commas in JSONC objects and arrays', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.jsonc`)
+
+  for (const content of ['{"logLevel":"info",}', '{"ignorePackages":["example",]}']) {
+    await writeFile(file, content)
+    await assert.rejects(readConfig(project), /Failed to load configuration.*config\.jsonc/)
+  }
+})
+
+await it('ignores c12 metadata in JSONC while preserving comment-like text in strings', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.jsonc`)
+  await writeFile(file, '{/* Comment */ "$meta": {}, "prBodyNotes": "https://example.com/,}"}')
+
+  assert.deepEqual(await readConfig(project), { prBodyNotes: 'https://example.com/,}' })
 })
 
 await it('rejects an explicit null option in a data file', async (context) => {

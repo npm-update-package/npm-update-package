@@ -9,12 +9,14 @@ export const validateConfig = (config: unknown): Config => {
     throw new Error('Expected a configuration object.')
   }
 
-  const unknownOptions = Object.keys(config).filter(key => !Object.hasOwn(configSchema.props, key))
+  const options = { ...config }
+  Reflect.deleteProperty(options, '$meta')
+  const unknownOptions = Object.keys(options).filter(key => !Object.hasOwn(configSchema.props, key))
   if (unknownOptions.length > 0) {
     throw new Error(`Unknown configuration options: ${unknownOptions.join(', ')}.`)
   }
 
-  const result = configSchema.decode(config)
+  const result = configSchema.decode(options)
   if (isLeft(result)) {
     const invalidOptions = new Set(result.left.map(({ context }) => context[1]?.key))
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
