@@ -19,10 +19,8 @@ jobs:
           private-key: ${{ secrets.PRIVATE_KEY }}
       - run: |
           npx --yes "npm-update-package@$NPM_UPDATE_PACKAGE_VERSION" \
-            --git-user-email 97396142+npm-update-package[bot]@users.noreply.github.com \
-            --git-user-name npm-update-package[bot] \
             --github-token $GITHUB_TOKEN
         env:
           # renovate: datasource=npm depName=npm-update-package
-          NPM_UPDATE_PACKAGE_VERSION: '6.0.0'
+          NPM_UPDATE_PACKAGE_VERSION: '6.1.0'
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
