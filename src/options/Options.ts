@@ -15,7 +15,7 @@ import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 
-const optionNumber = refinement(number, value => !Number.isNaN(value))
+const validNumber = refinement(number, value => !Number.isNaN(value))
 
 const defaultedOptions = {
   commitMessage: string,
@@ -27,7 +27,7 @@ const defaultedOptions = {
     literal(DependencyType.OptionalDependencies)
   ])),
   draftPr: boolean,
-  fetchInterval: optionNumber,
+  fetchInterval: validNumber,
   fetchReleaseNotes: boolean,
   logLevel: union([
     literal(LogLevel.Off),
@@ -50,13 +50,13 @@ const defaultedOptions = {
 const optionalOptions = {
   additionalLabels: array(string),
   assignees: array(string),
-  assigneesSampleSize: optionNumber,
+  assigneesSampleSize: validNumber,
   gitUserEmail: string,
   gitUserName: string,
   ignorePackages: array(string),
   prBodyNotes: string,
   reviewers: array(string),
-  reviewersSampleSize: optionNumber
+  reviewersSampleSize: validNumber
 }
 
 export const configSchema = partial({ ...defaultedOptions, ...optionalOptions })
