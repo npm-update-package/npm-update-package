@@ -22,22 +22,23 @@ export interface CreateDependencyPullRequestDependencies {
  * @param dependencies - The Git, package manager, and pull request operations.
  * @param outdatedPackage - The dependency update used to create the pull request.
  * @param branchName - The destination branch on origin.
- * @param isSeriesBranch - Whether to use a temporary local branch, require the selected version, and record the pushed commit.
+ * @param seriesBase - The verified base commit for a series branch. Omit for a version-specific branch.
  * @returns The created result or the failure to update the dependency files.
  */
 export const createDependencyPullRequest = async (
   dependencies: CreateDependencyPullRequestDependencies,
   outdatedPackage: OutdatedPackage,
   branchName: string,
-  isSeriesBranch = false
+  seriesBase?: string
 ): Promise<OutdatedPackageResult> => {
   const { git, packageManager, pullRequestCreator, commitMessageCreator, packageUpdater } = dependencies
   const files = [packageManager.packageFile, packageManager.lockFile]
+  const isSeriesBranch = seriesBase !== undefined
   const transaction = new GitTransaction({
     git,
     branchName: isSeriesBranch ? `npm-update-package-work/${randomUUID()}` : branchName,
     files,
-    ...(isSeriesBranch && { startCommit: await git.getRevision() })
+    ...(isSeriesBranch && { startCommit: seriesBase })
   })
   return await transaction.run<OutdatedPackageResult>(async ({ branchName: localBranch }) => {
     try {

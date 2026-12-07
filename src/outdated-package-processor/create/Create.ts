@@ -17,7 +17,7 @@ export class Create implements OutdatedPackageProcessor {
   }) {}
 
   async process (outdatedPackage: OutdatedPackage): Promise<OutdatedPackageResult> {
-    const { branchFinder, pullRequestFinder, pullRequestCreator } = this.dependencies
+    const { branchFinder, git, packageManager, pullRequestFinder, pullRequestCreator } = this.dependencies
     const branchName = createBranchName(outdatedPackage)
     logger.trace(`branchName=${branchName}`)
 
@@ -26,7 +26,7 @@ export class Create implements OutdatedPackageProcessor {
       return { status: 'skipped', outdatedPackage }
     }
 
-    if (pullRequestFinder.hasUpdateForVersion(pullRequestCreator.defaultBranch, outdatedPackage)) {
+    if (await pullRequestFinder.hasUpdateForVersion(pullRequestCreator.defaultBranch, outdatedPackage, git, packageManager.packageFile)) {
       logger.info(`Skip ${outdatedPackage.name} because an open pull request already targets v${outdatedPackage.newVersion.version}.`)
       return { status: 'skipped', outdatedPackage }
     }

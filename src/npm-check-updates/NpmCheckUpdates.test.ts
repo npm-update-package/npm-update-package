@@ -86,14 +86,17 @@ await describe('NpmCheckUpdates', async () => {
   const checker = new NpmCheckUpdates(options)
   beforeEach(() => { run.mock.resetCalls() })
 
-  await it('selects a stable release from the registry when using the update strategy', async (context) => {
+  await it('selects the stable release with the same version components without dropping other updates', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
     await writeFile(manifestPath, JSON.stringify({
       name: 'test-project',
       version: '1.0.0',
-      dependencies: { 'production-package': '1.0.0-beta.1' }
+      dependencies: {
+        'production-package': '2.0.0-beta.1',
+        'other-package': '1.0.0'
+      }
     }))
     context.after(async () => {
       nock.cleanAll()
@@ -102,21 +105,29 @@ await describe('NpmCheckUpdates', async () => {
     })
     nock.disableNetConnect()
     nock(registry).persist().get('/production-package').reply(200, {
-      'dist-tags': { latest: '2.0.0', next: '3.0.0-beta.1' },
+      'dist-tags': { latest: '3.0.0-beta.1' },
       versions: {
         '2.0.0': { version: '2.0.0' },
         '3.0.0-beta.1': { version: '3.0.0-beta.1' }
       }
+    }).get('/other-package').reply(200, {
+      'dist-tags': { latest: '2.0.0' },
+      versions: { '2.0.0': { version: '2.0.0' } }
     })
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
     const updateChecker = new NpmCheckUpdates({ ...options, outdatedPrStrategy: OutdatedPullRequestStrategy.Update })
 
-    const [candidate] = await updateChecker.check()
+    const candidates = await updateChecker.check()
+    assert.equal(candidates.length, 2)
+    assert.ok(candidates.some(({ name }) => name === 'other-package'))
+    const candidate = candidates.find(({ name }) => name === 'production-package')
     assert.ok(candidate !== undefined)
+    assert.strictEqual(candidate.currentVersion.version, '2.0.0-beta.1')
     assert.strictEqual(candidate.newVersion.version, '2.0.0')
+    assert.strictEqual(candidate.level, SemVerLevel.Patch)
     assert.deepEqual(await updateChecker.update(candidate), [candidate])
     const updated = await readPackageJson(manifestPath)
-    assert.deepEqual(updated.dependencies, { 'production-package': '2.0.0' })
+    assert.deepEqual(updated.dependencies, { 'production-package': '2.0.0', 'other-package': '1.0.0' })
     assert.deepEqual(run.mock.calls.map(call => call.arguments[0]?.pre), [false, false])
   })
 

@@ -48,7 +48,7 @@ const seriesPullRequest = {
   body: createMetadataSection(outdatedPackage, 'head'),
   labels: [{ name: 'npm-update-package' }],
   base: { ref: 'main', repo },
-  head: { ref: 'npm-update-package/example/v2.x', repo }
+  head: { ref: 'npm-update-package/example/v2.x', sha: 'head', repo }
 } as unknown as PullRequest
 
 const setup = ({ mock }: TestContext) => {
@@ -98,6 +98,7 @@ for (const Strategy of [Create, Recreate, Skip]) {
 
     await it('applies the selected strategy to a genuinely newer version after switching from update', async context => {
       const { dependencies, create, close } = setup(context)
+      context.mock.method(dependencies.git, 'fetchBranch', async () => seriesPullRequest.head.sha)
       const unrelated = { ...seriesPullRequest, labels: [] }
       const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([unrelated, seriesPullRequest]) })
       const next = { ...outdatedPackage, newVersion: SemVer.of('2.1.0') }

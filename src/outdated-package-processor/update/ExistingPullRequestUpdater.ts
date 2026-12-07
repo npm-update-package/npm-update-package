@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import {
-  coerce,
   gt,
   valid
 } from 'semver'
@@ -16,12 +15,18 @@ import type { PullRequestCreator } from '../../github/pull-request/creator/PullR
 import type { PullRequestEditor } from '../../github/pull-request/editor/PullRequestEditor.js'
 import { isPullRequestByNpmUpdatePackage } from '../../github/pull-request/finder/isPullRequestByNpmUpdatePackage.js'
 import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
+import {
+  createPendingPullRequestUpdate,
+  type PendingPullRequestUpdate,
+  parsePendingPullRequestUpdate
+} from '../../github/pull-request/metadata/PendingPullRequestUpdate.js'
 import { logger } from '../../logger/logger.js'
 import type { PackageManager } from '../../package-manager/PackageManager.js'
+import { hasDependencyVersion } from '../../package-json/hasDependencyVersion.js'
 import { readPackageJson } from '../../package-json/readPackageJson.js'
 import { compareSemVers } from '../../semver/compareSemVers.js'
+import { seriesOf } from '../../semver/releaseSeries.js'
 import { SemVer } from '../../semver/SemVer.js'
-import { seriesOf } from './releaseSeries.js'
 import { skipUpdate } from './skipUpdate.js'
 
 /**
@@ -43,18 +48,16 @@ export class ExistingPullRequestUpdater {
     pullRequest: PullRequest,
     head: string,
     author: string,
-    marker: RegExpMatchArray,
+    pending: PendingPullRequestUpdate,
     transaction: GitTransaction
   ): Promise<OutdatedPackageResult> {
     const { git, packageManager, pullRequestCreator, pullRequestEditor } = this.dependencies
-    const from = marker[2]
-    const to = marker[3]
-    if (from === undefined || to === undefined || valid(from) === null || valid(to) === null ||
-      author !== await git.getAuthor() || seriesOf(SemVer.of(to)) !== seriesOf(outdatedPackage.newVersion)) {
+    const { from, to } = pending
+    if (author !== await git.getAuthor() || seriesOf(SemVer.of(to)) !== seriesOf(outdatedPackage.newVersion)) {
       return skipUpdate(outdatedPackage, `cannot verify the pending update to pull request #${pullRequest.number}`)
     }
-    const currentVersion = SemVer.of(from)
-    const newVersion = SemVer.of(to)
+    const currentVersion = SemVer.of(from, true)
+    const newVersion = SemVer.of(to, true)
     const level = compareSemVers(currentVersion, newVersion)
     if (level === undefined || !gt(to, from)) {
       return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} has an invalid pending version`)
@@ -97,7 +100,8 @@ export class ExistingPullRequestUpdater {
 
     await git.add(...files)
     const message = commitMessageCreator.create(outdatedPackage)
-    await git.commit(`${message}\n\nnpm-update-package-pr: ${pullRequest.number} ${outdatedPackage.currentVersion.version} ${outdatedPackage.newVersion.version}`)
+    const marker = createPendingPullRequestUpdate(pullRequest.number, outdatedPackage.currentVersion.version, outdatedPackage.newVersion.version)
+    await git.commit(`${message}\n\n${marker}`)
     const head = await git.getRevision()
     const details = await pullRequestCreator.createDetails(outdatedPackage, head)
     await pullRequestEditor.verifyCurrent(pullRequest, pullRequest.head.sha)
@@ -128,23 +132,23 @@ export class ExistingPullRequestUpdater {
       files.every(file => file === packageManager.packageFile || file === packageManager.lockFile)
   }
 
-  private async hasVersion ({ name, dependencyType, newVersion }: OutdatedPackage): Promise<boolean> {
+  private async hasVersion (outdatedPackage: OutdatedPackage): Promise<boolean> {
     const manifest = await readPackageJson(this.dependencies.packageManager.packageFile)
-    const version = manifest[dependencyType]?.[name]
-    return typeof version === 'string' &&
-      coerce(version, { includePrerelease: true })?.version === newVersion.version
+    return hasDependencyVersion(manifest, outdatedPackage)
   }
 
   /**
    * Verifies the pull request and its branch before pushing an update or repairing an interrupted edit.
    * @param outdatedPackage - The dependency and release series to process.
    * @param pullRequest - The pull request as observed when it was selected.
+   * @param base - The verified tip of the remote default branch.
    * @param mode - Use `repair-only` to finish a pending edit without pushing a new version.
    * @returns The result of updating, repairing, or skipping the pull request.
    */
   async update (
     outdatedPackage: OutdatedPackage,
     pullRequest: PullRequest,
+    base: string,
     mode: 'update' | 'repair-only' = 'update'
   ): Promise<OutdatedPackageResult> {
     const { git, packageManager } = this.dependencies
@@ -156,7 +160,6 @@ export class ExistingPullRequestUpdater {
       return skipUpdate(outdatedPackage, `cannot verify ownership of pull request #${pullRequest.number}`)
     }
 
-    const base = await git.getRevision()
     const head = await git.fetchBranch(pullRequest.head.ref)
     if (head !== pullRequest.head.sha) {
       return skipUpdate(outdatedPackage, `pull request #${pullRequest.number} changed during the run`)
@@ -165,15 +168,15 @@ export class ExistingPullRequestUpdater {
     const previous = {
       ...outdatedPackage,
       level: reported.level,
-      currentVersion: SemVer.of(reported.currentVersion),
-      newVersion: SemVer.of(reported.newVersion)
+      currentVersion: SemVer.of(reported.currentVersion, true),
+      newVersion: SemVer.of(reported.newVersion, true)
     }
     if (metadata.headSha === undefined && pullRequest.head.ref !== createBranchName(previous)) {
       return skipUpdate(outdatedPackage, `cannot verify the legacy branch of pull request #${pullRequest.number}`)
     }
     const commit = await git.getCommit(head)
-    const pending = commit.message.split('\n').at(-1)?.match(/^npm-update-package-pr: (\d+) (\d+\.\d+\.\d+) (\d+\.\d+\.\d+)$/)
-    const isRecovery = pending?.[1] === String(pullRequest.number) && metadata.headSha !== head
+    const pending = parsePendingPullRequestUpdate(commit.message)
+    const isRecovery = pending?.pullNumber === String(pullRequest.number) && metadata.headSha !== head
     if (mode === 'repair-only' && !isRecovery) {
       return { status: 'skipped', outdatedPackage }
     }

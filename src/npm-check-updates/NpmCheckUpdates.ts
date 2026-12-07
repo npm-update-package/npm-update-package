@@ -71,8 +71,9 @@ export class NpmCheckUpdates {
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
+    const isUpdateStrategy = this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update
     const runOptions: RunOptions = { ...options, deprecated: false }
-    if (this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update) {
+    if (isUpdateStrategy) {
       // Use stable releases for series branches, even if the manifest specifies a prerelease.
       runOptions.pre = false
     }
@@ -98,8 +99,8 @@ export class NpmCheckUpdates {
         const { version: currentVersionString, type: dependencyType } = dependency
         logger.trace(`dependencyType=${String(dependencyType)}`)
 
-        const currentVersion = SemVer.of(currentVersionString)
-        const newVersion = SemVer.of(newVersionString)
+        const currentVersion = SemVer.of(currentVersionString, isUpdateStrategy)
+        const newVersion = SemVer.of(newVersionString, isUpdateStrategy)
         const level = compareSemVers(currentVersion, newVersion)
         logger.trace(`level=${String(level)}`)
 

@@ -36,10 +36,11 @@ export class Git {
   /**
    * Fetches a branch from origin, first fetching the full history if the repository is shallow.
    * @param branchName - The branch to fetch from origin.
+   * @param shouldUnshallow - Whether to fetch the full history in a shallow checkout.
    * @returns The fetched branch's tip commit ID.
    */
-  async fetchBranch (branchName: string): Promise<string> {
-    if (await this.terminal.run('git', 'rev-parse', '--is-shallow-repository') === 'true') {
+  async fetchBranch (branchName: string, shouldUnshallow = true): Promise<string> {
+    if (shouldUnshallow && await this.terminal.run('git', 'rev-parse', '--is-shallow-repository') === 'true') {
       await this.terminal.run('git', 'fetch', '--unshallow', 'origin')
     }
     await this.terminal.run('git', 'fetch', 'origin', `refs/heads/${branchName}`)
@@ -53,6 +54,31 @@ export class Git {
    */
   async getRevision (ref = 'HEAD'): Promise<string> {
     return await this.terminal.run('git', 'rev-parse', '--verify', ref)
+  }
+
+  /**
+   * Resolves a branch on origin without changing the local checkout.
+   * @param branchName - The branch to look up.
+   * @returns The remote branch's tip commit ID.
+   */
+  async getRemoteBranchRevision (branchName: string): Promise<string> {
+    const ref = `refs/heads/${branchName}`
+    const output = await this.terminal.run('git', 'ls-remote', '--exit-code', '--refs', 'origin', ref)
+    const [revision, foundRef] = output.split('\t', 2)
+    if (revision === undefined || foundRef !== ref) {
+      throw new Error(`Could not resolve origin/${branchName}.`)
+    }
+    return revision
+  }
+
+  /**
+   * Reads a tracked file from a revision without checking it out.
+   * @param revision - The revision containing the file.
+   * @param file - The path relative to the repository root.
+   * @returns The contents of the file.
+   */
+  async readFileAtRevision (revision: string, file: string): Promise<string> {
+    return await this.terminal.run('git', 'show', `${revision}:${file}`)
   }
 
   /**

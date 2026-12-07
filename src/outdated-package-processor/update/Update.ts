@@ -8,6 +8,10 @@ import { isPullRequestByNpmUpdatePackage } from '../../github/pull-request/finde
 import type { PullRequestFinder } from '../../github/pull-request/finder/PullRequestFinder.js'
 import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
 import { logger } from '../../logger/logger.js'
+import {
+  isInSeries,
+  seriesOf
+} from '../../semver/releaseSeries.js'
 import { SemVer } from '../../semver/SemVer.js'
 import {
   createDependencyPullRequest,
@@ -15,10 +19,6 @@ import {
 } from '../create/createDependencyPullRequest.js'
 import type { OutdatedPackageProcessor } from '../OutdatedPackageProcessor.js'
 import { ExistingPullRequestUpdater } from './ExistingPullRequestUpdater.js'
-import {
-  isInSeries,
-  seriesOf
-} from './releaseSeries.js'
 import { skipUpdate } from './skipUpdate.js'
 
 /**
@@ -40,13 +40,13 @@ export class Update implements OutdatedPackageProcessor {
    * @param outdatedPackage - The dependency selected for this run.
    * @param pullRequests - The open pull requests outside the selected series.
    * @param prefix - The dependency's branch prefix.
+   * @param base - The verified tip of the remote default branch.
    */
-  private async repairOlderSeries (outdatedPackage: OutdatedPackage, pullRequests: PullRequest[], prefix: string): Promise<void> {
+  private async repairOlderSeries (outdatedPackage: OutdatedPackage, pullRequests: PullRequest[], prefix: string, base: string): Promise<void> {
     for (const pullRequest of pullRequests) {
       const metadata = extractPullRequestMetadata(pullRequest.body ?? '', pullRequest.number)
       const version = metadata?.packages[0]?.newVersion
-      if (version === undefined || valid(version) === null || metadata?.headSha === pullRequest.head.sha ||
-        !isPullRequestByNpmUpdatePackage(pullRequest)) {
+      if (version === undefined || valid(version) === null || metadata?.headSha === pullRequest.head.sha) {
         continue
       }
       const newVersion = SemVer.of(version)
@@ -56,7 +56,7 @@ export class Update implements OutdatedPackageProcessor {
         continue
       }
       try {
-        await this.existingPullRequestUpdater.update({ ...outdatedPackage, newVersion }, pullRequest, 'repair-only')
+        await this.existingPullRequestUpdater.update({ ...outdatedPackage, newVersion }, pullRequest, base, 'repair-only')
       } catch (error) {
         logger.error(error)
       }
@@ -75,30 +75,38 @@ export class Update implements OutdatedPackageProcessor {
         return skipUpdate(outdatedPackage, 'the working tree has tracked changes')
       }
 
+      const defaultBranch = pullRequestCreator.defaultBranch
+      const base = await git.getRemoteBranchRevision(defaultBranch)
+      if (await git.getRevision() !== base) {
+        return skipUpdate(outdatedPackage, `HEAD does not match origin/${defaultBranch}`)
+      }
+
       const prefix = `npm-update-package/${outdatedPackage.name}/`
       const series = seriesOf(outdatedPackage.newVersion)
-      const pullRequests = pullRequestFinder.findOpenByBranchPrefix(pullRequestCreator.defaultBranch, prefix)
+      const openPullRequests = pullRequestFinder.findOpenByBranchPrefix(defaultBranch, prefix)
+      const pullRequests = openPullRequests.filter(pullRequest => isPullRequestByNpmUpdatePackage(pullRequest))
       const candidates = pullRequests.filter(({ head }) => isInSeries(head.ref.slice(prefix.length), series))
 
       if (candidates.length > 1) {
         return skipUpdate(outdatedPackage, 'multiple pull requests match the release series')
       }
 
-      await this.repairOlderSeries(outdatedPackage, pullRequests.filter(pullRequest => !candidates.includes(pullRequest)), prefix)
+      await this.repairOlderSeries(outdatedPackage, pullRequests.filter(pullRequest => !candidates.includes(pullRequest)), prefix, base)
 
       const [pullRequest] = candidates
       if (pullRequest !== undefined) {
-        return await this.existingPullRequestUpdater.update(outdatedPackage, pullRequest)
+        return await this.existingPullRequestUpdater.update(outdatedPackage, pullRequest, base)
       }
 
       const preferred = `${prefix}${series}`
+      const occupiedByPullRequest = new Set(openPullRequests.map(({ head }) => head.ref))
       let branchName = preferred
       let suffix = 2
-      while (branchFinder.findByName(branchName) !== undefined) {
+      while (occupiedByPullRequest.has(branchName) || branchFinder.findByName(branchName) !== undefined) {
         branchName = `${preferred}-${suffix}`
         suffix++
       }
-      return await createDependencyPullRequest(this.dependencies, outdatedPackage, branchName, true)
+      return await createDependencyPullRequest(this.dependencies, outdatedPackage, branchName, base)
     } catch (error) {
       logger.error(error)
       return { status: 'failed', outdatedPackage, error }

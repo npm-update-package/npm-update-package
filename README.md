@@ -620,7 +620,7 @@ How to handle existing npm-update-package pull requests when a dependency has a 
 |`skip`|Leave the existing PR open and skip the new update.|Leave the existing PR open and skip the new update.|
 |`update`|Update the existing PR and keep its number and branch.|Open a separate PR and leave the existing PR open.|
 
-An open PR already targeting the selected version is kept as-is when you switch strategies, including a PR on a series branch created by `update`.
+An open PR already targeting the selected version is kept as-is when you switch strategies. This includes a verified update on the PR branch whose title and body still show the previous version.
 
 #### Creating a separate pull request with `create`
 
@@ -641,6 +641,8 @@ For releases at `1.0.0` or later, a series is a major version. For example, `31.
 If no open PR matches the selected series, `update` creates one. If a matching PR already uses a version-specific branch, it can keep that branch. When a preferred name is already taken and there is no matching PR, the new branch uses the next free suffix, such as `v31.x-2`.
 
 The existing PR must target the default branch and use a branch in the same repository. npm-update-package skips the update if it finds multiple matching PRs, cannot verify the branch's previous update commit, finds manual commits, or cannot merge the current base cleanly. Updates use a normal Git push. They refresh the PR title and body while preserving its draft state, labels, and assignees. If the push succeeds and the PR edit fails, the next run that processes the dependency can repair the title and body without pushing the update again.
+
+Run `update` from a clean checkout of the current tip of the remote default branch. If the checkout differs, npm-update-package skips the update until it is synchronized.
 
 Example using the configuration file
 

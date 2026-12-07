@@ -23,8 +23,14 @@ export class SemVer {
     this.patch = patch
   }
 
-  static of (version: string): SemVer {
-    const semver = coerce(version)
+  /**
+   * Extracts a semantic version from a dependency version or range.
+   * @param version - The version or range to parse.
+   * @param shouldIncludePrerelease - Whether to retain a prerelease identifier.
+   * @returns The extracted version.
+   */
+  static of (version: string, shouldIncludePrerelease = false): SemVer {
+    const semver = coerce(version, { includePrerelease: shouldIncludePrerelease })
 
     if (semver === null) {
       throw new Error(`Failed to parse version. version=${version}`)

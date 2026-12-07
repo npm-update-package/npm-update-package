@@ -1,5 +1,5 @@
 import { valid } from 'semver'
-import { SemVer } from '../../semver/SemVer.js'
+import { SemVer } from './SemVer.js'
 
 /**
  * Returns the branch series for a release.

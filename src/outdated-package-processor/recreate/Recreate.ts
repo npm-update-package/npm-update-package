@@ -64,7 +64,9 @@ export class Recreate implements OutdatedPackageProcessor {
       }
     }
 
-    if (this.pullRequestFinder.hasUpdateForVersion(this.pullRequestCreator.defaultBranch, outdatedPackage)) {
+    if (await this.pullRequestFinder.hasUpdateForVersion(
+      this.pullRequestCreator.defaultBranch, outdatedPackage, this.git, this.packageManager.packageFile
+    )) {
       logger.info(`Skip ${outdatedPackage.name} because an open pull request already targets v${outdatedPackage.newVersion.version}.`)
       return { status: 'skipped', outdatedPackage }
     }

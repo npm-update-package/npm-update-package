@@ -25,6 +25,7 @@ import type {
 } from '../../github/GitHub.js'
 import { createMetadataSection } from '../../github/pull-request/creator/createMetadataSection.js'
 import type { PullRequestCreator } from '../../github/pull-request/creator/PullRequestCreator.js'
+import type { PullRequestsCloser } from '../../github/pull-request/closer/PullRequestsCloser.js'
 import type { PullRequestEditor } from '../../github/pull-request/editor/PullRequestEditor.js'
 import { PullRequestFinder } from '../../github/pull-request/finder/PullRequestFinder.js'
 import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
@@ -33,6 +34,8 @@ import type { PackageManager } from '../../package-manager/PackageManager.js'
 import { SemVer } from '../../semver/SemVer.js'
 import { SemVerLevel } from '../../semver/SemVerLevel.js'
 import { Terminal } from '../../terminal/Terminal.js'
+import { Create } from '../create/Create.js'
+import { Recreate } from '../recreate/Recreate.js'
 import { Update } from './Update.js'
 
 const legacyBranch = 'npm-update-package/example/v1.1.0'
@@ -48,7 +51,7 @@ const next = { ...previous, newVersion: SemVer.of('1.2.0') }
 // eslint-disable-next-line unicorn/no-null -- GitHub returns null for pull requests without a body.
 const emptyPullRequestBody: PullRequest['body'] = null
 
-const setup = async (context: TestContext) => {
+const setup = async (context: TestContext, baseVersion = '1.0.0') => {
   const { mock } = context
   const original = process.cwd()
   const root = await mkdtemp(path.join(tmpdir(), 'npm-update-package-update-'))
@@ -76,7 +79,7 @@ const setup = async (context: TestContext) => {
   await command('config', 'user.email', 'fixture@example.test')
   await command('config', 'commit.gpgsign', 'false')
   await command('remote', 'add', 'origin', remote)
-  await manifest('1.0.0')
+  await manifest(baseVersion)
   await writeFile(path.join(work, 'package-lock.json'), '{}')
   await command('add', '.')
   await command('commit', '-m', 'Seed project')
@@ -126,7 +129,8 @@ const setup = async (context: TestContext) => {
     })
   } as unknown as PullRequestCreator
   const pullRequestEditor = { verifyCurrent: async () => {}, update } as unknown as PullRequestEditor
-  const processor = (pullRequests: PullRequest[], names: string[] = []) => new Update({
+  const close = mock.fn<PullRequestsCloser['close']>(async () => {})
+  const dependencies = (pullRequests: PullRequest[], names: string[] = []) => ({
     git,
     packageManager,
     pullRequestCreator,
@@ -134,12 +138,46 @@ const setup = async (context: TestContext) => {
     branchFinder: new BranchFinder(names.map(name => ({ name }) as Branch)),
     commitMessageCreator: messageCreator,
     pullRequestFinder: new PullRequestFinder(pullRequests),
+    pullRequestsCloser: { close } as unknown as PullRequestsCloser,
     packageUpdater
   })
-  return { command, create, git, head, manifest, processor, pullRequest, remoteHead, update, updatePackage }
+  const processor = (pullRequests: PullRequest[], names: string[] = []) => new Update(dependencies(pullRequests, names))
+  return { close, command, create, dependencies, git, head, manifest, processor, pullRequest, remoteHead, update, updatePackage }
 }
 
 await describe('update strategy', async () => {
+  await it('skips a local checkout ahead of the remote default branch without pushing', async context => {
+    const { command, create, head, processor, pullRequest, remoteHead, updatePackage } = await setup(context)
+    await command('switch', '-c', 'local-feature')
+    await writeFile('local-only.txt', 'Unpublished work\n')
+    await command('add', 'local-only.txt')
+    await command('commit', '-m', 'Keep this commit local')
+
+    const existing = await processor([pullRequest]).process(next)
+    const fresh = await processor([]).process(next)
+    assert.equal(existing.status, 'skipped')
+    assert.equal(fresh.status, 'skipped')
+    assert.equal(await remoteHead(), head)
+    assert.equal(updatePackage.mock.callCount(), 0)
+    assert.equal(create.mock.callCount(), 0)
+    assert.equal(await command('branch', '--show-current'), 'local-feature')
+  })
+
+  await it('uses a free series branch when the preferred branch belongs to an unmanaged PR', async context => {
+    const { command, create, head, processor, pullRequest, update } = await setup(context)
+    const preferred = 'npm-update-package/example/v1.x'
+    await command('push', 'origin', `${head}:refs/heads/${preferred}`)
+    const unmanaged = { ...pullRequest, labels: [], head: { ...pullRequest.head, ref: preferred } }
+
+    const result = await processor([unmanaged]).process(next)
+
+    assert.equal(result.status, 'created')
+    assert.equal(create.mock.calls[0]?.arguments[0]?.branchName, `${preferred}-2`)
+    assert.equal(update.mock.callCount(), 0)
+    const remoteRef = await command('ls-remote', 'origin', `refs/heads/${preferred}`)
+    assert.equal(remoteRef.split('\t', 1)[0], head)
+  })
+
   await it('pushes to the existing version-specific branch and updates the same pull request', async context => {
     const { command, create, head, processor, pullRequest, remoteHead, update } = await setup(context)
     await writeFile('README.md', 'An unrelated base change\n')
@@ -164,20 +202,30 @@ await describe('update strategy', async () => {
   })
 
   await it('repairs a failed PR edit on the next run without pushing a second commit', async context => {
-    const { processor, pullRequest, remoteHead, update } = await setup(context)
+    const prerelease = '1.0.0-beta.1'
+    const { close, create, dependencies, processor, pullRequest, remoteHead, update } = await setup(context, prerelease)
+    const selected = { ...next, currentVersion: SemVer.of(prerelease, true) }
     update.mock.mockImplementationOnce(async () => { throw new Error('PR edit failed') })
     const managed = { ...pullRequest, body: createMetadataSection(previous, pullRequest.head.sha) }
-    const firstAttempt = await processor([managed]).process(next)
+    const firstAttempt = await processor([managed]).process(selected)
     assert.equal(firstAttempt.status, 'failed')
     const pushed = await remoteHead()
     assert.notEqual(pushed, pullRequest.head.sha)
 
     const stale = { ...managed, head: { ...managed.head, sha: pushed } }
-    const retried = await processor([stale]).process(next)
+    const createResult = await new Create(dependencies([managed])).process(selected)
+    const recreateResult = await new Recreate(dependencies([stale])).process(selected)
+    assert.equal(createResult.status, 'skipped')
+    assert.equal(recreateResult.status, 'skipped')
+    assert.equal(create.mock.callCount(), 0)
+    assert.equal(close.mock.callCount(), 0)
+    const retried = await processor([stale]).process(selected)
     assert.equal(retried.status, 'updated')
     assert.equal(await remoteHead(), pushed)
     assert.equal(update.mock.callCount(), 2)
     assert.equal(update.mock.calls[1]?.arguments[1], pushed)
+    const details = update.mock.calls[1]?.arguments[2]
+    assert.equal(extractPullRequestMetadata(details?.body ?? '')?.packages[0]?.currentVersion, prerelease)
   })
 
   await it('preserves a manual commit on an existing managed branch', async context => {
@@ -204,13 +252,16 @@ await describe('update strategy', async () => {
   })
 
   await it('repairs the previous series when the next candidate starts a new series', async context => {
-    const { create, processor, pullRequest, remoteHead, update } = await setup(context)
+    const { close, create, dependencies, processor, pullRequest, remoteHead, update } = await setup(context)
     update.mock.mockImplementationOnce(async () => { throw new Error('PR edit failed') })
     const firstAttempt = await processor([pullRequest]).process(next)
     assert.equal(firstAttempt.status, 'failed')
     const pushed = await remoteHead()
 
     const stale = { ...pullRequest, head: { ...pullRequest.head, sha: pushed } }
+    const switched = await new Recreate(dependencies([stale])).process(next)
+    assert.equal(switched.status, 'skipped')
+    assert.equal(close.mock.callCount(), 0)
     const major = { ...next, newVersion: SemVer.of('2.0.0'), level: SemVerLevel.Major }
     const result = await processor([stale]).process(major)
     assert.equal(result.status, 'created')
@@ -224,6 +275,7 @@ await describe('update strategy', async () => {
     await manifest('1.0.1')
     await command('add', 'package.json')
     await command('commit', '-m', 'Change the dependency on the base')
+    await command('push', 'origin', 'main')
 
     const result = await processor([pullRequest]).process({ ...next, currentVersion: SemVer.of('1.0.1') })
     assert.equal(result.status, 'skipped')
@@ -278,7 +330,6 @@ await describe('update strategy', async () => {
         candidate: { ...pullRequest, body: createMetadataSection(previous, head), head: { ...pullRequest.head, ref: suffixed } },
         target: previous
       },
-      { candidate: { ...pullRequest, labels: [] }, target: next },
       { candidate: { ...pullRequest, body: emptyPullRequestBody }, target: next },
       { candidate: { ...pullRequest, body: createMetadataSection({ ...previous, newVersion: SemVer.of('2.1.0') }) }, target: next },
       { candidate: pullRequest, target: { ...next, dependencyType: DependencyType.DevDependencies } },
