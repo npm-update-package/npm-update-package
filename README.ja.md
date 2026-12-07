@@ -204,7 +204,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
-設定ファイルの例には `npm-update-package.config.jsonc` を使います。
+設定ファイルの例には `npm-update-package.config.json` を使います。
 
 <a name="--additional-labels"></a>
 
@@ -220,7 +220,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "additionalLabels": ["bot", "dependencies"]
 }
@@ -248,7 +248,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "assignees": ["alice", "bob"]
 }
@@ -276,7 +276,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "assignees": ["alice", "bob"],
   "assigneesSampleSize": 1
@@ -317,7 +317,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 }
@@ -356,7 +356,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "dependencyTypes": ["dependencies", "devDependencies"]
 }
@@ -385,7 +385,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "draftPr": true
 }
@@ -414,7 +414,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "fetchInterval": 2000
 }
@@ -443,7 +443,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "fetchReleaseNotes": false
 }
@@ -471,7 +471,7 @@ Git のユーザー設定に使うメールアドレスです。
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "gitUserEmail": "alice@example.com"
 }
@@ -499,7 +499,7 @@ Git のユーザー設定に使う名前です。
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "gitUserName": "alice"
 }
@@ -527,7 +527,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "ignorePackages": ["@types/jest", "jest"]
 }
@@ -568,7 +568,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "logLevel": "debug"
 }
@@ -605,7 +605,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "outdatedPrStrategy": "create"
 }
@@ -634,7 +634,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "prBodyGithubHost": "github.example"
 }
@@ -662,7 +662,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
 }
@@ -701,7 +701,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 }
@@ -729,7 +729,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "reviewers": ["alice", "bob"]
 }
@@ -757,7 +757,7 @@ npx npm-update-package \
 
 設定ファイルでの指定例です。
 
-```jsonc
+```json
 {
   "reviewers": ["alice", "bob"],
   "reviewersSampleSize": 1

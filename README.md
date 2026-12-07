@@ -204,7 +204,7 @@ Use the keys below in your configuration file. The CLI flag in each entry overri
 
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
-The configuration file examples use `npm-update-package.config.jsonc`.
+The configuration file examples use `npm-update-package.config.json`.
 
 <a name="--additional-labels"></a>
 
@@ -220,7 +220,7 @@ Labels other than `npm-update-package` to add to pull request.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "additionalLabels": ["bot", "dependencies"]
 }
@@ -248,7 +248,7 @@ User names to assign to pull request.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "assignees": ["alice", "bob"]
 }
@@ -276,7 +276,7 @@ How many members to be assigned to assignees.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "assignees": ["alice", "bob"],
   "assigneesSampleSize": 1
@@ -317,7 +317,7 @@ Available variables:
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 }
@@ -357,7 +357,7 @@ Allowed values:
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "dependencyTypes": ["dependencies", "devDependencies"]
 }
@@ -386,7 +386,7 @@ Whether to create pull request as draft.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "draftPr": true
 }
@@ -415,7 +415,7 @@ Sleep time between fetching (ms).
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "fetchInterval": 2000
 }
@@ -444,7 +444,7 @@ Whether to fetch release notes.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "fetchReleaseNotes": false
 }
@@ -472,7 +472,7 @@ Git user email.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "gitUserEmail": "alice@example.com"
 }
@@ -500,7 +500,7 @@ Git user name.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "gitUserName": "alice"
 }
@@ -528,7 +528,7 @@ Package names to ignore.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "ignorePackages": ["@types/jest", "jest"]
 }
@@ -569,7 +569,7 @@ Allowed values:
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "logLevel": "debug"
 }
@@ -606,7 +606,7 @@ Allowed values:
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "outdatedPrStrategy": "create"
 }
@@ -635,7 +635,7 @@ GitHub host of pull request body.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "prBodyGithubHost": "github.example"
 }
@@ -663,7 +663,7 @@ Additional notes for Pull request body.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
 }
@@ -702,7 +702,7 @@ Available variables:
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 }
@@ -730,7 +730,7 @@ User names to request reviews.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "reviewers": ["alice", "bob"]
 }
@@ -758,7 +758,7 @@ How many members to be assigned to reviewers.
 
 Example using the configuration file
 
-```jsonc
+```json
 {
   "reviewers": ["alice", "bob"],
   "reviewersSampleSize": 1
