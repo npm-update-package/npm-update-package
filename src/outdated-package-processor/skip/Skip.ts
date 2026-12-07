@@ -1,12 +1,6 @@
-import {
-  left,
-  right,
-  type Either
-} from 'fp-ts/lib/Either.js'
-import type { FailedResult } from '../../core/FailedResult.js'
 import type { OutdatedPackage } from '../../core/OutdatedPackage.js'
+import type { OutdatedPackageResult } from '../../core/OutdatedPackageResult.js'
 import type { PackageUpdater } from '../../core/PackageUpdater.js'
-import type { SucceededResult } from '../../core/SucceededResult.js'
 import type { CommitMessageCreator } from '../../git/CommitMessageCreator.js'
 import { createBranchName } from '../../git/createBranchName.js'
 import type { Git } from '../../git/Git.js'
@@ -53,16 +47,16 @@ export class Skip implements OutdatedPackageProcessor {
     this.pullRequestFinder = pullRequestFinder
   }
 
-  async process (outdatedPackage: OutdatedPackage): Promise<Either<FailedResult, SucceededResult>> {
+  async process (outdatedPackage: OutdatedPackage): Promise<OutdatedPackageResult> {
     const branchName = createBranchName(outdatedPackage)
     logger.trace(`branchName=${branchName}`)
 
     if (this.branchFinder.findByName(branchName) !== undefined) {
       logger.info(`Skip ${outdatedPackage.name} because ${branchName} branch already exists on remote.`)
-      return right({
-        outdatedPackage,
-        skipped: true
-      })
+      return {
+        status: 'skipped',
+        outdatedPackage
+      }
     }
 
     const pullRequests = this.pullRequestFinder.findByPackageName(outdatedPackage.name)
@@ -70,10 +64,10 @@ export class Skip implements OutdatedPackageProcessor {
 
     if (pullRequests.length > 0) {
       logger.info(`Skip ${outdatedPackage.name} because outdated pull requests exist.`)
-      return right({
-        outdatedPackage,
-        skipped: true
-      })
+      return {
+        status: 'skipped',
+        outdatedPackage
+      }
     }
 
     const transaction = new GitTransaction({
@@ -81,15 +75,16 @@ export class Skip implements OutdatedPackageProcessor {
       branchName,
       files: [this.packageManager.packageFile, this.packageManager.lockFile]
     })
-    return await transaction.run(async ({ git, branchName }) => {
+    return await transaction.run<OutdatedPackageResult>(async ({ git, branchName }) => {
       try {
         await this.packageUpdater.update(outdatedPackage)
       } catch (error) {
         logger.error(error)
-        return left({
+        return {
+          status: 'failed',
           outdatedPackage,
           error
-        })
+        }
       }
 
       logger.info(`${outdatedPackage.name} has updated from v${outdatedPackage.currentVersion.version} to v${outdatedPackage.newVersion.version}`)
@@ -104,10 +99,10 @@ export class Skip implements OutdatedPackageProcessor {
       })
       logger.trace(`pullRequest=${JSON.stringify(pullRequest)}`)
       logger.info(`Pull request for ${outdatedPackage.name} has created. ${pullRequest.html_url}`)
-      return right({
-        outdatedPackage,
-        created: true
-      })
+      return {
+        status: 'created',
+        outdatedPackage
+      }
     })
   }
 }

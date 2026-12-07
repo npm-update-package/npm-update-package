@@ -3,19 +3,13 @@ import {
   describe,
   it
 } from 'node:test'
-import {
-  left,
-  right
-} from 'fp-ts/lib/Either.js'
-import type { Either } from 'fp-ts/lib/Either.js'
 import type { OutdatedPackageProcessor } from '../outdated-package-processor/OutdatedPackageProcessor.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
-import type { FailedResult } from './FailedResult.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
+import type { OutdatedPackageResult } from './OutdatedPackageResult.js'
 import { OutdatedPackagesProcessor } from './OutdatedPackagesProcessor.js'
-import type { SucceededResult } from './SucceededResult.js'
 
 await describe('OutdatedPackagesProcessor', async () => {
   await describe('process', async () => {
@@ -32,10 +26,10 @@ await describe('OutdatedPackagesProcessor', async () => {
         level: SemVerLevel.Major,
         dependencyType: DependencyType.Dependencies
       }
-      const createdResult: Either<FailedResult, SucceededResult> = right({
-        outdatedPackage: packageToBeCreated,
-        created: true
-      })
+      const createdResult: OutdatedPackageResult = {
+        status: 'created',
+        outdatedPackage: packageToBeCreated
+      }
       const packageToBeSkipped: OutdatedPackage = {
         name: '@npm-update-package/example-2',
         currentVersion: SemVer.of('1.0.0'),
@@ -43,10 +37,10 @@ await describe('OutdatedPackagesProcessor', async () => {
         level: SemVerLevel.Minor,
         dependencyType: DependencyType.Dependencies
       }
-      const skippedResult: Either<FailedResult, SucceededResult> = right({
-        outdatedPackage: packageToBeSkipped,
-        skipped: true
-      })
+      const skippedResult: OutdatedPackageResult = {
+        status: 'skipped',
+        outdatedPackage: packageToBeSkipped
+      }
       const packageToBeFailed: OutdatedPackage = {
         name: '@npm-update-package/example-3',
         currentVersion: SemVer.of('1.0.0'),
@@ -54,10 +48,11 @@ await describe('OutdatedPackagesProcessor', async () => {
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.DevDependencies
       }
-      const failedResult: Either<FailedResult, SucceededResult> = left({
+      const failedResult: OutdatedPackageResult = {
+        status: 'failed',
         outdatedPackage: packageToBeFailed,
         error: new Error('Failed to update package')
-      })
+      }
       const processMockImplementation: OutdatedPackageProcessor['process'] = async (outdatedPackage) => {
         switch (outdatedPackage.name) {
           case packageToBeCreated.name:

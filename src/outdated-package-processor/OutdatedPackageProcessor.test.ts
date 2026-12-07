@@ -4,10 +4,6 @@ import {
   it,
   type TestContext
 } from 'node:test'
-import {
-  left,
-  right
-} from 'fp-ts/lib/Either.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { PackageUpdater } from '../core/PackageUpdater.js'
 import { CommitMessageCreator } from '../git/CommitMessageCreator.js'
@@ -90,7 +86,7 @@ for (const Strategy of [Create, Recreate, Skip]) {
         protected: false
       }))
 
-      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), right({ outdatedPackage, skipped: true }))
+      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), { status: 'skipped', outdatedPackage })
       assert.deepEqual(findBranch.mock.calls.map(call => call.arguments), [[branchName]])
       assert.equal(findPullRequests.mock.callCount(), 0)
       assert.deepEqual(events, [])
@@ -99,7 +95,7 @@ for (const Strategy of [Create, Recreate, Skip]) {
     await it('creates a pull request from the committed package files and restores the local branch', async (context) => {
       const { dependencies, events, update, create, close } = setup(context)
 
-      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), right({ outdatedPackage, created: true }))
+      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), { status: 'created', outdatedPackage })
       assert.deepEqual(update.mock.calls.map(call => call.arguments), [[outdatedPackage]])
       assert.deepEqual(create.mock.calls.map(call => call.arguments), [[{ outdatedPackage, branchName }]])
       assert.deepEqual(events, [
@@ -120,7 +116,7 @@ for (const Strategy of [Create, Recreate, Skip]) {
       const error = new Error('installation failed')
       update.mock.mockImplementation(async () => { throw error })
 
-      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), left({ outdatedPackage, error }))
+      assert.deepEqual(await new Strategy(dependencies).process(outdatedPackage), { status: 'failed', outdatedPackage, error })
       assert.deepEqual(events, [`git checkout -b ${branchName}`, ...rollback])
     })
   })
@@ -130,7 +126,7 @@ await it('Recreate closes matching outdated pull requests after creating the rep
   const { dependencies, events, findPullRequests, close } = setup(context)
   findPullRequests.mock.mockImplementation(() => [existingPullRequest])
 
-  assert.deepEqual(await new Recreate(dependencies).process(outdatedPackage), right({ outdatedPackage, created: true }))
+  assert.deepEqual(await new Recreate(dependencies).process(outdatedPackage), { status: 'created', outdatedPackage })
   assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
   assert.deepEqual(events.slice(-5), ['create pull request', 'close outdated pull requests', ...rollback])
@@ -140,7 +136,7 @@ await it('Skip leaves an existing outdated pull request alone', async (context) 
   const { dependencies, events, findPullRequests } = setup(context)
   findPullRequests.mock.mockImplementation(() => [existingPullRequest])
 
-  assert.deepEqual(await new Skip(dependencies).process(outdatedPackage), right({ outdatedPackage, skipped: true }))
+  assert.deepEqual(await new Skip(dependencies).process(outdatedPackage), { status: 'skipped', outdatedPackage })
   assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(events, [])
 })
