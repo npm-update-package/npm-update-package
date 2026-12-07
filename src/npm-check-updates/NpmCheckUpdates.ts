@@ -56,11 +56,12 @@ export class NpmCheckUpdates {
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
-    const result = await run({
-      ...options,
-      deprecated: false,
-      ...(this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update && { pre: false })
-    })
+    const runOptions: RunOptions = { ...options, deprecated: false }
+    if (this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update) {
+      // Use stable releases for series branches, even if the manifest specifies a prerelease.
+      runOptions.pre = false
+    }
+    const result = await run(runOptions)
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {
