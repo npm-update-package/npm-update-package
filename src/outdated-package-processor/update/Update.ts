@@ -51,7 +51,7 @@ export class Update implements OutdatedPackageProcessor {
   private async updateExisting (
     outdatedPackage: OutdatedPackage, pullRequest: PullRequest, isRepairOnly = false
   ): Promise<OutdatedPackageResult> {
-    const { git, packageManager, pullRequestCreator } = this.dependencies
+    const { git, packageManager } = this.dependencies
     const metadata = extractPullRequestMetadata(pullRequest.body ?? '')
     const reported = metadata?.packages[0]
     if (!isPullRequestByNpmUpdatePackage(pullRequest) || metadata?.packages.length !== 1 ||
@@ -96,29 +96,7 @@ export class Update implements OutdatedPackageProcessor {
     })
 
     if (isRecovery) {
-      const from = pending[2]
-      const to = pending[3]
-      if (from === undefined || to === undefined || valid(from) === null || valid(to) === null ||
-        commit.author !== await git.getAuthor() || seriesOf(SemVer.of(to)) !== seriesOf(outdatedPackage.newVersion)) {
-        return this.skip(outdatedPackage, `cannot verify the pending update to pull request #${pullRequest.number}`)
-      }
-      const currentVersion = SemVer.of(from)
-      const newVersion = SemVer.of(to)
-      const level = compareSemVers(currentVersion, newVersion)
-      if (level === undefined || !gt(to, from)) {
-        return this.skip(outdatedPackage, `pull request #${pullRequest.number} has an invalid pending version`)
-      }
-      const recovered = { ...outdatedPackage, currentVersion, newVersion, level }
-      return await transaction.run(async () => {
-        if (!await this.hasVersion(recovered)) {
-          return this.skip(outdatedPackage, `pull request #${pullRequest.number} does not contain the pending version`)
-        }
-        await packageManager.install()
-        const details = await pullRequestCreator.createDetails(recovered, head)
-        await pullRequestCreator.update(pullRequest, head, details)
-        logger.info(`Repaired the details of pull request #${pullRequest.number}.`)
-        return { status: 'updated', outdatedPackage: recovered }
-      })
+      return await this.repair(outdatedPackage, pullRequest, head, commit.author, pending, transaction)
     }
 
     return gt(outdatedPackage.newVersion.version, reported.newVersion)
@@ -126,6 +104,40 @@ export class Update implements OutdatedPackageProcessor {
         await this.pushUpdate(outdatedPackage, pullRequest, previous, base, branchName, files)
       )
       : this.skip(outdatedPackage, `pull request #${pullRequest.number} already targets that version or a newer one`)
+  }
+
+  private async repair (
+    outdatedPackage: OutdatedPackage,
+    pullRequest: PullRequest,
+    head: string,
+    author: string,
+    marker: RegExpMatchArray,
+    transaction: GitTransaction
+  ): Promise<OutdatedPackageResult> {
+    const { git, packageManager, pullRequestCreator } = this.dependencies
+    const from = marker[2]
+    const to = marker[3]
+    if (from === undefined || to === undefined || valid(from) === null || valid(to) === null ||
+      author !== await git.getAuthor() || seriesOf(SemVer.of(to)) !== seriesOf(outdatedPackage.newVersion)) {
+      return this.skip(outdatedPackage, `cannot verify the pending update to pull request #${pullRequest.number}`)
+    }
+    const currentVersion = SemVer.of(from)
+    const newVersion = SemVer.of(to)
+    const level = compareSemVers(currentVersion, newVersion)
+    if (level === undefined || !gt(to, from)) {
+      return this.skip(outdatedPackage, `pull request #${pullRequest.number} has an invalid pending version`)
+    }
+    const recovered = { ...outdatedPackage, currentVersion, newVersion, level }
+    return await transaction.run(async () => {
+      if (!await this.hasVersion(recovered)) {
+        return this.skip(outdatedPackage, `pull request #${pullRequest.number} does not contain the pending version`)
+      }
+      await packageManager.install()
+      const details = await pullRequestCreator.createDetails(recovered, head)
+      await pullRequestCreator.update(pullRequest, head, details)
+      logger.info(`Repaired the details of pull request #${pullRequest.number}.`)
+      return { status: 'updated', outdatedPackage: recovered }
+    })
   }
 
   private async pushUpdate (
