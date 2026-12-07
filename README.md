@@ -607,6 +607,8 @@ How to handle existing npm-update-package pull requests when a dependency has a 
 |`skip`|Leave the existing PR open and skip the new update.|Leave the existing PR open and skip the new update.|
 |`update`|Update the existing PR and keep its number and branch.|Open a separate PR and leave the existing PR open.|
 
+An open PR already targeting the selected version is kept as-is when you switch strategies, including a PR on a series branch created by `update`.
+
 #### Updating an existing pull request
 
 For releases at `1.0.0` or later, a series is a major version. For example, `31.0.0` and `31.1.0` share the branch `npm-update-package/jsdom/v31.x`, while `32.0.0` uses `npm-update-package/jsdom/v32.x`. For `0.x` releases, a series is a minor version, such as `v0.3.x`. The `update` strategy handles stable releases and processes one selected candidate per dependency on each run.

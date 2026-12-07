@@ -42,6 +42,7 @@ export class OutdatedPackageProcessorCreator {
           git,
           packageManager,
           pullRequestCreator,
+          pullRequestFinder,
           branchFinder,
           commitMessageCreator,
           packageUpdater
@@ -80,6 +81,7 @@ export class OutdatedPackageProcessorCreator {
             git,
             packageManager,
             pullRequestCreator,
+            pullRequestFinder,
             branchFinder,
             commitMessageCreator,
             packageUpdater

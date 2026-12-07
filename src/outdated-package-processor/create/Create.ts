@@ -8,6 +8,7 @@ import type { Git } from '../../git/Git.js'
 import { GitTransaction } from '../../git/GitTransaction.js'
 import type { BranchFinder } from '../../github/branch/finder/BranchFinder.js'
 import type { PullRequestCreator } from '../../github/pull-request/creator/PullRequestCreator.js'
+import type { PullRequestFinder } from '../../github/pull-request/finder/PullRequestFinder.js'
 import { logger } from '../../logger/logger.js'
 import type { PackageManager } from '../../package-manager/PackageManager.js'
 import type { OutdatedPackageProcessor } from '../OutdatedPackageProcessor.js'
@@ -16,6 +17,7 @@ export class Create implements OutdatedPackageProcessor {
   private readonly git: Git
   private readonly packageManager: PackageManager
   private readonly pullRequestCreator: PullRequestCreator
+  private readonly pullRequestFinder: PullRequestFinder
   private readonly branchFinder: BranchFinder
   private readonly commitMessageCreator: CommitMessageCreator
   private readonly packageUpdater: PackageUpdater
@@ -24,6 +26,7 @@ export class Create implements OutdatedPackageProcessor {
     git,
     packageManager,
     pullRequestCreator,
+    pullRequestFinder,
     branchFinder,
     commitMessageCreator,
     packageUpdater
@@ -31,6 +34,7 @@ export class Create implements OutdatedPackageProcessor {
     git: Git
     packageManager: PackageManager
     pullRequestCreator: PullRequestCreator
+    pullRequestFinder: PullRequestFinder
     branchFinder: BranchFinder
     commitMessageCreator: CommitMessageCreator
     packageUpdater: PackageUpdater
@@ -38,6 +42,7 @@ export class Create implements OutdatedPackageProcessor {
     this.git = git
     this.packageManager = packageManager
     this.pullRequestCreator = pullRequestCreator
+    this.pullRequestFinder = pullRequestFinder
     this.branchFinder = branchFinder
     this.commitMessageCreator = commitMessageCreator
     this.packageUpdater = packageUpdater
@@ -53,6 +58,11 @@ export class Create implements OutdatedPackageProcessor {
         status: 'skipped',
         outdatedPackage
       }
+    }
+
+    if (seriesBranch === undefined && this.pullRequestFinder.hasUpdateForVersion(this.pullRequestCreator.defaultBranch, outdatedPackage)) {
+      logger.info(`Skip ${outdatedPackage.name} because an open pull request already targets v${outdatedPackage.newVersion.version}.`)
+      return { status: 'skipped', outdatedPackage }
     }
 
     const transaction = new GitTransaction({

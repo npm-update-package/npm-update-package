@@ -89,6 +89,28 @@ await describe('Git', async () => {
     })
   })
 
+  await it('fetches the history needed to update a branch from a shallow checkout', async () => {
+    runMock.mock.mockImplementation(async (_command, subcommand, option) => {
+      if (subcommand === 'rev-parse') {
+        return option === '--is-shallow-repository' ? 'true' : 'head-sha'
+      }
+      return ''
+    })
+
+    assert.strictEqual(await git.fetchBranch('updates/example'), 'head-sha')
+    assert.deepStrictEqual(runMock.mock.calls.map(call => call.arguments), [
+      ['git', 'rev-parse', '--is-shallow-repository'],
+      ['git', 'fetch', '--unshallow', 'origin'],
+      ['git', 'fetch', 'origin', 'refs/heads/updates/example'],
+      ['git', 'rev-parse', '--verify', 'FETCH_HEAD']
+    ])
+  })
+
+  await it('reports an unavailable merge base without treating it as an ancestor', async () => {
+    runMock.mock.mockImplementationOnce(async () => { throw new Error('no shared history') })
+    assert.strictEqual(await git.isAncestor('older', 'newer'), false)
+  })
+
   await describe('removeBranch', async () => {
     await it('calls `git branch -D <branchName>`', async () => {
       const branchName = 'test-branch-name'

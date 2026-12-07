@@ -109,8 +109,9 @@ const setup = async (context: TestContext) => {
     lockFile: 'package-lock.json',
     install: mock.fn(async () => {})
   } as unknown as PackageManager
+  const updatePackage = mock.fn(async ({ newVersion }: OutdatedPackage) => { await manifest(newVersion.version) })
   const packageUpdater = {
-    update: mock.fn(async ({ newVersion }: OutdatedPackage) => { await manifest(newVersion.version) })
+    update: updatePackage
   } as unknown as PackageUpdater
   const update = mock.fn<PullRequestCreator['update']>(async () => {})
   const open = mock.fn<PullRequestCreator['create']>(async () => ({ html_url: pullRequest.html_url }) as Awaited<ReturnType<PullRequestCreator['create']>>)
@@ -139,11 +140,12 @@ const setup = async (context: TestContext) => {
     git,
     packageManager,
     pullRequestCreator,
+    pullRequestFinder: new PullRequestFinder([]),
     branchFinder: new BranchFinder([]),
     commitMessageCreator: messageCreator,
     packageUpdater
   })
-  return { command, create, createSeries, head, manifest, open, processor, pullRequest, remoteHead, update }
+  return { command, create, createSeries, git, head, manifest, open, processor, pullRequest, remoteHead, update, updatePackage }
 }
 
 await describe('update strategy', async () => {
@@ -268,5 +270,113 @@ await describe('update strategy', async () => {
     assert.ok(headSha)
     assert.deepEqual(open.mock.calls[0]?.arguments, [{ outdatedPackage: next, branchName, headSha }])
     assert.equal(await command('branch', '--show-current'), 'main')
+  })
+
+  await it('does no work for an up-to-date, moved, or unverifiable pull request', async context => {
+    const { command, head, manifest, processor, pullRequest, remoteHead, update, updatePackage } = await setup(context)
+    const ref = 'npm-update-package/example/v1.x'
+    await command('push', 'origin', `${head}:refs/heads/${ref}`)
+
+    const cases = [
+      { candidate: pullRequest, target: previous },
+      { candidate: { ...pullRequest, labels: [] }, target: next },
+      { candidate: pullRequest, target: { ...next, dependencyType: DependencyType.DevDependencies } },
+      { candidate: { ...pullRequest, head: { ...pullRequest.head, sha: 'stale' } }, target: next },
+      { candidate: { ...pullRequest, head: { ...pullRequest.head, ref } }, target: next },
+      {
+        candidate: {
+          ...pullRequest,
+          body: createMetadataSection({ ...previous, newVersion: SemVer.of('1.1.1') }, head)
+        },
+        target: next
+      }
+    ]
+    for (const { candidate, target } of cases) {
+      const result = await processor([candidate]).process(target)
+      assert.equal(result.status, 'skipped')
+    }
+
+    await manifest('1.0.1')
+    const dirtyResult = await processor([pullRequest]).process(next)
+    assert.equal(dirtyResult.status, 'skipped')
+    assert.equal(await command('status', '--porcelain'), ' M package.json')
+    assert.equal(await remoteHead(), head)
+    assert.equal(updatePackage.mock.callCount(), 0)
+    assert.equal(update.mock.callCount(), 0)
+  })
+
+  await it('rolls back when the prepared manifest does not contain the selected version', async context => {
+    const { command, head, manifest, processor, pullRequest, remoteHead, update, updatePackage } = await setup(context)
+    updatePackage.mock.mockImplementation(async () => { await manifest('1.3.0') })
+
+    const result = await processor([pullRequest]).process(next)
+
+    assert.equal(result.status, 'skipped')
+    assert.equal(await remoteHead(), head)
+    assert.equal(await command('status', '--porcelain'), '')
+    assert.equal(update.mock.callCount(), 0)
+  })
+
+  await it('rejects a recovery marker that does not agree with the branch or recorded parent', async context => {
+    const { git, head, processor, pullRequest, remoteHead, update } = await setup(context)
+    const parent = 'previous-head'
+    const author = await git.getAuthor()
+    const commit = { parents: [parent], message: '', author }
+    const getCommit = context.mock.method(git, 'getCommit')
+    const pending = { ...pullRequest, body: createMetadataSection(previous, parent) }
+    const cases = [
+      { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.2.0', parents: [] },
+      { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.2.0', author: 'Another author' },
+      { ...commit, message: 'npm-update-package-pr: 42 1.0.0 2.0.0' },
+      { ...commit, message: 'npm-update-package-pr: 42 1.3.0 1.2.0' },
+      { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.02.0' },
+      { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.2.0' }
+    ]
+    for (const entry of cases) {
+      getCommit.mock.mockImplementation(async () => entry)
+      const result = await processor([pending]).process(next)
+      assert.equal(result.status, 'skipped')
+    }
+    assert.equal(await remoteHead(), head)
+    assert.equal(update.mock.callCount(), 0)
+  })
+
+  await it('preserves a legacy branch with extra files and continues with unrelated release series', async context => {
+    const { command, create, processor, pullRequest, remoteHead, update } = await setup(context)
+    await command('switch', legacyBranch)
+    await writeFile('manual.txt', 'manual work\n')
+    await command('add', 'manual.txt')
+    await command('commit', '--amend', '--no-edit')
+    await command('push', '--force-with-lease', 'origin', legacyBranch)
+    await command('switch', 'main')
+    const edited = { ...pullRequest, head: { ...pullRequest.head, sha: await remoteHead() } }
+
+    const result = await processor([edited]).process(next)
+    assert.equal(result.status, 'skipped')
+
+    const major = { ...next, newVersion: SemVer.of('2.0.0'), level: SemVerLevel.Major }
+    const noMetadata = { ...edited, body: '', head: { ...edited.head, ref: 'npm-update-package/example/v0.3.x' } }
+    const majorResult = await processor([edited, noMetadata]).process(major)
+    assert.equal(majorResult.status, 'created')
+    assert.equal(update.mock.callCount(), 0)
+    assert.equal(create.mock.callCount(), 1)
+  })
+
+  await it('opens a new series even if an earlier interrupted PR edit still fails', async context => {
+    const { create, processor, pullRequest, remoteHead, update } = await setup(context)
+    update.mock.mockImplementation(async () => { throw new Error('PR edit failed') })
+    const interrupted = await processor([pullRequest]).process(next)
+    assert.equal(interrupted.status, 'failed')
+    const pushed = await remoteHead()
+    const stale = { ...pullRequest, head: { ...pullRequest.head, sha: pushed } }
+    const other = { ...pullRequest, number: 43, head: { ...pullRequest.head, ref: 'npm-update-package/example/manual' } }
+    const major = { ...next, newVersion: SemVer.of('2.0.0'), level: SemVerLevel.Major }
+
+    const result = await processor([stale, other]).process(major)
+
+    assert.equal(result.status, 'created')
+    assert.equal(update.mock.callCount(), 2)
+    assert.equal(await remoteHead(), pushed)
+    assert.equal(create.mock.calls[0]?.arguments[1], 'npm-update-package/example/v2.x')
   })
 })

@@ -1,3 +1,4 @@
+import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { PullRequest } from '../../GitHub.js'
 import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
 import { isPullRequestByNpmUpdatePackage } from './isPullRequestByNpmUpdatePackage.js'
@@ -10,6 +11,18 @@ export class PullRequestFinder {
       pullRequest.state === 'open' && pullRequest.base.ref === baseBranch &&
       pullRequest.head.repo?.id === pullRequest.base.repo.id && pullRequest.head.ref.startsWith(prefix)
     )
+  }
+
+  hasUpdateForVersion (baseBranch: string, { name, newVersion }: OutdatedPackage): boolean {
+    return this.findOpenByBranchPrefix(baseBranch, `npm-update-package/${name}/`).some(pullRequest => {
+      if (!isPullRequestByNpmUpdatePackage(pullRequest) || pullRequest.body === null) {
+        return false
+      }
+      const metadata = extractPullRequestMetadata(pullRequest.body)
+      return metadata?.headSha !== undefined && metadata.packages.some(pkg =>
+        pkg.name === name && pkg.newVersion === newVersion.version
+      )
+    })
   }
 
   findByPackageName (packageName: string): PullRequest[] {

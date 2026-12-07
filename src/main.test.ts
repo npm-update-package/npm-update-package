@@ -119,5 +119,9 @@ await describe('main', async () => {
 - 1 packages: failed: (failed-package)`],
       ['Ignored 1 packages: ignored-package']
     ])
+
+    processUpdates.mock.mockImplementation(async () => [{ status: 'updated', outdatedPackage: examplePackage }])
+    await main({ ...options, outdatedPrStrategy: OutdatedPullRequestStrategy.Update })
+    assert.match(String(info.mock.calls.at(-1)?.arguments[0]), /1 packages: updated \(example\)/)
   })
 })

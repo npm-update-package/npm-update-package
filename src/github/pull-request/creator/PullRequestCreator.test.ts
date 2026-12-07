@@ -171,6 +171,9 @@ await describe('PullRequestCreator', async () => {
           }
         ]
       ])
+
+      await pullRequestCreator.create({ outdatedPackage, branchName, headSha: 'managed-head' })
+      assert.deepStrictEqual(pullRequestBodyCreatorCreateMock.mock.calls[1]?.arguments, [outdatedPackage, 'managed-head'])
     })
   })
 })

@@ -50,6 +50,13 @@ await describe('extractPullRequestMetadata', async () => {
 {}
 \`\`\`
 
+</div>`,
+      `<div id="npm-update-package-metadata">
+
+\`\`\`json
+invalid json
+\`\`\`
+
 </div>`
     ]
     each(inputs, ({ title }, body) => {

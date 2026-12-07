@@ -33,6 +33,7 @@ await describe('GitHub', async () => {
   const issuesCreateLabelMock = mock.fn<Octokit['issues']['createLabel']>()
   const issuesGetLabelMock = mock.fn<RequestHandler<Octokit['issues']['getLabel']>>()
   const pullsCreateMock = mock.fn<RequestHandler<Octokit['pulls']['create']>>()
+  const pullsGetMock = mock.fn<RequestHandler<Octokit['pulls']['get']>>()
   const pullsListMock = mock.fn<Octokit['pulls']['list']>()
   const pullsRequestReviewersMock = mock.fn<Octokit['pulls']['requestReviewers']>()
   const pullsUpdateMock = mock.fn<Octokit['pulls']['update']>()
@@ -50,6 +51,7 @@ await describe('GitHub', async () => {
     },
     pulls: {
       create: pullsCreateMock,
+      get: pullsGetMock,
       list: pullsListMock,
       requestReviewers: pullsRequestReviewersMock,
       update: pullsUpdateMock
@@ -72,6 +74,7 @@ await describe('GitHub', async () => {
     issuesCreateLabelMock.mock.resetCalls()
     issuesGetLabelMock.mock.resetCalls()
     pullsCreateMock.mock.resetCalls()
+    pullsGetMock.mock.resetCalls()
     pullsListMock.mock.resetCalls()
     pullsRequestReviewersMock.mock.resetCalls()
     pullsUpdateMock.mock.resetCalls()
@@ -149,6 +152,19 @@ await describe('GitHub', async () => {
         ]
       ])
     })
+  })
+
+  await it('fetches and edits a pull request by number', async () => {
+    type Response = Awaited<ReturnType<Octokit['pulls']['get']>>
+    const data = { number: pullNumber } as Response['data']
+    pullsGetMock.mock.mockImplementation(async () => ({ data }) as Response)
+    const target = { owner, repo, pullNumber }
+    const details = { title: 'New title', body: 'New body' }
+
+    assert.strictEqual(await github.fetchPullRequest(target), data)
+    await github.updatePullRequest({ ...target, ...details })
+    assert.deepStrictEqual(pullsGetMock.mock.calls[0]?.arguments, [{ owner, repo, pull_number: pullNumber }])
+    assert.deepStrictEqual(pullsUpdateMock.mock.calls[0]?.arguments, [{ owner, repo, pull_number: pullNumber, ...details }])
   })
 
   await describe('createLabel', async () => {

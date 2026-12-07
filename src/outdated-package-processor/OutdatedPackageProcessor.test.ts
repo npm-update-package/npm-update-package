@@ -14,6 +14,7 @@ import type {
   PullRequest
 } from '../github/GitHub.js'
 import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
+import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
 import { PullRequestFinder } from '../github/pull-request/finder/PullRequestFinder.js'
 import { DependencyType } from '../package-json/DependencyType.js'
@@ -40,6 +41,17 @@ const rollback = [
   'git checkout -',
   `git branch -D ${branchName}`
 ]
+
+const createSeriesPullRequest = (target: OutdatedPackage): PullRequest => {
+  const repo = { id: 1 }
+  return {
+    state: 'open',
+    body: createMetadataSection(target, 'head'),
+    labels: [{ name: 'npm-update-package' }],
+    base: { ref: 'main', repo },
+    head: { ref: 'npm-update-package/example/v2.x', repo }
+  } as unknown as PullRequest
+}
 
 const setup = ({ mock }: TestContext) => {
   const events: string[] = []
@@ -69,7 +81,7 @@ const setup = ({ mock }: TestContext) => {
     pullRequestFinder,
     commitMessageCreator: new CommitMessageCreator('Update {{{packageName}}} to {{{newVersion}}}'),
     packageUpdater: { update } as unknown as PackageUpdater,
-    pullRequestCreator: { create } as unknown as PullRequestCreator,
+    pullRequestCreator: { create, defaultBranch: 'main' } as unknown as PullRequestCreator,
     pullRequestsCloser: { close } as unknown as PullRequestsCloser
   }
 
@@ -78,6 +90,28 @@ const setup = ({ mock }: TestContext) => {
 
 for (const Strategy of [Create, Recreate, Skip]) {
   await describe(Strategy.name, async () => {
+    await it('keeps the PR when switching from update mode to an existing strategy at the same target version', async context => {
+      const { dependencies, events } = setup(context)
+      const updatePullRequest = createSeriesPullRequest(outdatedPackage)
+      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([updatePullRequest]) })
+
+      assert.deepEqual(await processor.process(outdatedPackage), { status: 'skipped', outdatedPackage })
+      assert.deepEqual(events, [])
+    })
+
+    await it('applies the selected strategy to a genuinely newer version after switching from update', async context => {
+      const { dependencies, create, close } = setup(context)
+      const updatePullRequest = createSeriesPullRequest(outdatedPackage)
+      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([updatePullRequest]) })
+      const next = { ...outdatedPackage, newVersion: SemVer.of('2.1.0') }
+
+      const result = await processor.process(next)
+
+      assert.equal(result.status, Strategy === Skip ? 'skipped' : 'created')
+      assert.equal(create.mock.callCount(), Strategy === Skip ? 0 : 1)
+      assert.equal(close.mock.callCount(), Strategy === Recreate ? 1 : 0)
+    })
+
     await it('skips an update if the target branch already exists on the remote', async (context) => {
       const { dependencies, events, findBranch, findPullRequests } = setup(context)
       findBranch.mock.mockImplementation(() => ({
