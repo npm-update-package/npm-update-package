@@ -87,7 +87,7 @@ npx npm-update-package@4 --github-token <github-token>
 | TypeScript | `.ts`、`.mts`、`.cts` |
 | JavaScript | `.js`、`.mjs`、`.cjs` |
 | JSON | `.json` |
-| JSONC（コメント可、末尾カンマ不可） | `.jsonc` |
+| JSONC | `.jsonc` |
 | JSON5 | `.json5` |
 | YAML | `.yaml`、`.yml` |
 | TOML | `.toml` |

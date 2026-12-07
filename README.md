@@ -87,7 +87,7 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 | TypeScript | `.ts`, `.mts`, `.cts` |
 | JavaScript | `.js`, `.mjs`, `.cjs` |
 | JSON | `.json` |
-| JSONC (comments allowed, no trailing commas) | `.jsonc` |
+| JSONC | `.jsonc` |
 | JSON5 | `.json5` |
 | YAML | `.yaml`, `.yml` |
 | TOML | `.toml` |
