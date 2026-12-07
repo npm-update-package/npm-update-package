@@ -1,4 +1,4 @@
-name: lint
+name: eslint
 on: [pull_request]
 jobs:
   lint:
