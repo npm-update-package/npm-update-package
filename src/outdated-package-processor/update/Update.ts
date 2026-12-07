@@ -6,23 +6,21 @@ import {
 } from 'semver'
 import type { OutdatedPackage } from '../../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../../core/OutdatedPackageResult.js'
-import type { PackageUpdater } from '../../core/PackageUpdater.js'
-import type { CommitMessageCreator } from '../../git/CommitMessageCreator.js'
 import { createBranchName } from '../../git/createBranchName.js'
-import type { Git } from '../../git/Git.js'
 import { GitTransaction } from '../../git/GitTransaction.js'
 import type { BranchFinder } from '../../github/branch/finder/BranchFinder.js'
 import type { PullRequest } from '../../github/GitHub.js'
-import type { PullRequestCreator } from '../../github/pull-request/creator/PullRequestCreator.js'
 import { isPullRequestByNpmUpdatePackage } from '../../github/pull-request/finder/isPullRequestByNpmUpdatePackage.js'
 import type { PullRequestFinder } from '../../github/pull-request/finder/PullRequestFinder.js'
 import { extractPullRequestMetadata } from '../../github/pull-request/metadata/extractPullRequestMetadata.js'
 import { logger } from '../../logger/logger.js'
 import { readPackageJson } from '../../package-json/readPackageJson.js'
-import type { PackageManager } from '../../package-manager/PackageManager.js'
 import { compareSemVers } from '../../semver/compareSemVers.js'
 import { SemVer } from '../../semver/SemVer.js'
-import type { Create } from '../create/Create.js'
+import {
+  createDependencyPullRequest,
+  type CreateDependencyPullRequestDependencies
+} from '../create/createDependencyPullRequest.js'
 import type { OutdatedPackageProcessor } from '../OutdatedPackageProcessor.js'
 
 const seriesOf = ({ major, minor }: SemVer): string => major === 0 ? `v0.${minor}.x` : `v${major}.x`
@@ -37,22 +35,16 @@ const isInSeries = (ref: string, series: string): boolean => {
 }
 
 export class Update implements OutdatedPackageProcessor {
-  constructor (private readonly dependencies: {
-    git: Git
-    packageManager: PackageManager
-    pullRequestCreator: PullRequestCreator
+  constructor (private readonly dependencies: CreateDependencyPullRequestDependencies & {
     branchFinder: BranchFinder
-    commitMessageCreator: CommitMessageCreator
     pullRequestFinder: PullRequestFinder
-    packageUpdater: PackageUpdater
-    create: Create
   }) {}
 
   private async updateExisting (
     outdatedPackage: OutdatedPackage, pullRequest: PullRequest, isRepairOnly = false
   ): Promise<OutdatedPackageResult> {
     const { git, packageManager } = this.dependencies
-    const metadata = extractPullRequestMetadata(pullRequest.body ?? '')
+    const metadata = extractPullRequestMetadata(pullRequest.body ?? '', pullRequest.number)
     const reported = metadata?.packages[0]
     if (!isPullRequestByNpmUpdatePackage(pullRequest) || metadata?.packages.length !== 1 ||
       reported?.name !== outdatedPackage.name || valid(reported.currentVersion) === null ||
@@ -92,7 +84,7 @@ export class Update implements OutdatedPackageProcessor {
       git,
       branchName: `npm-update-package-work/${randomUUID()}`,
       files: [packageManager.packageFile, packageManager.lockFile],
-      startPoint: head
+      startCommit: head
     })
 
     if (isRecovery) {
@@ -203,7 +195,7 @@ export class Update implements OutdatedPackageProcessor {
 
   private async repairOlderSeries (outdatedPackage: OutdatedPackage, pullRequests: PullRequest[], prefix: string): Promise<void> {
     for (const pullRequest of pullRequests) {
-      const metadata = extractPullRequestMetadata(pullRequest.body ?? '')
+      const metadata = extractPullRequestMetadata(pullRequest.body ?? '', pullRequest.number)
       const version = metadata?.packages[0]?.newVersion
       if (version === undefined || valid(version) === null || metadata?.headSha === pullRequest.head.sha ||
         !isPullRequestByNpmUpdatePackage(pullRequest)) {
@@ -224,7 +216,7 @@ export class Update implements OutdatedPackageProcessor {
   }
 
   async process (outdatedPackage: OutdatedPackage): Promise<OutdatedPackageResult> {
-    const { git, pullRequestCreator, pullRequestFinder, branchFinder, create } = this.dependencies
+    const { git, pullRequestCreator, pullRequestFinder, branchFinder } = this.dependencies
     try {
       if (!await git.isClean()) {
         return this.skip(outdatedPackage, 'the working tree has tracked changes')
@@ -253,7 +245,7 @@ export class Update implements OutdatedPackageProcessor {
         branchName = `${preferred}-${suffix}`
         suffix++
       }
-      return await create.process(outdatedPackage, branchName)
+      return await createDependencyPullRequest(this.dependencies, outdatedPackage, branchName, true)
     } catch (error) {
       logger.error(error)
       return { status: 'failed', outdatedPackage, error }

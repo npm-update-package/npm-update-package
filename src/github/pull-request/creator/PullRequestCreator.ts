@@ -65,9 +65,7 @@ export class PullRequestCreator {
     const title = this.pullRequestTitleCreator.create(outdatedPackage)
     logger.debug(`title=${title}`)
 
-    const body = headSha === undefined
-      ? await this.pullRequestBodyCreator.create(outdatedPackage)
-      : await this.pullRequestBodyCreator.create(outdatedPackage, headSha)
+    const body = await this.pullRequestBodyCreator.create(outdatedPackage, headSha)
     logger.debug(`body=${body}`)
     return { title, body }
   }

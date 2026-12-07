@@ -131,7 +131,7 @@ await describe('PullRequestCreator', async () => {
       ])
       assert.strictEqual(pullRequestBodyCreatorCreateMock.mock.callCount(), 1)
       assert.deepStrictEqual(pullRequestBodyCreatorCreateMock.mock.calls.map(call => call.arguments), [
-        [outdatedPackage]
+        [outdatedPackage, undefined]
       ])
       assert.strictEqual(githubCreatePullRequestMock.mock.callCount(), 1)
       assert.deepStrictEqual(githubCreatePullRequestMock.mock.calls.map(call => call.arguments), [

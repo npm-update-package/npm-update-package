@@ -162,7 +162,7 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/create/Create.ts": {
+  "src/outdated-package-processor/create/createDependencyPullRequest.ts": {
     "unicorn/no-return-array-push": {
       "count": 1
     }

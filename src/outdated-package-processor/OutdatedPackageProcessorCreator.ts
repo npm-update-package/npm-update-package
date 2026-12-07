@@ -76,16 +76,7 @@ export class OutdatedPackageProcessorCreator {
           branchFinder,
           commitMessageCreator,
           pullRequestFinder,
-          packageUpdater,
-          create: new Create({
-            git,
-            packageManager,
-            pullRequestCreator,
-            pullRequestFinder,
-            branchFinder,
-            commitMessageCreator,
-            packageUpdater
-          })
+          packageUpdater
         })
     }
   }

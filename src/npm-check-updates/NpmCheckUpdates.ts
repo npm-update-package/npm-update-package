@@ -2,7 +2,6 @@ import {
   run,
   type RunOptions
 } from 'npm-check-updates'
-import { coerce } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
@@ -57,18 +56,18 @@ export class NpmCheckUpdates {
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
-    // Preserve the previous default of excluding deprecated releases.
-    const result = await run({ ...options, deprecated: false })
+    const result = await run({
+      ...options,
+      deprecated: false,
+      ...(this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update && { pre: false })
+    })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {
       throw new Error(`npm-check-updates has outputted unexpected result. result=${JSON.stringify(result)}`)
     }
 
-    const resultEntries = Object.entries(result).filter(([, version]) =>
-      this.options.outdatedPrStrategy !== OutdatedPullRequestStrategy.Update ||
-      (coerce(version, { includePrerelease: true })?.prerelease.length ?? 0) === 0
-    )
+    const resultEntries = Object.entries(result)
     logger.trace(`resultEntries=${JSON.stringify(resultEntries)}`)
 
     const outdatedPackages: OutdatedPackage[] = resultEntries

@@ -32,7 +32,6 @@ import type { PackageManager } from '../../package-manager/PackageManager.js'
 import { SemVer } from '../../semver/SemVer.js'
 import { SemVerLevel } from '../../semver/SemVerLevel.js'
 import { Terminal } from '../../terminal/Terminal.js'
-import { Create } from '../create/Create.js'
 import { Update } from './Update.js'
 
 const legacyBranch = 'npm-update-package/example/v1.1.0'
@@ -116,11 +115,10 @@ const setup = async (context: TestContext) => {
     update: updatePackage
   } as unknown as PackageUpdater
   const update = mock.fn<PullRequestCreator['update']>(async () => {})
-  const open = mock.fn<PullRequestCreator['create']>(async () => ({ html_url: pullRequest.html_url }) as Awaited<ReturnType<PullRequestCreator['create']>>)
-  const create = mock.fn<Create['process']>(async outdatedPackage => ({ status: 'created', outdatedPackage }))
+  const create = mock.fn<PullRequestCreator['create']>(async () => ({ html_url: pullRequest.html_url }) as Awaited<ReturnType<PullRequestCreator['create']>>)
   const pullRequestCreator = {
     defaultBranch: 'main',
-    create: open,
+    create,
     verifyCurrent: async () => {},
     createDetails: async (outdatedPackage: OutdatedPackage, sha: string) => ({
       title: messageCreator.create(outdatedPackage),
@@ -135,19 +133,9 @@ const setup = async (context: TestContext) => {
     branchFinder: new BranchFinder(names.map(name => ({ name }) as Branch)),
     commitMessageCreator: messageCreator,
     pullRequestFinder: new PullRequestFinder(pullRequests),
-    packageUpdater,
-    create: { process: create } as unknown as Create
-  })
-  const createSeries = new Create({
-    git,
-    packageManager,
-    pullRequestCreator,
-    pullRequestFinder: new PullRequestFinder([]),
-    branchFinder: new BranchFinder([]),
-    commitMessageCreator: messageCreator,
     packageUpdater
   })
-  return { command, create, createSeries, git, head, manifest, open, processor, pullRequest, remoteHead, update, updatePackage }
+  return { command, create, git, head, manifest, processor, pullRequest, remoteHead, update, updatePackage }
 }
 
 await describe('update strategy', async () => {
@@ -227,7 +215,7 @@ await describe('update strategy', async () => {
     assert.equal(result.status, 'created')
     assert.equal(await remoteHead(), pushed)
     assert.equal(update.mock.calls[1]?.arguments[1], pushed)
-    assert.equal(create.mock.calls[0]?.arguments[1], 'npm-update-package/example/v2.x')
+    assert.equal(create.mock.calls[0]?.arguments[0]?.branchName, 'npm-update-package/example/v2.x')
   })
 
   await it('restores the working tree when merging the current base conflicts', async context => {
@@ -255,24 +243,24 @@ await describe('update strategy', async () => {
     const major = { ...next, newVersion: SemVer.of('2.0.0'), level: SemVerLevel.Major }
     const majorResult = await processor([pullRequest], ['npm-update-package/example/v2.x']).process(major)
     assert.equal(majorResult.status, 'created')
-    assert.equal(create.mock.calls[0]?.arguments[1], 'npm-update-package/example/v2.x-2')
+    assert.equal(create.mock.calls[0]?.arguments[0]?.branchName, 'npm-update-package/example/v2.x-2')
 
     const zero = { ...next, newVersion: SemVer.of('0.3.5') }
     const zeroResult = await processor([]).process(zero)
     assert.equal(zeroResult.status, 'created')
-    assert.equal(create.mock.calls[1]?.arguments[1], 'npm-update-package/example/v0.3.x')
+    assert.equal(create.mock.calls[1]?.arguments[0]?.branchName, 'npm-update-package/example/v0.3.x')
   })
 
   await it('records the pushed head when creating a pull request on a series branch', async context => {
-    const { command, createSeries, open } = await setup(context)
+    const { command, create, processor } = await setup(context)
     const branchName = 'npm-update-package/example/v1.x'
-    const result = await createSeries.process(next, branchName)
+    const result = await processor([]).process(next)
 
     assert.equal(result.status, 'created')
     const listing = await command('ls-remote', 'origin', `refs/heads/${branchName}`)
     const [headSha] = listing.split('\t', 1)
     assert.ok(headSha)
-    assert.deepEqual(open.mock.calls[0]?.arguments, [{ outdatedPackage: next, branchName, headSha }])
+    assert.deepEqual(create.mock.calls[0]?.arguments, [{ outdatedPackage: next, branchName, headSha }])
     assert.equal(await command('branch', '--show-current'), 'main')
   })
 
@@ -376,7 +364,7 @@ await describe('update strategy', async () => {
     const majorResult = await processor([edited, noMetadata]).process(major)
     assert.equal(majorResult.status, 'created')
     const duplicate = { ...edited, number: 43, head: { ...edited.head, ref: 'npm-update-package/example/v1.x' } }
-    const duplicateResult = await processor([edited, duplicate]).process(major)
+    const duplicateResult = await processor([edited, duplicate], ['npm-update-package/example/v2.x']).process(major)
     assert.equal(duplicateResult.status, 'created')
     assert.equal(update.mock.callCount(), 0)
     assert.equal(create.mock.callCount(), 2)
@@ -397,6 +385,6 @@ await describe('update strategy', async () => {
     assert.equal(result.status, 'created')
     assert.equal(update.mock.callCount(), 2)
     assert.equal(await remoteHead(), pushed)
-    assert.equal(create.mock.calls[0]?.arguments[1], 'npm-update-package/example/v2.x')
+    assert.equal(create.mock.calls[0]?.arguments[0]?.branchName, 'npm-update-package/example/v2.x')
   })
 })

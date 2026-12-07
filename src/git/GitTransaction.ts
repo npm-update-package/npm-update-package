@@ -5,23 +5,24 @@ export class GitTransaction {
   private readonly git: Git
   private readonly branchName: string
   private readonly files: string[]
-  private readonly startPoint: string | undefined
+  private readonly startCommit: string | undefined
 
   constructor ({
     git,
     branchName,
     files,
-    startPoint
+    startCommit
   }: {
     git: Git
     branchName: string
     files: string[],
-    startPoint?: string
+    // Omit to branch from the current checkout using the original cleanup behavior.
+    startCommit?: string
   }) {
     this.git = git
     this.branchName = branchName
     this.files = files
-    this.startPoint = startPoint
+    this.startCommit = startCommit
   }
 
   async run<T> (operation: (params: {
@@ -29,7 +30,7 @@ export class GitTransaction {
     branchName: string
     files: string[]
   }) => Promise<T>): Promise<T> {
-    await this.git.createBranch(this.branchName, this.startPoint)
+    await this.git.createBranch(this.branchName, this.startCommit)
     logger.info(`${this.branchName} branch has created.`)
 
     try {
@@ -44,9 +45,10 @@ export class GitTransaction {
   }
 
   private async rollback (): Promise<void> {
-    if (this.startPoint === undefined) {
+    if (this.startCommit === undefined) {
       await this.git.restore(...this.files)
     } else {
+      // Explicit-start operations can merge and stage changes on the temporary branch.
       await this.git.abortMerge()
       await this.git.restoreTrackedFiles(...this.files)
     }

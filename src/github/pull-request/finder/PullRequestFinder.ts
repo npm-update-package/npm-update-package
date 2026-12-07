@@ -18,7 +18,7 @@ export class PullRequestFinder {
       if (!isPullRequestByNpmUpdatePackage(pullRequest) || pullRequest.body === null) {
         return false
       }
-      const metadata = extractPullRequestMetadata(pullRequest.body)
+      const metadata = extractPullRequestMetadata(pullRequest.body, pullRequest.number)
       return metadata?.headSha !== undefined && metadata.packages.some(pkg =>
         pkg.name === name && pkg.newVersion === newVersion.version
       )
@@ -28,12 +28,12 @@ export class PullRequestFinder {
   findByPackageName (packageName: string): PullRequest[] {
     return this.pullRequests
       .filter(pullRequest => isPullRequestByNpmUpdatePackage(pullRequest))
-      .filter(({ body }) => {
+      .filter(({ body, number }) => {
         if (body === null) {
           return false
         }
 
-        const metadata = extractPullRequestMetadata(body)
+        const metadata = extractPullRequestMetadata(body, number)
 
         if (metadata === undefined) {
           return false

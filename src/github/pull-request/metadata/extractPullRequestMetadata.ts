@@ -1,9 +1,10 @@
 import { parseHTML } from '../../../html/parseHTML.js'
+import { logger } from '../../../logger/logger.js'
 import { parseMarkdown } from '../../../markdown/parseMarkdown.js'
 import type { PullRequestMetadata } from './PullRequestMetadata.js'
 import { isPullRequestMetadata } from './PullRequestMetadata.js'
 
-export const extractPullRequestMetadata = (pullRequestBody: string): PullRequestMetadata | undefined => {
+export const extractPullRequestMetadata = (pullRequestBody: string, pullRequestNumber?: number): PullRequestMetadata | undefined => {
   const html = parseMarkdown(pullRequestBody)
   const document = parseHTML(html)
   const jsonElement = document.querySelector('#npm-update-package-metadata code')
@@ -13,10 +14,13 @@ export const extractPullRequestMetadata = (pullRequestBody: string): PullRequest
     return undefined
   }
 
+  let metadata: unknown
   try {
-    const metadata: unknown = JSON.parse(json)
-    return isPullRequestMetadata(metadata) ? metadata : undefined
+    metadata = JSON.parse(json)
   } catch {
+    const pullRequest = pullRequestNumber === undefined ? 'Pull request metadata' : `Pull request #${pullRequestNumber} metadata`
+    logger.warn(`${pullRequest} contains invalid JSON.`)
     return undefined
   }
+  return isPullRequestMetadata(metadata) ? metadata : undefined
 }

@@ -19,6 +19,7 @@ const packageMetadata = type({
 
 const PullRequestMetadata = intersection([
   type({ version: string, packages: array(packageMetadata) }),
+  // PRs created before the update strategy have no recorded head commit.
   partial({ headSha: string })
 ])
 // eslint-disable-next-line @typescript-eslint/no-redeclare

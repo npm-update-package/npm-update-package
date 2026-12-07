@@ -11,8 +11,8 @@ export class Git {
     await this.terminal.run('git', 'commit', '--message', message)
   }
 
-  async createBranch (branchName: string, startPoint?: string): Promise<void> {
-    await this.terminal.run('git', 'checkout', '-b', branchName, ...(startPoint === undefined ? [] : [startPoint]))
+  async createBranch (branchName: string, startCommit?: string): Promise<void> {
+    await this.terminal.run('git', 'checkout', '-b', branchName, ...(startCommit === undefined ? [] : [startCommit]))
   }
 
   async fetchBranch (branchName: string): Promise<string> {

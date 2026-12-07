@@ -37,6 +37,10 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+    - [What happens when a newer release is available](#what-happens-when-a-newer-release-is-available)
+    - [Creating a separate pull request with `create`](#creating-a-separate-pull-request-with-create)
+    - [Replacing outdated pull requests with `recreate`](#replacing-outdated-pull-requests-with-recreate)
+    - [Waiting for an existing pull request with `skip`](#waiting-for-an-existing-pull-request-with-skip)
     - [Updating an existing pull request](#updating-an-existing-pull-request)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
@@ -600,6 +604,15 @@ How to handle existing npm-update-package pull requests when a dependency has a 
 |required|❌|
 |default|`recreate`|
 
+|Value|What it does|
+|---|---|
+|`create`|Open a new PR and keep older PRs.|
+|`recreate`|Replace outdated PRs with a new PR.|
+|`skip`|Wait while a PR for the dependency is open.|
+|`update`|Refresh an existing PR in the same release series.|
+
+#### What happens when a newer release is available
+
 |Value|A newer release in the same series|A newer release in a different series|
 |---|---|---|
 |`create`|Open a new PR and leave the existing PR open.|Open a new PR and leave the existing PR open.|
@@ -608,6 +621,18 @@ How to handle existing npm-update-package pull requests when a dependency has a 
 |`update`|Update the existing PR and keep its number and branch.|Open a separate PR and leave the existing PR open.|
 
 An open PR already targeting the selected version is kept as-is when you switch strategies, including a PR on a series branch created by `update`.
+
+#### Creating a separate pull request with `create`
+
+Each selected version gets a version-specific branch, such as `npm-update-package/jsdom/v31.1.0`. Older PRs remain open, so you can review or choose between the proposed versions.
+
+#### Replacing outdated pull requests with `recreate`
+
+npm-update-package creates the replacement PR first, then closes the outdated PRs for that dependency. If it cannot create the replacement, the previous PRs stay open.
+
+#### Waiting for an existing pull request with `skip`
+
+An open PR for the same dependency blocks a new one, regardless of the release series. After the PR is merged or closed, a later run can propose a new update if the dependency is still outdated.
 
 #### Updating an existing pull request
 
