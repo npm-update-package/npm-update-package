@@ -96,6 +96,9 @@ await describe('NpmCheckUpdates', async () => {
     const upgrades = await updateChecker.check()
 
     assert.deepEqual(upgrades.map(({ name }) => name), ['development-package'])
+
+    run.mock.mockImplementation(async () => ({ 'production-package': 'invalid-version' }))
+    await assert.rejects(updateChecker.check(), /Failed to parse version/)
   })
 
   await it('passes the requested dependency types and maps upgrades to their original dependency types', async () => {

@@ -206,6 +206,8 @@ await describe('update strategy', async () => {
     }
     const result = await processor([managed]).process(next)
     assert.equal(result.status, 'skipped')
+    const legacyResult = await processor([{ ...managed, body: pullRequest.body }]).process(next)
+    assert.equal(legacyResult.status, 'skipped')
     assert.equal(await remoteHead(), edited)
     assert.equal(update.mock.callCount(), 0)
   })
@@ -315,6 +317,9 @@ await describe('update strategy', async () => {
     assert.equal(await remoteHead(), head)
     assert.equal(await command('status', '--porcelain'), '')
     assert.equal(update.mock.callCount(), 0)
+    updatePackage.mock.mockImplementation(async () => { await manifest('invalid-version') })
+    const invalid = await processor([pullRequest]).process(next)
+    assert.equal(invalid.status, 'skipped')
   })
 
   await it('rejects a recovery marker that does not agree with the branch or recorded parent', async context => {
@@ -329,6 +334,7 @@ await describe('update strategy', async () => {
       { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.2.0', author: 'Another author' },
       { ...commit, message: 'npm-update-package-pr: 42 1.0.0 2.0.0' },
       { ...commit, message: 'npm-update-package-pr: 42 1.3.0 1.2.0' },
+      { ...commit, message: 'npm-update-package-pr: 42 1.1.0 1.1.0' },
       { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.02.0' },
       { ...commit, message: 'npm-update-package-pr: 42 1.0.0 1.2.0' }
     ]
@@ -358,8 +364,11 @@ await describe('update strategy', async () => {
     const noMetadata = { ...edited, body: '', head: { ...edited.head, ref: 'npm-update-package/example/v0.3.x' } }
     const majorResult = await processor([edited, noMetadata]).process(major)
     assert.equal(majorResult.status, 'created')
+    const duplicate = { ...edited, number: 43, head: { ...edited.head, ref: 'npm-update-package/example/v1.x' } }
+    const duplicateResult = await processor([edited, duplicate]).process(major)
+    assert.equal(duplicateResult.status, 'created')
     assert.equal(update.mock.callCount(), 0)
-    assert.equal(create.mock.callCount(), 1)
+    assert.equal(create.mock.callCount(), 2)
   })
 
   await it('opens a new series even if an earlier interrupted PR edit still fails', async context => {

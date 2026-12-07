@@ -42,16 +42,14 @@ const rollback = [
   `git branch -D ${branchName}`
 ]
 
-const createSeriesPullRequest = (target: OutdatedPackage): PullRequest => {
-  const repo = { id: 1 }
-  return {
-    state: 'open',
-    body: createMetadataSection(target, 'head'),
-    labels: [{ name: 'npm-update-package' }],
-    base: { ref: 'main', repo },
-    head: { ref: 'npm-update-package/example/v2.x', repo }
-  } as unknown as PullRequest
-}
+const repo = { id: 1 }
+const seriesPullRequest = {
+  state: 'open',
+  body: createMetadataSection(outdatedPackage, 'head'),
+  labels: [{ name: 'npm-update-package' }],
+  base: { ref: 'main', repo },
+  head: { ref: 'npm-update-package/example/v2.x', repo }
+} as unknown as PullRequest
 
 const setup = ({ mock }: TestContext) => {
   const events: string[] = []
@@ -92,8 +90,7 @@ for (const Strategy of [Create, Recreate, Skip]) {
   await describe(Strategy.name, async () => {
     await it('keeps the PR when switching from update mode to an existing strategy at the same target version', async context => {
       const { dependencies, events } = setup(context)
-      const updatePullRequest = createSeriesPullRequest(outdatedPackage)
-      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([updatePullRequest]) })
+      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([seriesPullRequest]) })
 
       assert.deepEqual(await processor.process(outdatedPackage), { status: 'skipped', outdatedPackage })
       assert.deepEqual(events, [])
@@ -101,8 +98,8 @@ for (const Strategy of [Create, Recreate, Skip]) {
 
     await it('applies the selected strategy to a genuinely newer version after switching from update', async context => {
       const { dependencies, create, close } = setup(context)
-      const updatePullRequest = createSeriesPullRequest(outdatedPackage)
-      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([updatePullRequest]) })
+      const unrelated = { ...seriesPullRequest, labels: [] }
+      const processor = new Strategy({ ...dependencies, pullRequestFinder: new PullRequestFinder([unrelated, seriesPullRequest]) })
       const next = { ...outdatedPackage, newVersion: SemVer.of('2.1.0') }
 
       const result = await processor.process(next)
