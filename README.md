@@ -204,6 +204,8 @@ Use the keys below in your configuration file. The CLI flag in each entry overri
 
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
+The configuration file examples use `npm-update-package.config.jsonc`.
+
 <a name="--additional-labels"></a>
 
 ### `additionalLabels`
@@ -215,6 +217,14 @@ Labels other than `npm-update-package` to add to pull request.
 |CLI flag|`--additional-labels`|
 |type|string[]|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "additionalLabels": ["bot", "dependencies"]
+}
+```
 
 Example using the CLI
 
@@ -236,6 +246,14 @@ User names to assign to pull request.
 |type|string[]|
 |required|❌|
 
+Example using the configuration file
+
+```jsonc
+{
+  "assignees": ["alice", "bob"]
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -255,6 +273,15 @@ How many members to be assigned to assignees.
 |CLI flag|`--assignees-sample-size`|
 |type|number|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "assignees": ["alice", "bob"],
+  "assigneesSampleSize": 1
+}
+```
 
 Example using the CLI
 
@@ -288,6 +315,14 @@ Available variables:
 |`level`|Semver level (`major`/`minor`/`patch`)|
 |`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
 
+Example using the configuration file
+
+```jsonc
+{
+  "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -320,6 +355,14 @@ Allowed values:
 |`optionalDependencies`|optionalDependencies|
 
 
+Example using the configuration file
+
+```jsonc
+{
+  "dependencyTypes": ["dependencies", "devDependencies"]
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -340,6 +383,14 @@ Whether to create pull request as draft.
 |type|boolean|
 |required|❌|
 |default|`false`|
+
+Example using the configuration file
+
+```jsonc
+{
+  "draftPr": true
+}
+```
 
 Example using the CLI
 
@@ -362,6 +413,14 @@ Sleep time between fetching (ms).
 |required|❌|
 |default|`1000`|
 
+Example using the configuration file
+
+```jsonc
+{
+  "fetchInterval": 2000
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -383,6 +442,14 @@ Whether to fetch release notes.
 |required|❌|
 |default|`true`|
 
+Example using the configuration file
+
+```jsonc
+{
+  "fetchReleaseNotes": false
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -402,6 +469,14 @@ Git user email.
 |CLI flag|`--git-user-email`|
 |type|string|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "gitUserEmail": "alice@example.com"
+}
+```
 
 Example using the CLI
 
@@ -423,6 +498,14 @@ Git user name.
 |type|string|
 |required|❌|
 
+Example using the configuration file
+
+```jsonc
+{
+  "gitUserName": "alice"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -442,6 +525,14 @@ Package names to ignore.
 |CLI flag|`--ignore-packages`|
 |type|string[]|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "ignorePackages": ["@types/jest", "jest"]
+}
+```
 
 Example using the CLI
 
@@ -476,6 +567,14 @@ Allowed values:
 |`debug`|Output fatal/error/warn/info/debug logs.|
 |`trace`|Output fatal/error/warn/info/debug/trace logs.|
 
+Example using the configuration file
+
+```jsonc
+{
+  "logLevel": "debug"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -505,6 +604,14 @@ Allowed values:
 |`recreate`|Close outdated pull requests and create new pull request.|
 |`skip`|Skip creating pull request.|
 
+Example using the configuration file
+
+```jsonc
+{
+  "outdatedPrStrategy": "create"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -526,6 +633,14 @@ GitHub host of pull request body.
 |required|❌|
 |default|`togithub.com`|
 
+Example using the configuration file
+
+```jsonc
+{
+  "prBodyGithubHost": "github.example"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -545,6 +660,14 @@ Additional notes for Pull request body.
 |CLI flag|`--pr-body-notes`|
 |type|string|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
+}
+```
 
 Example using the CLI
 
@@ -577,6 +700,14 @@ Available variables:
 |`level`|Semver level (`major`/`minor`/`patch`)|
 |`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
 
+Example using the configuration file
+
+```jsonc
+{
+  "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -597,6 +728,14 @@ User names to request reviews.
 |type|string[]|
 |required|❌|
 
+Example using the configuration file
+
+```jsonc
+{
+  "reviewers": ["alice", "bob"]
+}
+```
+
 Example using the CLI
 
 ```sh
@@ -616,6 +755,15 @@ How many members to be assigned to reviewers.
 |CLI flag|`--reviewers-sample-size`|
 |type|number|
 |required|❌|
+
+Example using the configuration file
+
+```jsonc
+{
+  "reviewers": ["alice", "bob"],
+  "reviewersSampleSize": 1
+}
+```
 
 Example using the CLI
 

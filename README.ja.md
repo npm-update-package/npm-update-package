@@ -204,6 +204,8 @@ ignorePackages = ["@npm-update-package/example"]
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
+設定ファイルの例には `npm-update-package.config.jsonc` を使います。
+
 <a name="--additional-labels"></a>
 
 ### `additionalLabels`
@@ -215,6 +217,14 @@ ignorePackages = ["@npm-update-package/example"]
 |CLI 引数|`--additional-labels`|
 |型|string[]|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "additionalLabels": ["bot", "dependencies"]
+}
+```
 
 CLI での指定例です。
 
@@ -236,6 +246,14 @@ npx npm-update-package \
 |型|string[]|
 |必須|❌|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "assignees": ["alice", "bob"]
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -255,6 +273,15 @@ npx npm-update-package \
 |CLI 引数|`--assignees-sample-size`|
 |型|number|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "assignees": ["alice", "bob"],
+  "assigneesSampleSize": 1
+}
+```
 
 CLI での指定例です。
 
@@ -288,6 +315,14 @@ npx npm-update-package \
 |`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
 |`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -319,6 +354,14 @@ npx npm-update-package \
 |`bundledDependencies`|パッケージに同梱する依存関係|
 |`optionalDependencies`|任意の依存関係|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "dependencyTypes": ["dependencies", "devDependencies"]
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -339,6 +382,14 @@ npx npm-update-package \
 |型|boolean|
 |必須|❌|
 |既定値|`false`|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "draftPr": true
+}
+```
 
 CLI での指定例です。
 
@@ -361,6 +412,14 @@ npx npm-update-package \
 |必須|❌|
 |既定値|`1000`|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "fetchInterval": 2000
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -382,6 +441,14 @@ npx npm-update-package \
 |必須|❌|
 |既定値|`true`|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "fetchReleaseNotes": false
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -401,6 +468,14 @@ Git のユーザー設定に使うメールアドレスです。
 |CLI 引数|`--git-user-email`|
 |型|string|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "gitUserEmail": "alice@example.com"
+}
+```
 
 CLI での指定例です。
 
@@ -422,6 +497,14 @@ Git のユーザー設定に使う名前です。
 |型|string|
 |必須|❌|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "gitUserName": "alice"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -441,6 +524,14 @@ npx npm-update-package \
 |CLI 引数|`--ignore-packages`|
 |型|string[]|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "ignorePackages": ["@types/jest", "jest"]
+}
+```
 
 CLI での指定例です。
 
@@ -475,6 +566,14 @@ npx npm-update-package \
 |`debug`|致命的エラー、エラー、警告、情報、デバッグログを出力する。|
 |`trace`|致命的エラー、エラー、警告、情報、デバッグログ、トレースログを出力する。|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "logLevel": "debug"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -504,6 +603,14 @@ npx npm-update-package \
 |`recreate`|古いプルリクエストを閉じて、新しいプルリクエストを作成する。|
 |`skip`|プルリクエストの作成をスキップする。|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "outdatedPrStrategy": "create"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -525,6 +632,14 @@ npx npm-update-package \
 |必須|❌|
 |既定値|`togithub.com`|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "prBodyGithubHost": "github.example"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -544,6 +659,14 @@ npx npm-update-package \
 |CLI 引数|`--pr-body-notes`|
 |型|string|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
+}
+```
 
 CLI での指定例です。
 
@@ -576,6 +699,14 @@ npx npm-update-package \
 |`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
 |`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -596,6 +727,14 @@ npx npm-update-package \
 |型|string[]|
 |必須|❌|
 
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "reviewers": ["alice", "bob"]
+}
+```
+
 CLI での指定例です。
 
 ```sh
@@ -615,6 +754,15 @@ npx npm-update-package \
 |CLI 引数|`--reviewers-sample-size`|
 |型|number|
 |必須|❌|
+
+設定ファイルでの指定例です。
+
+```jsonc
+{
+  "reviewers": ["alice", "bob"],
+  "reviewersSampleSize": 1
+}
+```
 
 CLI での指定例です。
 
