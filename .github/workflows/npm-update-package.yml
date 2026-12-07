@@ -18,6 +18,6 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
-      - run: npx tsx src/bin/npm-update-package.ts --github-token "$GITHUB_TOKEN"
+      - run: node --import tsx/esm src/bin/npm-update-package.ts --github-token "$GITHUB_TOKEN"
         env:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
