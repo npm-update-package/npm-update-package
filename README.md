@@ -7,6 +7,7 @@
 [![lockfile-lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml)
 [![actionlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
+[![npm-update-package](https://github.com/npm-update-package/npm-update-package/actions/workflows/npm-update-package.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/npm-update-package.yml)
 [![Codecov coverage](https://codecov.io/gh/npm-update-package/npm-update-package/branch/master/graph/badge.svg)](https://app.codecov.io/gh/npm-update-package/npm-update-package/branch/master)
 
 # npm-update-package
