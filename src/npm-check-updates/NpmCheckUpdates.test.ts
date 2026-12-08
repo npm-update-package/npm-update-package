@@ -176,7 +176,7 @@ await describe('NpmCheckUpdates', async () => {
   await it('writes an update for a selected peer-only dependency', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
-    const originalManifest = await readFile(manifestPath)
+    const originalManifest = await readFile(manifestPath, 'utf8')
     context.after(async () => {
       nock.cleanAll()
       nock.enableNetConnect()
@@ -203,7 +203,7 @@ await describe('NpmCheckUpdates', async () => {
   await it('continues to exclude deprecated releases and preserves the packageManager field', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
-    const originalManifest = await readFile(manifestPath)
+    const originalManifest = await readFile(manifestPath, 'utf8')
     const manifest = {
       name: 'test-project',
       version: '1.0.0',
@@ -241,7 +241,7 @@ await describe('NpmCheckUpdates', async () => {
   await it('applies the npm release age to both checks and manifest upgrades', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
-    const originalManifest = await readFile(manifestPath)
+    const originalManifest = await readFile(manifestPath, 'utf8')
     const manifest = {
       name: 'test-project',
       version: '1.0.0',

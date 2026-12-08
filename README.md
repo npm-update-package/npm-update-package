@@ -603,9 +603,15 @@ Allowed values:
 
 |Value|Description|
 |---|---|
-|`create`|Create new pull request.|
-|`recreate`|Close outdated pull requests and create new pull request.|
-|`skip`|Skip creating pull request.|
+|`create`|Open a new pull request and keep older ones open.|
+|`recreate`|Replace older pull requests with a new one.|
+|`skip`|Wait while a pull request for the dependency is open.|
+
+Each proposed version uses its own branch, such as `npm-update-package/jsdom/v31.1.0`. If that branch already exists on the remote, all three strategies skip the update.
+
+With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
+
+With `skip`, a later run can propose a new update after the existing pull request has been merged or closed.
 
 Example using the configuration file
 
