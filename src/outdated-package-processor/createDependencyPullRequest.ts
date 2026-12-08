@@ -17,6 +17,25 @@ export interface CreateDependencyPullRequestDependencies {
 }
 
 /**
+ * Updates the dependency and converts an update error into a failed result.
+ * @param packageUpdater - The updater for the package files.
+ * @param outdatedPackage - The dependency update to apply.
+ * @returns A failed result if the update throws, or undefined if it succeeds.
+ */
+const tryUpdateDependency = async (
+  packageUpdater: PackageUpdater,
+  outdatedPackage: OutdatedPackage
+): Promise<OutdatedPackageResult | undefined> => {
+  try {
+    await packageUpdater.update(outdatedPackage)
+    return undefined
+  } catch (error) {
+    logger.error(error)
+    return { status: 'failed', outdatedPackage, error }
+  }
+}
+
+/**
  * Updates the dependency, commits the package files, and opens a pull request from a temporary local branch.
  * @remarks After creating the local branch, attempts to restore the original checkout even if the update fails.
  * @param dependencies - The package manager, Git, and pull request operations.
@@ -37,11 +56,9 @@ export const createDependencyPullRequest = async (
   logger.info(`${branchName} branch has created.`)
 
   try {
-    try {
-      await packageUpdater.update(outdatedPackage)
-    } catch (error) {
-      logger.error(error)
-      return { status: 'failed', outdatedPackage, error }
+    const failure = await tryUpdateDependency(packageUpdater, outdatedPackage)
+    if (failure !== undefined) {
+      return failure
     }
 
     logger.info(`${outdatedPackage.name} has updated from v${outdatedPackage.currentVersion.version} to v${outdatedPackage.newVersion.version}`)
