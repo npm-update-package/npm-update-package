@@ -1,6 +1,6 @@
 [English](README.md) | **日本語**
 
-[![npm version](https://badge.fury.io/js/npm-update-package.svg)](https://badge.fury.io/js/npm-update-package)
+[![npm version](https://img.shields.io/npm/v/npm-update-package)](https://www.npmjs.com/package/npm-update-package)
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
 [![eslint](https://github.com/npm-update-package/npm-update-package/actions/workflows/eslint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/eslint.yml)
 [![secretlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml)
