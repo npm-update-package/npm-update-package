@@ -152,11 +152,6 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/OutdatedPackageProcessorCreator.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
   "src/outdated-package-processor/OutdatedPullRequestStrategy.test.ts": {
     "no-void": {
       "count": 1

@@ -23,7 +23,7 @@ import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
 import { logger } from './logger/logger.js'
 import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
-import { OutdatedPackageProcessorCreator } from './outdated-package-processor/OutdatedPackageProcessorCreator.js'
+import { createOutdatedPackageProcessor } from './outdated-package-processor/createOutdatedPackageProcessor.js'
 import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
@@ -134,8 +134,7 @@ export const main = async (options: Options): Promise<void> => {
     packageManager,
     ncu
   })
-  const outdatedPackageProcessorCreator = new OutdatedPackageProcessorCreator(options)
-  const outdatedPackageProcessor = outdatedPackageProcessorCreator.create({
+  const outdatedPackageProcessor = createOutdatedPackageProcessor(options.outdatedPrStrategy, {
     git,
     packageManager,
     pullRequestCreator,
