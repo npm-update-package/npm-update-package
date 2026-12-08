@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "src/git/GitTransaction.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
   "src/github/GitHub.test.ts": {
     "unicorn/consistent-boolean-name": {
       "count": 1

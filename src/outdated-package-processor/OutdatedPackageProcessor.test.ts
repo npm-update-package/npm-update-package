@@ -44,7 +44,7 @@ const rollback = [
 const setup = ({ mock }: TestContext) => {
   const events: string[] = []
   const terminal = new Terminal()
-  mock.method(terminal, 'run', async (...args: string[]) => {
+  const run = mock.method(terminal, 'run', async (...args: string[]) => {
     events.push(args.join(' '))
     return ''
   })
@@ -73,7 +73,7 @@ const setup = ({ mock }: TestContext) => {
     pullRequestsCloser: { close } as unknown as PullRequestsCloser
   }
 
-  return { dependencies, events, findBranch, findPullRequests, update, create, close }
+  return { dependencies, events, findBranch, findPullRequests, update, create, close, run }
 }
 
 for (const Strategy of [Create, Recreate, Skip]) {
@@ -130,6 +130,26 @@ await it('Recreate closes matching outdated pull requests after creating the rep
   assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
   assert.deepEqual(events.slice(-5), ['create pull request', 'close outdated pull requests', ...rollback])
+})
+
+await it('cleans up and propagates an error if opening the pull request fails', async (context) => {
+  const { dependencies, create, close, run } = setup(context)
+  const error = new Error('PR creation failed')
+  create.mock.mockImplementation(async () => { throw error })
+
+  await assert.rejects(new Recreate(dependencies).process(outdatedPackage), error)
+  assert.equal(close.mock.callCount(), 0)
+  assert.deepEqual(run.mock.calls.slice(-3).map(({ arguments: args }) => args.join(' ')), rollback)
+})
+
+await it('leaves the original checkout alone if the temporary branch cannot be created', async (context) => {
+  const { dependencies, run, update } = setup(context)
+  const error = new Error('branch creation failed')
+  run.mock.mockImplementation(async () => { throw error })
+
+  await assert.rejects(new Create(dependencies).process(outdatedPackage), error)
+  assert.equal(update.mock.callCount(), 0)
+  assert.deepEqual(run.mock.calls.map(({ arguments: args }) => args), [['git', 'checkout', '-b', branchName]])
 })
 
 await it('Skip leaves an existing outdated pull request alone', async (context) => {

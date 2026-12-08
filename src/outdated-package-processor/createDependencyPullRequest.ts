@@ -3,7 +3,6 @@ import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import type { PackageUpdater } from '../core/PackageUpdater.js'
 import type { CommitMessageCreator } from '../git/CommitMessageCreator.js'
 import type { Git } from '../git/Git.js'
-import { GitTransaction } from '../git/GitTransaction.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
 import { logger } from '../logger/logger.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
@@ -19,6 +18,7 @@ export interface CreateDependencyPullRequestDependencies {
 
 /**
  * Updates the dependency, commits the package files, and opens a pull request from a temporary local branch.
+ * @remarks After creating the local branch, attempts to restore the original checkout even if the update fails.
  * @param dependencies - The package manager, Git, and pull request operations.
  * @param outdatedPackage - The dependency update to apply.
  * @param branchName - The branch name to create locally and push to origin.
@@ -33,8 +33,10 @@ export const createDependencyPullRequest = async (
 ): Promise<OutdatedPackageResult> => {
   const { git, packageManager, pullRequestCreator, commitMessageCreator, packageUpdater } = dependencies
   const files = [packageManager.packageFile, packageManager.lockFile]
-  const transaction = new GitTransaction({ git, branchName, files })
-  return await transaction.run<OutdatedPackageResult>(async ({ git, branchName, files }) => {
+  await git.createBranch(branchName)
+  logger.info(`${branchName} branch has created.`)
+
+  try {
     try {
       await packageUpdater.update(outdatedPackage)
     } catch (error) {
@@ -53,5 +55,10 @@ export const createDependencyPullRequest = async (
     logger.info(`Pull request for ${outdatedPackage.name} has created. ${pullRequest.html_url}`)
     await afterCreate?.()
     return { status: 'created', outdatedPackage }
-  })
+  } finally {
+    await git.restore(...files)
+    await git.switch('-')
+    await git.removeBranch(branchName)
+    logger.info(`${branchName} branch has removed.`)
+  }
 }
