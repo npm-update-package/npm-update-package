@@ -18,14 +18,12 @@ import { PullRequestCreator } from './github/pull-request/creator/PullRequestCre
 import { PullRequestTitleCreator } from './github/pull-request/creator/PullRequestTitleCreator.js'
 import { ReleaseNotesSectionCreator } from './github/pull-request/creator/ReleaseNotesSectionCreator.js'
 import { ReviewersAdder } from './github/pull-request/creator/ReviewersAdder.js'
-import { PullRequestEditor } from './github/pull-request/editor/PullRequestEditor.js'
 import { PullRequestFinder } from './github/pull-request/finder/PullRequestFinder.js'
 import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
 import { logger } from './logger/logger.js'
 import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPackageProcessorCreator } from './outdated-package-processor/OutdatedPackageProcessorCreator.js'
-import { OutdatedPullRequestStrategy } from './outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
@@ -128,7 +126,6 @@ export const main = async (options: Options): Promise<void> => {
     assigneesAdder,
     reviewersAdder
   })
-  const pullRequestEditor = new PullRequestEditor({ github, gitRepo })
   const commitMessageCreator = new CommitMessageCreator(options.commitMessage)
   const pullRequestFinder = new PullRequestFinder(pullRequests)
   const pullRequestCloser = new PullRequestCloser(github)
@@ -142,7 +139,6 @@ export const main = async (options: Options): Promise<void> => {
     git,
     packageManager,
     pullRequestCreator,
-    pullRequestEditor,
     branchFinder,
     commitMessageCreator,
     pullRequestFinder,
@@ -166,13 +162,6 @@ export const main = async (options: Options): Promise<void> => {
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`createdPackages=${JSON.stringify(createdPackages)}`)
 
-  const updatedPackages = succeededResults
-    .filter(({ status }) => status === 'updated')
-    .map(({ outdatedPackage }) => outdatedPackage)
-  const updatedSummary = options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update
-    ? `\n- ${updatedPackages.length} packages: updated (${updatedPackages.map(({ name }) => name).join(', ')})`
-    : ''
-
   const skippedPackages = succeededResults
     .filter(({ status }) => status === 'skipped')
     .map(({ outdatedPackage }) => outdatedPackage)
@@ -186,7 +175,7 @@ export const main = async (options: Options): Promise<void> => {
 
   // TODO: Show as table
   logger.info(`Processed ${results.length} packages:
-- ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})${updatedSummary}
+- ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})
 - ${skippedPackages.length} packages: skipped: (${skippedPackages.map(({ name }) => name).join(',')})
 - ${failedPackages.length} packages: failed: (${failedPackages.map(({ name }) => name).join(',')})`)
 

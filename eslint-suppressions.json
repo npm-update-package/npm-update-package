@@ -84,6 +84,11 @@
       "count": 1
     }
   },
+  "src/github/pull-request/metadata/PullRequestMetadata.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 4
+    }
+  },
   "src/github/pull-request/metadata/extractPullRequestMetadata.test.ts": {
     "no-void": {
       "count": 1
@@ -162,17 +167,7 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/create/createDependencyPullRequest.ts": {
-    "unicorn/no-return-array-push": {
-      "count": 1
-    }
-  },
-  "src/outdated-package-processor/recreate/Recreate.ts": {
-    "unicorn/no-return-array-push": {
-      "count": 1
-    }
-  },
-  "src/outdated-package-processor/skip/Skip.ts": {
+  "src/outdated-package-processor/createDependencyPullRequest.ts": {
     "unicorn/no-return-array-push": {
       "count": 1
     }

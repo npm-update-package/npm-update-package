@@ -7,7 +7,6 @@ import type {
   GitHub,
   Repository as GitHubRepository
 } from '../../GitHub.js'
-import type { PullRequestDetails } from '../PullRequestDetails.js'
 import type { AssigneesAdder } from './AssigneesAdder.js'
 import type { LabelsAdder } from './LabelsAdder.js'
 import type { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
@@ -56,34 +55,23 @@ export class PullRequestCreator {
     this.reviewersAdder = reviewersAdder
   }
 
-  get defaultBranch (): string {
-    return this.githubRepo.default_branch
-  }
-
-  /**
-   * Builds the title and body for a dependency update pull request.
-   * @param outdatedPackage - The dependency update to describe.
-   * @param headSha - The managed commit ID to embed in metadata, when available.
-   * @returns The generated title and body.
-   */
-  async createDetails (outdatedPackage: OutdatedPackage, headSha?: string): Promise<PullRequestDetails> {
+  async create ({
+    outdatedPackage,
+    branchName
+  }: {
+    outdatedPackage: OutdatedPackage
+    branchName: string
+  }): Promise<CreatedPullRequest> {
     const title = this.pullRequestTitleCreator.create(outdatedPackage)
     logger.debug(`title=${title}`)
 
-    const body = await this.pullRequestBodyCreator.create(outdatedPackage, headSha)
+    const body = await this.pullRequestBodyCreator.create(outdatedPackage)
     logger.debug(`body=${body}`)
-    return { title, body }
-  }
-
-  async create ({ outdatedPackage, branchName, headSha }: {
-    outdatedPackage: OutdatedPackage, branchName: string, headSha?: string
-  }): Promise<CreatedPullRequest> {
-    const { title, body } = await this.createDetails(outdatedPackage, headSha)
 
     const pullRequest = await this.github.createPullRequest({
       owner: this.gitRepo.owner,
       repo: this.gitRepo.name,
-      baseBranch: this.defaultBranch,
+      baseBranch: this.githubRepo.default_branch,
       headBranch: branchName,
       title,
       body,

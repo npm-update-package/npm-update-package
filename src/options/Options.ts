@@ -41,8 +41,7 @@ const defaultedOptions = {
   outdatedPrStrategy: union([
     literal(OutdatedPullRequestStrategy.Create),
     literal(OutdatedPullRequestStrategy.Recreate),
-    literal(OutdatedPullRequestStrategy.Skip),
-    literal(OutdatedPullRequestStrategy.Update)
+    literal(OutdatedPullRequestStrategy.Skip)
   ]),
   prBodyGithubHost: string,
   prTitle: string

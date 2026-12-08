@@ -6,7 +6,6 @@ import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
 import type { Options } from '../options/Options.js'
-import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
@@ -26,10 +25,6 @@ const dependencyLookupOrder = [
 export class NpmCheckUpdates {
   constructor (private readonly options: Options) {}
 
-  /**
-   * Finds candidate updates for the configured dependency types.
-   * @returns The dependency updates selected by npm-check-updates.
-   */
   async check (): Promise<OutdatedPackage[]> {
     const pkg = await readPackageJson('./package.json')
     if (!await canReadWrite('package-lock.json')) {
@@ -46,11 +41,6 @@ export class NpmCheckUpdates {
     })
   }
 
-  /**
-   * Runs npm-check-updates in write mode with a filter for the selected dependency.
-   * @param outdatedPackage - The dependency to update in the manifest.
-   * @returns The updates reported by npm-check-updates.
-   */
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
     const { dependencyTypes } = this.options
     const pkg = await readPackageJson('./package.json')
@@ -62,22 +52,11 @@ export class NpmCheckUpdates {
     })
   }
 
-  /**
-   * Applies the strategy's release filters and converts npm-check-updates output to dependency updates.
-   * @param pkg - The manifest before npm-check-updates runs.
-   * @param options - The options for the check or manifest update.
-   * @returns The reported upgrades with their original dependency types.
-   */
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
     logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
-    const isUpdateStrategy = this.options.outdatedPrStrategy === OutdatedPullRequestStrategy.Update
-    const runOptions: RunOptions = { ...options, deprecated: false }
-    if (isUpdateStrategy) {
-      // Use stable releases for series branches, even if the manifest specifies a prerelease.
-      runOptions.pre = false
-    }
-    const result = await run(runOptions)
+    // Preserve the previous default of excluding deprecated releases.
+    const result = await run({ ...options, deprecated: false })
     logger.trace(`result=${JSON.stringify(result)}`)
 
     if (!isNpmCheckUpdatesResult(result)) {
@@ -99,8 +78,8 @@ export class NpmCheckUpdates {
         const { version: currentVersionString, type: dependencyType } = dependency
         logger.trace(`dependencyType=${String(dependencyType)}`)
 
-        const currentVersion = SemVer.of(currentVersionString, isUpdateStrategy)
-        const newVersion = SemVer.of(newVersionString, isUpdateStrategy)
+        const currentVersion = SemVer.of(currentVersionString)
+        const newVersion = SemVer.of(newVersionString)
         const level = compareSemVers(currentVersion, newVersion)
         logger.trace(`level=${String(level)}`)
 

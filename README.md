@@ -37,11 +37,6 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
-    - [What happens when a newer release is available](#what-happens-when-a-newer-release-is-available)
-    - [Creating a separate pull request with `create`](#creating-a-separate-pull-request-with-create)
-    - [Replacing outdated pull requests with `recreate`](#replacing-outdated-pull-requests-with-recreate)
-    - [Waiting for an existing pull request with `skip`](#waiting-for-an-existing-pull-request-with-skip)
-    - [Updating an existing pull request](#updating-an-existing-pull-request)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -595,7 +590,7 @@ npx npm-update-package \
 
 ### `outdatedPrStrategy`
 
-How to handle existing npm-update-package pull requests when a dependency has a newer update.
+What to do when outdated pull requests exist.
 
 |Name|Value|
 |---|---|
@@ -604,51 +599,25 @@ How to handle existing npm-update-package pull requests when a dependency has a 
 |required|❌|
 |default|`recreate`|
 
-|Value|What it does|
+Allowed values:
+
+|Value|Description|
 |---|---|
-|`create`|Open a new PR and keep older PRs.|
-|`recreate`|Replace outdated PRs with a new PR.|
-|`skip`|Wait while a PR for the dependency is open.|
-|`update`|Refresh an existing PR in the same release series.|
+|`create`|Open a new pull request and keep older ones open.|
+|`recreate`|Replace older pull requests with a new one.|
+|`skip`|Wait while a pull request for the dependency is open.|
 
-#### What happens when a newer release is available
+Each proposed version uses its own branch, such as `npm-update-package/jsdom/v31.1.0`. If that branch already exists on the remote, all three strategies skip the update.
 
-|Value|A newer release in the same series|A newer release in a different series|
-|---|---|---|
-|`create`|Open a new PR and leave the existing PR open.|Open a new PR and leave the existing PR open.|
-|`recreate`|Open a new PR and close outdated PRs for the dependency.|Open a new PR and close outdated PRs for the dependency.|
-|`skip`|Leave the existing PR open and skip the new update.|Leave the existing PR open and skip the new update.|
-|`update`|Update the existing PR and keep its number and branch.|Open a separate PR and leave the existing PR open.|
+With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
 
-An open PR already targeting the selected version is kept as-is when you switch strategies. This includes a verified update on the PR branch whose title and body still show the previous version.
-
-#### Creating a separate pull request with `create`
-
-Each selected version gets a version-specific branch, such as `npm-update-package/jsdom/v31.1.0`. Older PRs remain open, so you can review or choose between the proposed versions.
-
-#### Replacing outdated pull requests with `recreate`
-
-npm-update-package creates the replacement PR first, then closes the outdated PRs for that dependency. If it cannot create the replacement, the previous PRs stay open.
-
-#### Waiting for an existing pull request with `skip`
-
-An open PR for the same dependency blocks a new one, regardless of the release series. After the PR is merged or closed, a later run can propose a new update if the dependency is still outdated.
-
-#### Updating an existing pull request
-
-For releases at `1.0.0` or later, a series is a major version. For example, `31.0.0` and `31.1.0` share the branch `npm-update-package/jsdom/v31.x`, while `32.0.0` uses `npm-update-package/jsdom/v32.x`. For `0.x` releases, a series is a minor version, such as `v0.3.x`. The `update` strategy handles stable releases and processes one selected candidate per dependency on each run.
-
-If no open PR matches the selected series, `update` creates one. If a matching PR already uses a version-specific branch, it can keep that branch. When a preferred name is already taken and there is no matching PR, the new branch uses the next free suffix, such as `v31.x-2`.
-
-The existing PR must target the default branch and use a branch in the same repository. npm-update-package skips the update if it finds multiple matching PRs, cannot verify the branch's previous update commit, finds manual commits, or cannot merge the current base cleanly. Updates use a normal Git push. They refresh the PR title and body while preserving its draft state, labels, and assignees. If the push succeeds and the PR edit fails, the next run that processes the dependency can repair the title and body without pushing the update again.
-
-Run `update` from a clean checkout of the current tip of the remote default branch. If the checkout differs, npm-update-package skips the update until it is synchronized.
+With `skip`, a later run can propose a new update after the existing pull request has been merged or closed.
 
 Example using the configuration file
 
 ```json
 {
-  "outdatedPrStrategy": "update"
+  "outdatedPrStrategy": "create"
 }
 ```
 
@@ -657,7 +626,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token <github-token> \
-  --outdated-pr-strategy update
+  --outdated-pr-strategy create
 ```
 
 <a name="--pr-body-github-host"></a>

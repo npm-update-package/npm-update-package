@@ -68,20 +68,5 @@ await describe('PackageUpdater', async () => {
       ])
       assert.strictEqual(installMock.mock.callCount(), 0)
     })
-
-    await it('rejects a changed target only when the caller requires an exact version', async () => {
-      const newer = { ...outdatedPackage, newVersion: SemVer.of('2.1.0') }
-      updateMock.mock.mockImplementation(async () => [newer])
-
-      await assert.rejects(packageUpdater.update(outdatedPackage, true), /selected version .* changed/)
-      assert.strictEqual(installMock.mock.callCount(), 0)
-
-      await packageUpdater.update(outdatedPackage)
-      assert.strictEqual(installMock.mock.callCount(), 1)
-
-      updateMock.mock.mockImplementation(async () => [outdatedPackage])
-      await packageUpdater.update(outdatedPackage, true)
-      assert.strictEqual(installMock.mock.callCount(), 2)
-    })
   })
 })

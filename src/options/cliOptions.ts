@@ -119,8 +119,7 @@ export const cliOptions: CLIOption[] = [
     choices: [
       OutdatedPullRequestStrategy.Create,
       OutdatedPullRequestStrategy.Recreate,
-      OutdatedPullRequestStrategy.Skip,
-      OutdatedPullRequestStrategy.Update
+      OutdatedPullRequestStrategy.Skip
     ],
     default: OutdatedPullRequestStrategy.Recreate
   },

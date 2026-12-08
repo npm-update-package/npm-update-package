@@ -4,7 +4,6 @@ import type { Git } from '../git/Git.js'
 import type { BranchFinder } from '../github/branch/finder/BranchFinder.js'
 import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
-import type { PullRequestEditor } from '../github/pull-request/editor/PullRequestEditor.js'
 import type { PullRequestFinder } from '../github/pull-request/finder/PullRequestFinder.js'
 import type { Options } from '../options/Options.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
@@ -13,7 +12,6 @@ import type { OutdatedPackageProcessor } from './OutdatedPackageProcessor.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 import { Recreate } from './recreate/Recreate.js'
 import { Skip } from './skip/Skip.js'
-import { Update } from './update/Update.js'
 
 export class OutdatedPackageProcessorCreator {
   constructor (private readonly options: Options) {}
@@ -22,7 +20,6 @@ export class OutdatedPackageProcessorCreator {
     git,
     packageManager,
     pullRequestCreator,
-    pullRequestEditor,
     branchFinder,
     commitMessageCreator,
     pullRequestFinder,
@@ -32,7 +29,6 @@ export class OutdatedPackageProcessorCreator {
     git: Git
     packageManager: PackageManager
     pullRequestCreator: PullRequestCreator
-    pullRequestEditor: PullRequestEditor
     branchFinder: BranchFinder
     commitMessageCreator: CommitMessageCreator
     pullRequestFinder: PullRequestFinder
@@ -45,7 +41,6 @@ export class OutdatedPackageProcessorCreator {
           git,
           packageManager,
           pullRequestCreator,
-          pullRequestFinder,
           branchFinder,
           commitMessageCreator,
           packageUpdater
@@ -66,17 +61,6 @@ export class OutdatedPackageProcessorCreator {
           git,
           packageManager,
           pullRequestCreator,
-          branchFinder,
-          commitMessageCreator,
-          pullRequestFinder,
-          packageUpdater
-        })
-      case OutdatedPullRequestStrategy.Update:
-        return new Update({
-          git,
-          packageManager,
-          pullRequestCreator,
-          pullRequestEditor,
           branchFinder,
           commitMessageCreator,
           pullRequestFinder,

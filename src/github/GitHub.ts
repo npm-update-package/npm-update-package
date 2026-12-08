@@ -120,19 +120,6 @@ export class GitHub {
     return data
   }
 
-  async fetchPullRequest ({ owner, repo, pullNumber }: {
-    owner: string, repo: string, pullNumber: number
-  }): Promise<RestEndpointMethodTypes['pulls']['get']['response']['data']> {
-    const { data } = await this.octokit.pulls.get({ owner, repo, pull_number: pullNumber })
-    return data
-  }
-
-  async updatePullRequest ({ owner, repo, pullNumber, title, body }: {
-    owner: string, repo: string, pullNumber: number, title: string, body: string
-  }): Promise<void> {
-    await this.octokit.pulls.update({ owner, repo, pull_number: pullNumber, title, body })
-  }
-
   async deleteBranch ({
     owner,
     repo,

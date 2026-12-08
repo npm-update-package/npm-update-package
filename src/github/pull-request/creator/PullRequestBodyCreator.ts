@@ -36,13 +36,7 @@ export class PullRequestBodyCreator {
     this.releaseNotesSectionCreator = releaseNotesSectionCreator
   }
 
-  /**
-   * Builds the pull request body for a dependency update.
-   * @param outdatedPackage - The dependency update to describe.
-   * @param headSha - The managed commit ID to embed in metadata, when available.
-   * @returns The rendered Markdown body.
-   */
-  async create (outdatedPackage: OutdatedPackage, headSha?: string): Promise<string> {
+  async create (outdatedPackage: OutdatedPackage): Promise<string> {
     const sections: string[] = []
     const outdatedPackagesTable = createOutdatedPackagesTable(outdatedPackage)
     sections.push(`This PR updates these packages:\n\n${outdatedPackagesTable}`)
@@ -72,7 +66,7 @@ export class PullRequestBodyCreator {
       sections.push(notesSection)
     }
 
-    const metadataSection = createMetadataSection(outdatedPackage, headSha)
+    const metadataSection = createMetadataSection(outdatedPackage)
     sections.push(`---\n${metadataSection}`)
     const footer = createFooter()
     sections.push(`---\n${footer}`)

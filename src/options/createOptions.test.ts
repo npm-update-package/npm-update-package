@@ -99,7 +99,6 @@ await it('uses explicit CLI values before config values and defaults', async (co
     draftPr: true,
     ignorePackages: ['from-config'],
     logLevel: 'debug',
-    outdatedPrStrategy: OutdatedPullRequestStrategy.Update,
     reviewers: ['from-config']
   }))
 
@@ -111,7 +110,6 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.ignorePackages, ['from-cli'])
   assert.equal(options.logLevel, LogLevel.Debug)
-  assert.equal(options.outdatedPrStrategy, OutdatedPullRequestStrategy.Update)
   assert.deepEqual(options.reviewers, ['from-config'])
   assert.equal(options.fetchInterval, 1000)
   assert.equal(options.githubToken, 'TEST_TOKEN')
