@@ -11,8 +11,7 @@
     "lint:lockfile": "lockfile-lint",
     "lint:secrets": "secretlint \"**/*\"",
     "release:check": "npm-run-all lint test build",
-    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.json"
+    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\""
   },
   "bin": "dist/src/bin/npm-update-package.js",
   "types": "dist/src/config.d.cts",
@@ -20,7 +19,7 @@
     "dist"
   ],
   "engines": {
-    "node": "22.x || 24.x || 26.x"
+    "node": ">=20"
   },
   "dependencies": {
     "@octokit/rest": "22.0.1",
@@ -46,7 +45,7 @@
     "@types/jsdom": "21.1.7",
     "@types/lodash": "4.17.28",
     "@types/mustache": "4.2.6",
-    "@types/node": "22.20.7",
+    "@types/node": "20.14.12",
     "@types/parse-github-url": "1.0.3",
     "@types/semver": "7.7.1",
     "doctoc": "2.5.0",

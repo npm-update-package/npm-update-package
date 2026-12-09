@@ -3,14 +3,10 @@ import type { PackageManager } from '../PackageManager.js'
 import { isNpmVersions } from './NpmVersions.js'
 
 export class Npm implements PackageManager {
-  private readonly terminal: Terminal
-
   readonly packageFile = 'package.json'
   readonly lockFile = 'package-lock.json'
 
-  constructor (terminal: Terminal) {
-    this.terminal = terminal
-  }
+  constructor (private readonly terminal: Terminal) {}
 
   /**
    * @see https://docs.npmjs.com/cli/v8/commands/npm-view

@@ -4,11 +4,7 @@ import type { OutdatedPackage } from './OutdatedPackage.js'
 import type { OutdatedPackageResult } from './OutdatedPackageResult.js'
 
 export class OutdatedPackagesProcessor {
-  private readonly outdatedPackageProcessor: OutdatedPackageProcessor
-
-  constructor (outdatedPackageProcessor: OutdatedPackageProcessor) {
-    this.outdatedPackageProcessor = outdatedPackageProcessor
-  }
+  constructor (private readonly outdatedPackageProcessor: OutdatedPackageProcessor) {}
 
   async process (outdatedPackages: OutdatedPackage[]): Promise<OutdatedPackageResult[]> {
     const results: OutdatedPackageResult[] = []

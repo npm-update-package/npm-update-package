@@ -2,11 +2,7 @@ import { URL } from 'node:url'
 import type { Options } from '../../../options/Options.js'
 
 export class GitHubUrlOptimizer {
-  private readonly options: Options
-
-  constructor (options: Options) {
-    this.options = options
-  }
+  constructor (private readonly options: Options) {}
 
   /**
    * Convert URL to prevent linking to other repositories.

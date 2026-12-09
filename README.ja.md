@@ -58,8 +58,7 @@
 
 ## ✅ 動作要件
 
-- CLI の実行には Node.js 22、24、26 のいずれか（CI で検証済み）
-- 開発には Node.js 22（固定バージョンは `.nvmrc` を参照）
+- Node.js 22、24、26 のいずれか（CI で検証済み）
 - npm
 - 作業ディレクトリにある `package-lock.json`
 - Git
