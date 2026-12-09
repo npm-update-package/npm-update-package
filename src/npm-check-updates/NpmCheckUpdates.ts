@@ -23,11 +23,7 @@ const dependencyLookupOrder = [
 ]
 
 export class NpmCheckUpdates {
-  private readonly options: Options
-
-  constructor (options: Options) {
-    this.options = options
-  }
+  constructor (private readonly options: Options) {}
 
   async check (): Promise<OutdatedPackage[]> {
     const pkg = await readPackageJson('./package.json')

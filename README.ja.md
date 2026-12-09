@@ -58,8 +58,7 @@
 
 ## ✅ 動作要件
 
-- 公開 CLI の実行には Node.js 20 以上
-- 開発には Node.js 22、24、26 のいずれか（CI で検証済み）
+- Node.js 22、24、26 のいずれか（CI で検証済み）
 - npm
 - 作業ディレクトリにある `package-lock.json`
 - Git
