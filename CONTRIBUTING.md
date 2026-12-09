@@ -4,12 +4,16 @@
 
 ## Development
 
+Use the Node.js version pinned in `.nvmrc`.
+
 Install dependencies from the lockfile, then run lint, tests, and build.
 
 ```sh
 npm ci
 npm run release:check
 ```
+
+Run `npm run typecheck` to check the TypeScript types for the CLI and tests.
 
 ## 🧱 Architecture
 

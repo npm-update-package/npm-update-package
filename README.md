@@ -58,8 +58,7 @@
 
 ## ✅ Requirements
 
-- Node.js 22, 24, or 26 to run the CLI (tested in CI)
-- Node.js 22 for development (see `.nvmrc` for the pinned version)
+- Node.js 22, 24, or 26 (tested in CI)
 - npm
 - `package-lock.json` in the working directory
 - Git
