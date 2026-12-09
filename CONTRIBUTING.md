@@ -4,7 +4,7 @@
 
 ## Development
 
-Use Node.js 22 for development. The exact version is pinned in `.nvmrc`.
+Use the Node.js version pinned in `.nvmrc`.
 
 Install dependencies from the lockfile, then run lint, tests, and build.
 
@@ -12,6 +12,8 @@ Install dependencies from the lockfile, then run lint, tests, and build.
 npm ci
 npm run release:check
 ```
+
+Run `npm run typecheck` to check the TypeScript types for the CLI and tests.
 
 ## 🧱 Architecture
 
