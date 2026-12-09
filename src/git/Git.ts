@@ -2,11 +2,15 @@ import type { Terminal } from '../terminal/Terminal.js'
 
 /** Runs Git commands against the current working directory. */
 export class Git {
+  private readonly terminal: Terminal
+
   /**
    * Creates a Git command wrapper.
    * @param terminal - The command runner used to invoke Git.
    */
-  constructor (private readonly terminal: Terminal) {}
+  constructor (terminal: Terminal) {
+    this.terminal = terminal
+  }
 
   /**
    * Stages the specified files in the index.
