@@ -1,8 +1,7 @@
 {
-  "extends": "./tsconfig.base.json",
+  "extends": ["./tsconfig.base.json", "@tsconfig/bases/node-ts"],
   "compilerOptions": {
-    "types": [
-      "node"
-    ]
-  }
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.cts", "npm-update-package.config.ts"]
 }

@@ -12,7 +12,11 @@ export type PullRequest = ValuesType<RestEndpointMethodTypes['pulls']['list']['r
 export type Repository = RestEndpointMethodTypes['repos']['get']['response']['data']
 
 export class GitHub {
-  constructor (private readonly octokit: Octokit) {}
+  private readonly octokit: Octokit
+
+  constructor (octokit: Octokit) {
+    this.octokit = octokit
+  }
 
   async addAssignees ({
     owner,
