@@ -2,7 +2,11 @@ import type { Release } from '../../releases/Release.js'
 import type { GitHubUrlOptimizer } from './GitHubUrlOptimizer.js'
 
 export class ReleaseNotesSectionCreator {
-  constructor (private readonly gitHubUrlOptimizer: GitHubUrlOptimizer) {}
+  private readonly gitHubUrlOptimizer: GitHubUrlOptimizer
+
+  constructor (gitHubUrlOptimizer: GitHubUrlOptimizer) {
+    this.gitHubUrlOptimizer = gitHubUrlOptimizer
+  }
 
   create (releases: Release[]): string {
     const items = releases.map(({

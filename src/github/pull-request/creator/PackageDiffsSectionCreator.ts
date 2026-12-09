@@ -3,7 +3,11 @@ import type { GitRepository } from '../../../git/GitRepository.js'
 import type { GitHubUrlOptimizer } from './GitHubUrlOptimizer.js'
 
 export class PackageDiffsSectionCreator {
-  constructor (private readonly gitHubUrlOptimizer: GitHubUrlOptimizer) {}
+  private readonly gitHubUrlOptimizer: GitHubUrlOptimizer
+
+  constructor (gitHubUrlOptimizer: GitHubUrlOptimizer) {
+    this.gitHubUrlOptimizer = gitHubUrlOptimizer
+  }
 
   create ({
     outdatedPackage,
