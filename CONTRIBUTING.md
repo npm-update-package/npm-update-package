@@ -4,6 +4,8 @@
 
 ## Development
 
+Use Node.js 22 for development. The exact version is pinned in `.nvmrc`.
+
 Install dependencies from the lockfile, then run lint, tests, and build.
 
 ```sh
