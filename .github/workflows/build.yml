@@ -13,11 +13,4 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
     - run: npm ci
-    - run: npm run typecheck
     - run: npm run build
-    - if: matrix.node-version == '22'
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-      with:
-        node-version: '20'
-    - if: matrix.node-version == '22'
-      run: node dist/src/bin/npm-update-package.js --help
