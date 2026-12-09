@@ -3,7 +3,11 @@ import type { PullRequest } from '../../GitHub.js'
 import type { PullRequestCloser } from './PullRequestCloser.js'
 
 export class PullRequestsCloser {
-  constructor (private readonly pullRequestCloser: PullRequestCloser) {}
+  private readonly pullRequestCloser: PullRequestCloser
+
+  constructor (pullRequestCloser: PullRequestCloser) {
+    this.pullRequestCloser = pullRequestCloser
+  }
 
   async close (pullRequests: PullRequest[]): Promise<void> {
     await Promise.all(pullRequests.map(async (pullRequest) => {
