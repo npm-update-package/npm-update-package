@@ -1,6 +1,6 @@
 {
   "extends": [
-    "@tsconfig/bases/node22",
+    "@tsconfig/bases/node20",
     "@tsconfig/bases/strictest"
   ],
   "compilerOptions": {

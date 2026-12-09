@@ -11,7 +11,8 @@
     "lint:lockfile": "lockfile-lint",
     "lint:secrets": "secretlint \"**/*\"",
     "release:check": "npm-run-all lint test build",
-    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\""
+    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "bin": "dist/src/bin/npm-update-package.js",
   "types": "dist/src/config.d.cts",
