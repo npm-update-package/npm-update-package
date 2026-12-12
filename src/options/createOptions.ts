@@ -32,11 +32,11 @@ export const createOptions = async (
   const explicitOptions = Object.fromEntries(
     Object.entries(cliValues).filter(([name]) => program.getOptionValueSource(name) === 'cli')
   )
-  if (Object.hasOwn(explicitOptions, 'packageRules')) {
-    validatePackageRules(explicitOptions['packageRules'])
-  }
-
   const options = { ...cliValues, ...config, ...explicitOptions }
+  if (Object.hasOwn(explicitOptions, 'packageRules')) {
+    const cliRules = validatePackageRules(explicitOptions['packageRules'])
+    options.packageRules = [...(config.packageRules ?? []), ...cliRules]
+  }
 
   if (!isOptions(options)) {
     throw new Error('Failed to parse command-line options.')

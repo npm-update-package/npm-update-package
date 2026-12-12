@@ -643,7 +643,9 @@ Restrict update versions for specific packages.
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule lists exact package names in `matchPackageNames` and a SemVer range or version in `allowedVersions`. The updater selects the highest eligible stable release that is newer than the current version and satisfies every matching rule. Packages in `ignorePackages` are skipped, as are packages with no eligible update. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+Use exact names, case-insensitive globs, or regular expressions in `matchPackageNames`. Write a regular expression as `/pattern/` or `/pattern/i`. Prefix a pattern with `!` to exclude matching names. Use `["*"]` to match every package. Specify a SemVer range, a single version, or a regular expression in `allowedVersions`. When several rules match, the last matching rule supplies the constraint.
+
+The updater selects the highest eligible stable release that is newer than the current version. Packages in `ignorePackages` are skipped, as are packages with no eligible update. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
 
 Example configuration file:
 
@@ -658,7 +660,7 @@ Example configuration file:
 }
 ```
 
-Pass the same rules as a JSON array to the CLI. This replaces the entire array from the configuration file.
+Pass rules as a JSON array to the CLI. CLI rules are appended to the rules from the configuration file.
 
 ```sh
 npx npm-update-package \

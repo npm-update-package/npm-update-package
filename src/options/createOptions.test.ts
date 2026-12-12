@@ -149,7 +149,7 @@ await it('uses defaults for undefined config values and preserves explicitly set
   assert.equal(options.reviewersSampleSize, 0)
 })
 
-await it('replaces configured package rules with the CLI JSON array and validates its ranges', async (context) => {
+await it('appends CLI package rules to the configured rules and validates both sources', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   const config = path.join(cwd, 'npm-update-package.config.json')
@@ -160,15 +160,27 @@ await it('replaces configured package rules with the CLI JSON array and validate
 
   const fromConfig = await createOptions(cliOptions, argv, cwd)
   const fromCli = await createOptions(cliOptions, [...argv, `--package-rules=${JSON.stringify(cliRules)}`], cwd)
-  const cleared = await createOptions(cliOptions, [...argv, '--package-rules=[]'], cwd)
+  const fromEmptyCli = await createOptions(cliOptions, [...argv, '--package-rules=[]'], cwd)
   assert.deepEqual(fromConfig.packageRules, configuredRules)
-  assert.deepEqual(fromCli.packageRules, cliRules)
-  assert.deepEqual(cleared.packageRules, [])
+  assert.deepEqual(fromCli.packageRules, [...configuredRules, ...cliRules])
+  assert.deepEqual(fromEmptyCli.packageRules, configuredRules)
 
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=null'], cwd), /packageRules must be an array/)
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[null]'], cwd), /packageRules\[0\] must be an object/)
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{}]'], cwd), /matchPackageNames must contain/)
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{"groupName":"future"}]'], cwd), /Unknown options.*groupName/)
+
+  const invalidPatterns = [
+    { matchPackageNames: [], allowedVersions: '1.2.3' },
+    { matchPackageNames: [' '], allowedVersions: '1.2.3' },
+    { matchPackageNames: ['*', '!typescript'], allowedVersions: '1.2.3' },
+    { matchPackageNames: ['/[/'], allowedVersions: '1.2.3' }
+  ]
+  for (const rule of invalidPatterns) {
+    await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules', JSON.stringify([rule])], cwd), /matchPackageNames must contain/)
+  }
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{"matchPackageNames":["typescript"]}]'], cwd), /Invalid.*allowedVersions/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{"matchPackageNames":["typescript"],"allowedVersions":" "}]'], cwd), /Invalid.*allowedVersions/)
 
   const invalidRules = [{ matchPackageNames: ['@types/node'], allowedVersions: 'latest' }]
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules', JSON.stringify(invalidRules)], cwd), /allowedVersions for @types\/node/)

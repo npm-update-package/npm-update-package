@@ -12,7 +12,12 @@ import { Terminal } from '../terminal/Terminal.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { canApplyVersion, getSelectedDependencyTypes } from './dependencyDeclarations.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
-import { collectConstrainedPackages, getAllowedVersionRanges } from './packageVersionConstraints.js'
+import {
+  collectConstrainedPackages,
+  compilePackageVersionRules,
+  findPackageVersionRule,
+  type PackageVersionRule
+} from './packageVersionConstraints.js'
 import { resolveAllowedVersions } from './resolveAllowedVersions.js'
 import { toOutdatedPackages } from './toOutdatedPackages.js'
 import { withVersionRegistry } from './withVersionRegistry.js'
@@ -20,16 +25,16 @@ import { withVersionRegistry } from './withVersionRegistry.js'
 export class NpmCheckUpdates {
   private readonly options: Options
   private readonly terminal: Terminal
-  private readonly allowedVersions: ReadonlyMap<string, string[]>
+  private readonly packageVersionRules: PackageVersionRule[]
 
   constructor (options: Options, terminal = new Terminal()) {
     this.options = options
     this.terminal = terminal
-    this.allowedVersions = getAllowedVersionRanges(options.packageRules ?? [])
+    this.packageVersionRules = compilePackageVersionRules(options.packageRules ?? [])
   }
 
   hasVersionConstraint (name: string): boolean {
-    return this.allowedVersions.has(name)
+    return findPackageVersionRule(this.packageVersionRules, name) !== undefined
   }
 
   async check (): Promise<OutdatedPackage[]> {
@@ -46,7 +51,7 @@ export class NpmCheckUpdates {
       dep,
       ...(ignorePackages !== undefined && { reject: ignorePackages })
     }
-    return this.allowedVersions.size === 0
+    return this.packageVersionRules.length === 0
       ? await this.run(pkg, checkOptions)
       : await this.checkWithVersionConstraints(pkg, checkOptions)
   }
@@ -73,13 +78,13 @@ export class NpmCheckUpdates {
     const constrainedPackages = collectConstrainedPackages(
       pkg,
       getSelectedDependencyTypes(dependencyTypes),
-      this.allowedVersions,
+      this.packageVersionRules,
       ignorePackages
     )
 
     const unconstrained = await this.run(pkg, {
       ...checkOptions,
-      filter: name => !this.allowedVersions.has(name)
+      filter: name => !this.hasVersionConstraint(name)
     })
     if (constrainedPackages.length === 0) {
       return unconstrained

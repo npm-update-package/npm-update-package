@@ -46,7 +46,7 @@ const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
 await describe('NpmCheckUpdates package rules', async () => {
   beforeEach(() => { run.mock.resetCalls() })
 
-  await it('chooses the latest eligible version across matching rules and applies that exact update', async (context) => {
+  await it('applies the last matching rule and installs the exact eligible version', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
@@ -87,7 +87,7 @@ await describe('NpmCheckUpdates package rules', async () => {
             return JSON.stringify(['2.0.0'])
           }
           assert.equal(args[2], 'ruled-package')
-          return JSON.stringify(['1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0-beta.1', '1.6.0', '2.0.0'])
+          return JSON.stringify(['1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0-beta.1', '1.6.0', '2.0.0', 'invalid'])
         }
         if (args.at(-1) === 'time') {
           assert.equal(args.at(-2), 'ruled-package')
@@ -109,8 +109,8 @@ await describe('NpmCheckUpdates package rules', async () => {
     const configured = new NpmCheckUpdates({
       ...options,
       packageRules: [
-        { matchPackageNames: ['ruled-package', 'ignored-package', 'up-to-date-package'], allowedVersions: '<3' },
-        { matchPackageNames: ['ruled-package'], allowedVersions: '>=1.2.0 <1.6.0' }
+        { matchPackageNames: ['RULED-*', 'ignored-package', 'up-to-date-package'], allowedVersions: '<1.2.0' },
+        { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
       ]
     }, terminal)
 

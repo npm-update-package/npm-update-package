@@ -1,4 +1,4 @@
-import { gt, prerelease, rsort, satisfies } from 'semver'
+import { gt, prerelease, rsort, valid } from 'semver'
 import { getReleaseAgeCutoff } from '../package-manager/npm/getReleaseAgeCutoff.js'
 import { Npm } from '../package-manager/npm/Npm.js'
 import { isReleaseDeprecated, readReleaseTimes } from '../package-manager/npm/releaseMetadata.js'
@@ -29,11 +29,12 @@ export const resolveAllowedVersions = async (
   const cutoff = await getReleaseAgeCutoff(terminal)
   const selectedVersions: Record<string, string> = Object.create(null) as Record<string, string>
 
-  for (const { name, currentVersion, ranges } of constrainedPackages) {
+  for (const { name, currentVersion, allowsVersion } of constrainedPackages) {
     const versions = await npm.getVersions(name)
     const eligibleVersions = versions.filter(version =>
+      valid(version) !== null &&
       prerelease(version) === null &&
-      ranges.every(range => satisfies(version, range)) &&
+      allowsVersion(version) &&
       gt(version, currentVersion)
     )
     if (eligibleVersions.length === 0) {

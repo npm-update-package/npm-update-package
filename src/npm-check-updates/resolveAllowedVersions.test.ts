@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
+import { compileAllowedVersions } from '../options/packageRulePatterns.js'
 import type { Terminal } from '../terminal/Terminal.js'
 import { resolveAllowedVersions } from './resolveAllowedVersions.js'
 
@@ -19,7 +20,7 @@ const checkVersion = async (age: string, times: unknown, release: unknown): Prom
       return JSON.stringify(terminals[key])
     }
   }
-  return await resolveAllowedVersions(terminal, [{ name: 'example', currentVersion: '1.0.0', ranges: ['<2'] }])
+  return await resolveAllowedVersions(terminal, [{ name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2') }])
 }
 
 await it('selects a stable release when npm has no minimum release age configured', async () => {
