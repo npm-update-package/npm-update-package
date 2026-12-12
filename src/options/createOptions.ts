@@ -6,6 +6,7 @@ import {
   isOptions,
   type Options
 } from './Options.js'
+import { validatePackageRules } from './PackageRules.js'
 import { readConfig } from './readConfig.js'
 import { toCommanderOption } from './toCommanderOption.js'
 
@@ -31,6 +32,10 @@ export const createOptions = async (
   const explicitOptions = Object.fromEntries(
     Object.entries(cliValues).filter(([name]) => program.getOptionValueSource(name) === 'cli')
   )
+  if (Object.hasOwn(explicitOptions, 'packageRules')) {
+    validatePackageRules(explicitOptions['packageRules'])
+  }
+
   const options = { ...cliValues, ...config, ...explicitOptions }
 
   if (!isOptions(options)) {

@@ -1,3 +1,4 @@
+import stubFalse from 'lodash/stubFalse.js'
 import assert from 'node:assert'
 import {
   afterEach,
@@ -20,8 +21,10 @@ await describe('PackageUpdater', async () => {
       install: installMock
     } as unknown as PackageManager
     const updateMock = mock.fn<NpmCheckUpdates['update']>()
+    const hasVersionConstraint = mock.fn<NpmCheckUpdates['hasVersionConstraint']>(stubFalse)
     const ncu = {
-      update: updateMock
+      update: updateMock,
+      hasVersionConstraint
     } as unknown as NpmCheckUpdates
     const packageUpdater = new PackageUpdater({
       packageManager,
@@ -38,10 +41,11 @@ await describe('PackageUpdater', async () => {
     afterEach(() => {
       installMock.mock.resetCalls()
       updateMock.mock.resetCalls()
+      hasVersionConstraint.mock.restore()
     })
 
     await it('returns undefined if succeeded to install package', async () => {
-      updateMock.mock.mockImplementation(async () => await Promise.resolve([outdatedPackage]))
+      updateMock.mock.mockImplementation(() => Promise.resolve([outdatedPackage]))
       installMock.mock.mockImplementation(async () => { await Promise.resolve() })
 
       await packageUpdater.update(outdatedPackage)
@@ -56,8 +60,21 @@ await describe('PackageUpdater', async () => {
       ])
     })
 
+    await it('passes the selected release to npm when the package has a version constraint', async () => {
+      hasVersionConstraint.mock.mockImplementation(name => name === outdatedPackage.name)
+      updateMock.mock.mockImplementation(() => Promise.resolve([outdatedPackage]))
+      installMock.mock.mockImplementation(async () => { await Promise.resolve() })
+
+      await packageUpdater.update(outdatedPackage)
+
+      assert.deepStrictEqual(installMock.mock.calls.map(call => call.arguments), [[{
+        name: outdatedPackage.name,
+        version: outdatedPackage.newVersion.version
+      }]])
+    })
+
     await it('throws error if failed to install package', async () => {
-      updateMock.mock.mockImplementation(async () => await Promise.resolve([]))
+      updateMock.mock.mockImplementation(() => Promise.resolve([]))
       installMock.mock.mockImplementation(async () => { await Promise.resolve() })
 
       await assert.rejects(packageUpdater.update(outdatedPackage), Error)

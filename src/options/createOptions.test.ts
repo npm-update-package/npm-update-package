@@ -148,3 +148,25 @@ await it('uses defaults for undefined config values and preserves explicitly set
   assert.deepEqual(options.reviewers, [])
   assert.equal(options.reviewersSampleSize, 0)
 })
+
+await it('replaces configured package rules with the CLI JSON array and validates its ranges', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const config = path.join(cwd, 'npm-update-package.config.json')
+  const configuredRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
+  await writeFile(config, JSON.stringify({ packageRules: configuredRules }))
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const cliRules = [{ matchPackageNames: ['@types/node'], allowedVersions: '^22' }]
+
+  const fromConfig = await createOptions(cliOptions, argv, cwd)
+  const fromCli = await createOptions(cliOptions, [...argv, `--package-rules=${JSON.stringify(cliRules)}`], cwd)
+  const cleared = await createOptions(cliOptions, [...argv, '--package-rules=[]'], cwd)
+  assert.deepEqual(fromConfig.packageRules, configuredRules)
+  assert.deepEqual(fromCli.packageRules, cliRules)
+  assert.deepEqual(cleared.packageRules, [])
+
+  const invalidRules = [{ matchPackageNames: ['@types/node'], allowedVersions: 'latest' }]
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules', JSON.stringify(invalidRules)], cwd), /allowedVersions for @types\/node/)
+  await writeFile(config, JSON.stringify({ packageRules: invalidRules }))
+  await assert.rejects(createOptions(cliOptions, argv, cwd), /allowedVersions for @types\/node/)
+})

@@ -38,6 +38,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`packageRules`](#packagerules)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -627,6 +628,41 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
+```
+
+<a name="--package-rules"></a>
+
+### `packageRules`
+
+パッケージごとに更新先のバージョンを制限します。
+
+|項目|値|
+|---|---|
+|CLI 引数|`--package-rules`|
+|型|パッケージルールの配列|
+|必須|❌|
+
+各ルールの `matchPackageNames` に完全一致するパッケージ名を列挙し、`allowedVersions` に SemVer の範囲または単一バージョンを指定します。現在より新しく、該当するすべてのルールを満たす安定版のうち、更新可能な最新バージョンを選びます。`ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<5.5.0"
+    }
+  ]
+}
+```
+
+CLI では同じルールを JSON 配列として渡します。CLI で指定した配列は、設定ファイルの配列全体を置き換えます。
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"<5.5.0"}]'
 ```
 
 <a name="--pr-body-github-host"></a>

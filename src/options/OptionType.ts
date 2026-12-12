@@ -1,5 +1,6 @@
 export const OptionType = {
   Boolean: 'boolean',
+  Json: 'json',
   Number: 'number',
   String: 'string',
   StringArray: 'string[]'

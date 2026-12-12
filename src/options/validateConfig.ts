@@ -3,6 +3,7 @@ import {
   configSchema,
   type Config
 } from './Options.js'
+import { validatePackageRules } from './PackageRules.js'
 
 export const validateConfig = (config: unknown): Config => {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
@@ -12,6 +13,10 @@ export const validateConfig = (config: unknown): Config => {
   const unknownOptions = Object.keys(config).filter(key => !Object.hasOwn(configSchema.props, key))
   if (unknownOptions.length > 0) {
     throw new Error(`Unknown configuration options: ${unknownOptions.join(', ')}.`)
+  }
+
+  if ('packageRules' in config && config.packageRules !== undefined) {
+    validatePackageRules(config.packageRules)
   }
 
   const result = configSchema.decode(config)

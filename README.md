@@ -38,6 +38,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`packageRules`](#packagerules)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -628,6 +629,41 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
+```
+
+<a name="--package-rules"></a>
+
+### `packageRules`
+
+Restrict update versions for specific packages.
+
+|Item|Value|
+|---|---|
+|CLI option|`--package-rules`|
+|Type|Array of package rules|
+|Required|❌|
+
+Each rule lists exact package names in `matchPackageNames` and a SemVer range or version in `allowedVersions`. The updater selects the highest eligible stable release that is newer than the current version and satisfies every matching rule. Packages in `ignorePackages` are skipped, as are packages with no eligible update. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+
+Example configuration file:
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<5.5.0"
+    }
+  ]
+}
+```
+
+Pass the same rules as a JSON array to the CLI. This replaces the entire array from the configuration file.
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"<5.5.0"}]'
 ```
 
 <a name="--pr-body-github-host"></a>
