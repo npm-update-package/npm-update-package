@@ -11,7 +11,7 @@ await describe('toDependency', async () => {
     [DependencyType.Dependencies, 'prod'],
     [DependencyType.DevDependencies, 'dev'],
     [DependencyType.PeerDependencies, 'peer'],
-    [DependencyType.BundledDependencies, 'bundle'],
+    [DependencyType.BundledDependencies, 'bundledDependencies'],
     [DependencyType.OptionalDependencies, 'optional']
   ] as const
 

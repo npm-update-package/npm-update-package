@@ -2,7 +2,7 @@ import {
   run,
   type RunOptions
 } from 'npm-check-updates'
-import { diff } from 'semver'
+import { diff, gt, minVersion, validRange } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
@@ -15,11 +15,9 @@ import { isSemVerLevel } from '../semver/SemVerLevel.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 
-const dependencyLookupOrder = [
+const defaultLookupTypes = [
   DependencyType.Dependencies,
   DependencyType.DevDependencies,
-  DependencyType.PeerDependencies,
-  DependencyType.BundledDependencies,
   DependencyType.OptionalDependencies
 ]
 
@@ -113,14 +111,28 @@ export class NpmCheckUpdates {
   }
 
   private extractDependency (pkg: PackageMetadata, packageName: string): { version: string; type: DependencyType } | undefined {
-    for (const type of dependencyLookupOrder) {
+    let dependency: { version: string; type: DependencyType } | undefined
+    let lowestVersion: NonNullable<ReturnType<typeof minVersion>> | undefined
+    const { dependencyTypes } = this.options
+    const selectedTypes = dependencyTypes.length === 0 ? defaultLookupTypes : dependencyTypes
+
+    // npm-check-updates uses the lowest range minimum and the last selected section on ties.
+    for (const type of selectedTypes) {
       const version = pkg[type]?.[packageName]
 
-      if (version !== undefined) {
-        return { version, type }
+      if (version === undefined) {
+        continue
       }
+
+      const minimum = validRange(version) === null ? undefined : minVersion(version) ?? undefined
+      if (minimum !== undefined && lowestVersion !== undefined && gt(minimum, lowestVersion)) {
+        continue
+      }
+
+      dependency = { version, type }
+      lowestVersion = minimum
     }
 
-    return undefined
+    return dependency
   }
 }

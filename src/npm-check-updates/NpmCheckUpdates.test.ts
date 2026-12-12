@@ -100,7 +100,7 @@ await describe('NpmCheckUpdates', async () => {
 
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
-      dep: 'prod,dev,peer,bundle,optional',
+      dep: 'prod,dev,peer,bundledDependencies,optional',
       reject: ['ignored-package'],
       deprecated: false
     }]])
@@ -150,7 +150,7 @@ await describe('NpmCheckUpdates', async () => {
     assert.deepEqual(await checker.update(outdatedPackage), [outdatedPackage])
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
-      dep: 'prod,dev,peer,bundle,optional',
+      dep: 'prod,dev,peer,bundledDependencies,optional',
       filter: outdatedPackage.name,
       upgrade: true,
       deprecated: false
@@ -181,10 +181,13 @@ await describe('NpmCheckUpdates', async () => {
     await assert.rejects(checker.check(), /Failed to running npm-check-updates.*production-package/)
   })
 
-  await it('writes an update for a selected peer-only dependency', async (context) => {
+  await it('uses only the selected peer range when a development dependency has a lower version', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
+    const manifest = await readPackageJson(manifestPath)
+    const devDependencies = { ...manifest.devDependencies, 'peer-package': '0.9.0' }
+    await writeFile(manifestPath, JSON.stringify({ ...manifest, devDependencies }))
     context.after(async () => {
       nock.cleanAll()
       nock.enableNetConnect()
@@ -199,13 +202,56 @@ await describe('NpmCheckUpdates', async () => {
 
     const peerChecker = new NpmCheckUpdates({ ...options, dependencyTypes: [DependencyType.PeerDependencies] })
     const candidates = await peerChecker.check()
-    assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [['peer-package', '1.1.0']])
-    const [candidate] = candidates
-    assert.ok(candidate !== undefined)
+    const candidate: OutdatedPackage = {
+      name: 'peer-package',
+      currentVersion: SemVer.of('1.0.0'),
+      newVersion: SemVer.of('1.1.0'),
+      level: SemVerLevel.Minor,
+      dependencyType: DependencyType.PeerDependencies
+    }
+    assert.deepEqual(candidates, [candidate])
 
     assert.deepEqual(await peerChecker.update(candidate), [candidate])
     const updated = await readPackageJson(manifestPath)
+    assert.deepEqual(updated.devDependencies, devDependencies)
     assert.deepEqual(updated.peerDependencies, { 'peer-package': '1.1.0' })
+  })
+
+  await it('updates the peer range when the same development dependency is already current', async (context) => {
+    const registry = 'http://registry.test'
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath, 'utf8')
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      devDependencies: { eslint: '8.26.0' },
+      peerDependencies: { eslint: '^8.23.1' }
+    }))
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(manifestPath, originalManifest)
+    })
+    nock.disableNetConnect()
+    nock(registry).persist().get('/eslint').reply(200, {
+      'dist-tags': { latest: '8.26.0' },
+      versions: { '8.26.0': { version: '8.26.0' } }
+    })
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
+
+    const expectedCandidate: OutdatedPackage = {
+      name: 'eslint',
+      currentVersion: SemVer.of('8.23.1'),
+      newVersion: SemVer.of('8.26.0'),
+      level: SemVerLevel.Minor,
+      dependencyType: DependencyType.PeerDependencies
+    }
+    assert.deepEqual(await checker.check(), [expectedCandidate])
+
+    assert.deepEqual(await checker.update(expectedCandidate), [expectedCandidate])
+    const updated = await readPackageJson(manifestPath)
+    assert.deepEqual(updated.devDependencies, { eslint: '8.26.0' })
+    assert.deepEqual(updated.peerDependencies, { eslint: '^8.26.0' })
   })
 
   await it('continues to exclude deprecated releases and preserves the packageManager field', async (context) => {
