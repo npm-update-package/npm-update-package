@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict'
-import process from 'node:process'
+import {
+  mkdtemp,
+  rm,
+  writeFile
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { it } from 'node:test'
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { PackageManagerName } from '../package-manager/PackageManagerName.js'
 import { cliOptions } from './cliOptions.js'
 import { createOptions } from './createOptions.js'
 import type { Options } from './Options.js'
 
-await it('createOptions parses explicit CLI values', (context) => {
-  const { argv } = process
-  context.after(() => { process.argv = argv })
-  process.argv = [
-    ...argv.slice(0, 2),
+await it('createOptions parses explicit CLI values', async () => {
+  const argv = [
+    'node',
+    'npm-update-package',
     '--additional-labels',
     'bot',
     'dependencies',
@@ -46,8 +50,6 @@ await it('createOptions parses explicit CLI values', (context) => {
     'debug',
     '--outdated-pr-strategy',
     'create',
-    '--package-manager',
-    'yarn',
     '--pr-body-github-host',
     'github.example',
     '--pr-body-notes',
@@ -61,7 +63,7 @@ await it('createOptions parses explicit CLI values', (context) => {
     '1'
   ]
 
-  const actual = createOptions(cliOptions)
+  const actual = await createOptions(cliOptions, argv)
 
   const expected: Options = {
     additionalLabels: ['bot', 'dependencies'],
@@ -81,7 +83,6 @@ await it('createOptions parses explicit CLI values', (context) => {
     ignorePackages: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
-    packageManager: PackageManagerName.Yarn,
     prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
     prTitle: 'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',
@@ -89,4 +90,61 @@ await it('createOptions parses explicit CLI values', (context) => {
     reviewersSampleSize: 1
   }
   assert.deepStrictEqual(actual, expected)
+})
+
+await it('uses explicit CLI values before config values and defaults', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({
+    draftPr: true,
+    ignorePackages: ['from-config'],
+    logLevel: 'debug',
+    reviewers: ['from-config']
+  }))
+
+  const options = await createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
+    '--draft-pr', 'false', '--ignore-packages', 'from-cli'
+  ], cwd)
+
+  assert.equal(options.draftPr, false)
+  assert.deepEqual(options.ignorePackages, ['from-cli'])
+  assert.equal(options.logLevel, LogLevel.Debug)
+  assert.deepEqual(options.reviewers, ['from-config'])
+  assert.equal(options.fetchInterval, 1000)
+  assert.equal(options.githubToken, 'TEST_TOKEN')
+})
+
+await it('rejects a CLI override without a value when the option requires a string', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"commitMessage":"From config"}')
+
+  await assert.rejects(createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--commit-message'
+  ], cwd), { message: 'Failed to parse command-line options.' })
+})
+
+await it('uses defaults for undefined config values and preserves explicitly set values', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.mjs'), `
+    export default {
+      fetchInterval: undefined,
+      logLevel: undefined,
+      fetchReleaseNotes: false,
+      reviewers: [],
+      reviewersSampleSize: 0
+    }
+  `)
+
+  const options = await createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN'
+  ], cwd)
+
+  assert.equal(options.fetchInterval, 1000)
+  assert.equal(options.logLevel, LogLevel.Info)
+  assert.equal(options.fetchReleaseNotes, false)
+  assert.deepEqual(options.reviewers, [])
+  assert.equal(options.reviewersSampleSize, 0)
 })

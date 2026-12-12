@@ -3,7 +3,11 @@ import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetada
 import { isPullRequestByNpmUpdatePackage } from './isPullRequestByNpmUpdatePackage.js'
 
 export class PullRequestFinder {
-  constructor (private readonly pullRequests: PullRequest[]) {}
+  private readonly pullRequests: PullRequest[]
+
+  constructor (pullRequests: PullRequest[]) {
+    this.pullRequests = pullRequests
+  }
 
   findByPackageName (packageName: string): PullRequest[] {
     return this.pullRequests

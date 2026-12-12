@@ -3,10 +3,6 @@ import {
   describe,
   it
 } from 'node:test'
-import {
-  left,
-  right
-} from 'fp-ts/lib/Either.js'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
 import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import {
@@ -21,7 +17,6 @@ import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPullRequestStrategy } from './outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from './package-json/DependencyType.js'
-import { PackageManagerName } from './package-manager/PackageManagerName.js'
 import { SemVer } from './semver/SemVer.js'
 import { SemVerLevel } from './semver/SemVerLevel.js'
 import { Terminal } from './terminal/Terminal.js'
@@ -37,7 +32,6 @@ const options: Options = {
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  packageManager: PackageManagerName.Npm,
   prBodyGithubHost: 'github.com',
   prTitle: 'Update {{{packageName}}}'
 }
@@ -66,6 +60,16 @@ await describe('main', async () => {
     assert.ok(!debugOutput.includes(options.githubToken))
   })
 
+  await it('logs an empty token as an empty string', async ({ mock }) => {
+    mock.method(NpmCheckUpdates.prototype, 'check', async () => [])
+    const debug = mock.method(logger, 'debug')
+    const optionsWithoutToken = { ...options, githubToken: '' }
+
+    await main(optionsWithoutToken)
+
+    assert.equal(debug.mock.calls[0]?.arguments[0], `options=${JSON.stringify(optionsWithoutToken)}`)
+  })
+
   await it('stops when the Git remote cannot be parsed', async ({ mock }) => {
     mock.method(NpmCheckUpdates.prototype, 'check', async () => [examplePackage])
     mock.method(Terminal.prototype, 'run', () => Promise.resolve('invalid remote'))
@@ -90,9 +94,9 @@ await describe('main', async () => {
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
     const processUpdates = mock.method(OutdatedPackagesProcessor.prototype, 'process', async () => [
-      right({ outdatedPackage: created, created: true }),
-      right({ outdatedPackage: skipped, skipped: true }),
-      left({ outdatedPackage: failed, error: new Error('update failed') })
+      { status: 'created', outdatedPackage: created },
+      { status: 'skipped', outdatedPackage: skipped },
+      { status: 'failed', outdatedPackage: failed, error: new Error('update failed') }
     ])
     const info = mock.method(logger, 'info')
 

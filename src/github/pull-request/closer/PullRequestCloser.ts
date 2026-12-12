@@ -4,7 +4,11 @@ import type {
 } from '../../GitHub.js'
 
 export class PullRequestCloser {
-  constructor (private readonly github: GitHub) {}
+  private readonly github: GitHub
+
+  constructor (github: GitHub) {
+    this.github = github
+  }
 
   async close (pullRequest: PullRequest): Promise<void> {
     const owner = pullRequest.base.repo.owner.login

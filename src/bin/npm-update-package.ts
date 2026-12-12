@@ -8,7 +8,7 @@ import { createRequirePackageJSON } from '../util/createRequirePackageJSON.js'
 const pkg = createRequirePackageJSON(import.meta.url)('../../package.json')
 
 try {
-  const options = initOptions()
+  const options = await initOptions()
   logger.level = options.logLevel
   logger.info(`Start ${pkg.name} v${pkg.version}`)
   await main(options)

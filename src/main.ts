@@ -1,7 +1,3 @@
-import {
-  isLeft,
-  isRight
-} from 'fp-ts/lib/Either.js'
 import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import { PackageUpdater } from './core/PackageUpdater.js'
 import { CommitMessageCreator } from './git/CommitMessageCreator.js'
@@ -27,8 +23,8 @@ import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
 import { logger } from './logger/logger.js'
 import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
-import { OutdatedPackageProcessorCreator } from './outdated-package-processor/OutdatedPackageProcessorCreator.js'
-import { PackageManagerCreator } from './package-manager/PackageManagerCreator.js'
+import { createOutdatedPackageProcessor } from './outdated-package-processor/createOutdatedPackageProcessor.js'
+import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
 export const main = async (options: Options): Promise<void> => {
@@ -49,6 +45,7 @@ export const main = async (options: Options): Promise<void> => {
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
   const terminal = new Terminal()
+  const packageManager = new Npm(terminal)
   const git = new Git(terminal)
   const remoteUrl = await git.getRemoteUrl()
   const gitRepo = GitRepository.of(remoteUrl)
@@ -91,8 +88,6 @@ export const main = async (options: Options): Promise<void> => {
   })
 
   const branchFinder = new BranchFinder(branches)
-  const packageManagerCreator = new PackageManagerCreator(options)
-  const packageManager = await packageManagerCreator.create(terminal)
   const pullRequestTitleCreator = new PullRequestTitleCreator(options.prTitle)
   const releasesFetcher = new ReleasesFetcher({
     options,
@@ -139,8 +134,7 @@ export const main = async (options: Options): Promise<void> => {
     packageManager,
     ncu
   })
-  const outdatedPackageProcessorCreator = new OutdatedPackageProcessorCreator(options)
-  const outdatedPackageProcessor = outdatedPackageProcessorCreator.create({
+  const outdatedPackageProcessor = createOutdatedPackageProcessor(options.outdatedPrStrategy, {
     git,
     packageManager,
     pullRequestCreator,
@@ -159,33 +153,27 @@ export const main = async (options: Options): Promise<void> => {
   const results = await outdatedPackagesProcessor.process(outdatedPackages)
   logger.debug(`results=${JSON.stringify(results)}`)
 
-  const succeededResults = results
-    // eslint-disable-next-line unicorn/no-array-callback-reference
-    .filter(isRight)
-    .map(({ right }) => right)
+  const succeededResults = results.filter(({ status }) => status !== 'failed')
   logger.debug(`succeededResults=${JSON.stringify(succeededResults)}`)
 
   const createdPackages = succeededResults
-    .filter(({ created }) => created)
+    .filter(({ status }) => status === 'created')
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`createdPackages=${JSON.stringify(createdPackages)}`)
 
   const skippedPackages = succeededResults
-    .filter(({ skipped }) => skipped)
+    .filter(({ status }) => status === 'skipped')
     .map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`skippedPackages=${JSON.stringify(skippedPackages)}`)
 
-  const failedResults = results
-    // eslint-disable-next-line unicorn/no-array-callback-reference
-    .filter(isLeft)
-    .map(({ left }) => left)
+  const failedResults = results.filter(({ status }) => status === 'failed')
   logger.debug(`failedResults=${JSON.stringify(failedResults)}`)
 
   const failedPackages = failedResults.map(({ outdatedPackage }) => outdatedPackage)
   logger.debug(`failedPackages=${JSON.stringify(failedPackages)}`)
 
   // TODO: Show as table
-  logger.info(`Processed ${succeededResults.length + failedPackages.length} packages:
+  logger.info(`Processed ${results.length} packages:
 - ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})
 - ${skippedPackages.length} packages: skipped: (${skippedPackages.map(({ name }) => name).join(',')})
 - ${failedPackages.length} packages: failed: (${failedPackages.map(({ name }) => name).join(',')})`)
