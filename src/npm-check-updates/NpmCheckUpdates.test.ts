@@ -254,6 +254,52 @@ await describe('NpmCheckUpdates', async () => {
     assert.deepEqual(updated.peerDependencies, { eslint: '^8.26.0' })
   })
 
+  await it('uses npm-check-updates defaults for an empty dependency selection and keeps candidates without range minima', async (context) => {
+    const registry = 'http://registry.test'
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath, 'utf8')
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: {
+        'local-package': 'file:../local-package',
+        'empty-range-package': '>2.0.0 <1.0.0'
+      },
+      devDependencies: { 'local-package': '^1.0.0' }
+    }))
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(manifestPath, originalManifest)
+    })
+    nock.disableNetConnect()
+    const packument = {
+      'dist-tags': { latest: '3.0.0' },
+      versions: { '3.0.0': { version: '3.0.0' } }
+    }
+    nock(registry).get('/local-package').reply(200, packument)
+    nock(registry).get('/empty-range-package').reply(200, packument)
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
+
+    const defaultChecker = new NpmCheckUpdates({ ...options, dependencyTypes: [] })
+    assert.deepEqual(await defaultChecker.check(), [
+      {
+        name: 'local-package',
+        currentVersion: SemVer.of('1.0.0'),
+        newVersion: SemVer.of('3.0.0'),
+        level: SemVerLevel.Major,
+        dependencyType: DependencyType.DevDependencies
+      },
+      {
+        name: 'empty-range-package',
+        currentVersion: SemVer.of('2.0.0'),
+        newVersion: SemVer.of('3.0.0'),
+        level: SemVerLevel.Major,
+        dependencyType: DependencyType.Dependencies
+      }
+    ])
+  })
+
   await it('continues to exclude deprecated releases and preserves the packageManager field', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
