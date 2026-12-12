@@ -165,6 +165,11 @@ await it('replaces configured package rules with the CLI JSON array and validate
   assert.deepEqual(fromCli.packageRules, cliRules)
   assert.deepEqual(cleared.packageRules, [])
 
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=null'], cwd), /packageRules must be an array/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[null]'], cwd), /packageRules\[0\] must be an object/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{}]'], cwd), /matchPackageNames must contain/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=[{"groupName":"future"}]'], cwd), /Unknown options.*groupName/)
+
   const invalidRules = [{ matchPackageNames: ['@types/node'], allowedVersions: 'latest' }]
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules', JSON.stringify(invalidRules)], cwd), /allowedVersions for @types\/node/)
   await writeFile(config, JSON.stringify({ packageRules: invalidRules }))

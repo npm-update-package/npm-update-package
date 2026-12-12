@@ -1,3 +1,4 @@
+import { InvalidArgumentError } from 'commander'
 import assert from 'node:assert'
 import {
   describe,
@@ -221,4 +222,15 @@ await describe('toCommanderOption', async () => {
       })
     })
   })
+})
+
+it('rejects invalid JSON values', () => {
+  const option = toCommanderOption({
+    name: 'package-rules',
+    description: 'package rules',
+    type: OptionType.Json,
+    required: false
+  })
+  assert.ok(option.parseArg)
+  assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
 })
