@@ -4,12 +4,16 @@
 
 ## 開発方法
 
+開発には `.nvmrc` で指定された Node.js を使用します。
+
 ロックファイルに従って依存関係をインストールし、lint、テスト、ビルドを実行します。
 
 ```sh
 npm ci
 npm run release:check
 ```
+
+CLI とテストの型を確認するには `npm run typecheck` を実行します。
 
 ## 🧱 アーキテクチャ
 

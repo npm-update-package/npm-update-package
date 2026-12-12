@@ -1,9 +1,13 @@
 [English](README.md) | **日本語**
 
-[![npm version](https://badge.fury.io/js/npm-update-package.svg)](https://badge.fury.io/js/npm-update-package)
+[![npm version](https://img.shields.io/npm/v/npm-update-package)](https://www.npmjs.com/package/npm-update-package)
 [![build](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/build.yml)
-[![lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lint.yml)
+[![eslint](https://github.com/npm-update-package/npm-update-package/actions/workflows/eslint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/eslint.yml)
+[![secretlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/secretlint.yml)
+[![lockfile-lint](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/lockfile-lint.yml)
+[![actionlint](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/actionlint.yml)
 [![test](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/test.yml)
+[![npm-update-package](https://github.com/npm-update-package/npm-update-package/actions/workflows/npm-update-package.yml/badge.svg)](https://github.com/npm-update-package/npm-update-package/actions/workflows/npm-update-package.yml)
 [![Codecov coverage](https://codecov.io/gh/npm-update-package/npm-update-package/branch/master/graph/badge.svg)](https://app.codecov.io/gh/npm-update-package/npm-update-package/branch/master)
 
 # npm-update-package
@@ -599,9 +603,15 @@ npx npm-update-package \
 
 |値|説明|
 |---|---|
-|`create`|新しいプルリクエストを作成する。|
-|`recreate`|古いプルリクエストを閉じて、新しいプルリクエストを作成する。|
-|`skip`|プルリクエストの作成をスキップする。|
+|`create`|既存のプルリクエストを残し、新しいプルリクエストを作成する。|
+|`recreate`|既存のプルリクエストを新しいプルリクエストに置き換える。|
+|`skip`|同じ依存関係のプルリクエストが開いている間は、新規作成を見送る。|
+
+更新先のバージョンごとに `npm-update-package/jsdom/v31.1.0` のようなブランチを使います。同名のブランチがすでにリモートにある場合は、どの戦略でも更新をスキップします。
+
+`recreate` では、新しいプルリクエストを開いてから、同じ依存関係の古いプルリクエストを閉じます。新規作成に失敗した場合は、古いプルリクエストが開いたままになります。
+
+`skip` では、既存のプルリクエストがマージまたはクローズされた後に、次回以降の実行で新しい更新を提案できます。
 
 設定ファイルでの指定例です。
 
