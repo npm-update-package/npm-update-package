@@ -1,5 +1,6 @@
 import type { Terminal } from '../../terminal/Terminal.js'
-import type { PackageManager } from '../PackageManager.js'
+import type { LockedPackageVersion, PackageManager } from '../PackageManager.js'
+import { installLockedVersion } from './installLockedVersion.js'
 import { isNpmVersions } from './NpmVersions.js'
 
 export class Npm implements PackageManager {
@@ -27,9 +28,15 @@ export class Npm implements PackageManager {
   }
 
   /**
+   * @param lockedVersion - The exact release selected by a package rule, if any.
    * @see https://docs.npmjs.com/cli/v8/commands/npm-install
    */
-  async install (): Promise<void> {
-    await this.terminal.run('npm', 'install')
+  async install (lockedVersion?: LockedPackageVersion): Promise<void> {
+    if (lockedVersion === undefined) {
+      await this.terminal.run('npm', 'install')
+      return
+    }
+
+    await installLockedVersion(this.terminal, this.packageFile, this.lockFile, lockedVersion)
   }
 }

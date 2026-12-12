@@ -1,4 +1,4 @@
-import { Option } from 'commander'
+import { InvalidArgumentError, Option } from 'commander'
 import type { CLIOption } from './CLIOption.js'
 import { OptionType } from './OptionType.js'
 import { parseBooleanOption } from './parseBooleanOption.js'
@@ -24,18 +24,31 @@ export const toCommanderOption = (cliOption: CLIOption): Option => {
     option.argParser(parseNumberOption)
   }
 
+  if (cliOption.type === OptionType.Json) {
+    option.argParser((argument) => {
+      try {
+        const value: unknown = JSON.parse(argument)
+        return value
+      } catch {
+        throw new InvalidArgumentError('Expected valid JSON.')
+      }
+    })
+  }
+
   return option
 }
 
 const createArgumentString = (cliOption: CLIOption): string => {
   const name = createArgumentNameString(cliOption.type)
-  return cliOption.required ? `<${name}>` : `[${name}]`
+  return cliOption.required || cliOption.type === OptionType.Json ? `<${name}>` : `[${name}]`
 }
 
 const createArgumentNameString = (optionType: OptionType): string => {
   switch (optionType) {
     case OptionType.Boolean:
       return 'boolean'
+    case OptionType.Json:
+      return 'json'
     case OptionType.Number:
       return 'number'
     case OptionType.String:

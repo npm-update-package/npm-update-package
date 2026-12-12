@@ -2,30 +2,39 @@ import {
   run,
   type RunOptions
 } from 'npm-check-updates'
-import { diff, gt, minVersion, validRange } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
 import type { Options } from '../options/Options.js'
-import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { SemVer } from '../semver/SemVer.js'
-import { isSemVerLevel } from '../semver/SemVerLevel.js'
+import { Terminal } from '../terminal/Terminal.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
+import { canApplyVersion, getSelectedDependencyTypes } from './dependencyDeclarations.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
-
-const defaultLookupTypes = [
-  DependencyType.Dependencies,
-  DependencyType.DevDependencies,
-  DependencyType.OptionalDependencies
-]
+import {
+  collectConstrainedPackages,
+  compilePackageVersionRules,
+  findPackageVersionRule,
+  type PackageVersionRule
+} from './packageVersionConstraints.js'
+import { resolveAllowedVersions } from './resolveAllowedVersions.js'
+import { toOutdatedPackages } from './toOutdatedPackages.js'
+import { withVersionRegistry } from './withVersionRegistry.js'
 
 export class NpmCheckUpdates {
   private readonly options: Options
+  private readonly terminal: Terminal
+  private readonly packageVersionRules: PackageVersionRule[]
 
-  constructor (options: Options) {
+  constructor (options: Options, terminal = new Terminal()) {
     this.options = options
+    this.terminal = terminal
+    this.packageVersionRules = compilePackageVersionRules(options.packageRules ?? [])
+  }
+
+  hasVersionConstraint (name: string): boolean {
+    return findPackageVersionRule(this.packageVersionRules, name) !== undefined
   }
 
   async check (): Promise<OutdatedPackage[]> {
@@ -37,22 +46,74 @@ export class NpmCheckUpdates {
     const { dependencyTypes, ignorePackages } = this.options
     const dep = createDepOptionValue(dependencyTypes)
     logger.trace(`dep=${dep}`)
-    return await this.run(pkg, {
+    const checkOptions: RunOptions = {
       jsonUpgraded: true,
       dep,
       ...(ignorePackages !== undefined && { reject: ignorePackages })
-    })
+    }
+    return this.packageVersionRules.length === 0
+      ? await this.run(pkg, checkOptions)
+      : await this.checkWithVersionConstraints(pkg, checkOptions)
   }
 
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
     const { dependencyTypes } = this.options
     const pkg = await readPackageJson('./package.json')
-    return await this.run(pkg, {
+    const updateOptions: RunOptions = {
       jsonUpgraded: true,
       dep: createDepOptionValue(dependencyTypes),
       filter: outdatedPackage.name,
       upgrade: true
+    }
+    if (this.hasVersionConstraint(outdatedPackage.name)) {
+      return await this.runWithVersions(pkg, updateOptions, {
+        [outdatedPackage.name]: outdatedPackage.newVersion.version
+      })
+    }
+    return await this.run(pkg, updateOptions)
+  }
+
+  private async checkWithVersionConstraints (pkg: PackageMetadata, checkOptions: RunOptions): Promise<OutdatedPackage[]> {
+    const { dependencyTypes, ignorePackages } = this.options
+    const constrainedPackages = collectConstrainedPackages(
+      pkg,
+      getSelectedDependencyTypes(dependencyTypes),
+      this.packageVersionRules,
+      ignorePackages
+    )
+
+    const unconstrained = await this.run(pkg, {
+      ...checkOptions,
+      filter: name => !this.hasVersionConstraint(name)
     })
+    if (constrainedPackages.length === 0) {
+      return unconstrained
+    }
+
+    const versions = await resolveAllowedVersions(this.terminal, constrainedPackages)
+    const constrained = await this.runWithVersions(pkg, checkOptions, versions)
+    return [...unconstrained, ...constrained]
+  }
+
+  private async runWithVersions (
+    pkg: PackageMetadata,
+    options: RunOptions,
+    versions: Record<string, string>
+  ): Promise<OutdatedPackage[]> {
+    const dependencyTypes = getSelectedDependencyTypes(this.options.dependencyTypes)
+    const names = new Set(Object.entries(versions)
+      .filter(([name, version]) => canApplyVersion(pkg, name, version, dependencyTypes))
+      .map(([name]) => name))
+    if (names.size === 0) {
+      return []
+    }
+
+    return await withVersionRegistry(versions, async registry => await this.run(pkg, {
+      ...options,
+      filter: name => names.has(name),
+      registry,
+      registryType: 'json'
+    }))
   }
 
   private async run (pkg: PackageMetadata, options: RunOptions): Promise<OutdatedPackage[]> {
@@ -66,73 +127,7 @@ export class NpmCheckUpdates {
       throw new Error(`npm-check-updates has outputted unexpected result. result=${JSON.stringify(result)}`)
     }
 
-    const resultEntries = Object.entries(result)
-    logger.trace(`resultEntries=${JSON.stringify(resultEntries)}`)
-
-    const outdatedPackages: OutdatedPackage[] = resultEntries
-      .map(([name, newVersionString]) => {
-        const dependency = this.extractDependency(pkg, name)
-        logger.trace(`currentVersionString=${String(dependency?.version)}`)
-
-        if (dependency === undefined) {
-          return undefined
-        }
-
-        const { version: currentVersionString, type: dependencyType } = dependency
-        logger.trace(`dependencyType=${String(dependencyType)}`)
-
-        const currentVersion = SemVer.of(currentVersionString)
-        const newVersion = SemVer.of(newVersionString)
-        const level = diff(currentVersion.version, newVersion.version) ?? undefined
-        logger.trace(`level=${String(level)}`)
-
-        if (!isSemVerLevel(level)) {
-          return undefined
-        }
-
-        const outdatedPackage: OutdatedPackage = {
-          name,
-          currentVersion,
-          newVersion,
-          level,
-          dependencyType
-        }
-        logger.trace(`outdatedPackage=${JSON.stringify(outdatedPackage)}`)
-        return outdatedPackage
-      })
-      .filter(outdatedPackage => outdatedPackage !== undefined)
-    logger.trace(`outdatedPackages=${JSON.stringify(outdatedPackages)}`)
-
-    if (resultEntries.length !== outdatedPackages.length) {
-      throw new Error(`Failed to running npm-check-updates. result=${JSON.stringify(result)}`)
-    }
-
-    return outdatedPackages
-  }
-
-  private extractDependency (pkg: PackageMetadata, packageName: string): { version: string; type: DependencyType } | undefined {
-    let dependency: { version: string; type: DependencyType } | undefined
-    let lowestVersion: NonNullable<ReturnType<typeof minVersion>> | undefined
-    const { dependencyTypes } = this.options
-    const selectedTypes = dependencyTypes.length === 0 ? defaultLookupTypes : dependencyTypes
-
-    // npm-check-updates uses the lowest range minimum and the last selected section on ties.
-    for (const type of selectedTypes) {
-      const version = pkg[type]?.[packageName]
-
-      if (version === undefined) {
-        continue
-      }
-
-      const minimum = validRange(version) === null ? undefined : minVersion(version) ?? undefined
-      if (minimum !== undefined && lowestVersion !== undefined && gt(minimum, lowestVersion)) {
-        continue
-      }
-
-      dependency = { version, type }
-      lowestVersion = minimum
-    }
-
-    return dependency
+    const dependencyTypes = getSelectedDependencyTypes(this.options.dependencyTypes)
+    return toOutdatedPackages(pkg, dependencyTypes, result)
   }
 }

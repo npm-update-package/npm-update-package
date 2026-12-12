@@ -1,9 +1,4 @@
 {
-  "src/core/PackageUpdater.test.ts": {
-    "unicorn/no-useless-promise-resolve-reject": {
-      "count": 2
-    }
-  },
   "src/git/GitRepository.test.ts": {
     "no-void": {
       "count": 2
@@ -208,11 +203,6 @@
     }
   },
   "src/semver/SemVerLevel.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
-  "src/semver/compareSemVers.test.ts": {
     "no-void": {
       "count": 1
     }

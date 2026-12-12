@@ -11,6 +11,12 @@ interface RequiredOption extends OptionBase {
   type: OptionType
 }
 
+interface OptionalJsonOption extends OptionBase {
+  required: false
+  type: typeof OptionType.Json
+  default?: undefined
+}
+
 interface OptionalBooleanOption extends OptionBase {
   required: false
   type: typeof OptionType.Boolean
@@ -35,6 +41,6 @@ interface OptionalStringArrayOption extends OptionBase {
   default?: string[]
 }
 
-type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption
+type OptionalOption = OptionalJsonOption | OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption
 
 export type CLIOption = RequiredOption | OptionalOption

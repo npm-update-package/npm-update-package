@@ -24,6 +24,13 @@ export class PackageUpdater {
       throw new Error(`Failed to update ${outdatedPackage.name}.`)
     }
 
-    await this.packageManager.install()
+    if (this.ncu.hasVersionConstraint(outdatedPackage.name)) {
+      await this.packageManager.install({
+        name: outdatedPackage.name,
+        version: outdatedPackage.newVersion.version
+      })
+    } else {
+      await this.packageManager.install()
+    }
   }
 }

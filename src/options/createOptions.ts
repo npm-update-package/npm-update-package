@@ -6,6 +6,7 @@ import {
   isOptions,
   type Options
 } from './Options.js'
+import { validatePackageRules } from './PackageRules.js'
 import { readConfig } from './readConfig.js'
 import { toCommanderOption } from './toCommanderOption.js'
 
@@ -32,6 +33,10 @@ export const createOptions = async (
     Object.entries(cliValues).filter(([name]) => program.getOptionValueSource(name) === 'cli')
   )
   const options = { ...cliValues, ...config, ...explicitOptions }
+  if (Object.hasOwn(explicitOptions, 'packageRules')) {
+    const cliRules = validatePackageRules(explicitOptions['packageRules'])
+    options.packageRules = [...(config.packageRules ?? []), ...cliRules]
+  }
 
   if (!isOptions(options)) {
     throw new Error('Failed to parse command-line options.')
