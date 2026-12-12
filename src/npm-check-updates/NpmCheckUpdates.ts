@@ -26,6 +26,10 @@ const defaultLookupTypes = [
   DependencyType.OptionalDependencies
 ]
 
+const getMinimumVersion = (range: string | undefined): NonNullable<ReturnType<typeof minVersion>> | undefined => {
+  return range === undefined || validRange(range) === null ? undefined : (minVersion(range) ?? undefined)
+}
+
 export class NpmCheckUpdates {
   private readonly options: Options
   private readonly terminal: Terminal
@@ -73,7 +77,7 @@ export class NpmCheckUpdates {
         continue
       }
       const dependency = this.extractDependency(pkg, name)
-      const currentVersion = dependency === undefined ? undefined : (minVersion(dependency.version) ?? undefined)
+      const currentVersion = getMinimumVersion(dependency?.version)
       if (currentVersion !== undefined) {
         constrainedPackages.push({ name, currentVersion: currentVersion.version, ranges })
       }
@@ -199,8 +203,7 @@ export class NpmCheckUpdates {
 
   private canUseVersion (pkg: PackageMetadata, name: string, version: string): boolean {
     return this.selectedDependencyTypes.every(type => {
-      const current = pkg[type]?.[name]
-      const minimum = current === undefined ? undefined : (minVersion(current) ?? undefined)
+      const minimum = getMinimumVersion(pkg[type]?.[name])
       return minimum === undefined || !gt(minimum, version)
     })
   }
@@ -216,7 +219,7 @@ export class NpmCheckUpdates {
         continue
       }
 
-      const minimum = validRange(version) === null ? undefined : minVersion(version) ?? undefined
+      const minimum = getMinimumVersion(version)
       if (minimum !== undefined && lowestVersion !== undefined && gt(minimum, lowestVersion)) {
         continue
       }

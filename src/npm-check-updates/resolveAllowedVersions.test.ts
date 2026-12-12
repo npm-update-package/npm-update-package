@@ -3,11 +3,11 @@ import { it } from 'node:test'
 import type { Terminal } from '../terminal/Terminal.js'
 import { resolveAllowedVersions } from './resolveAllowedVersions.js'
 
-const checkVersion = async (age: string, published: string, release: unknown): Promise<Record<string, string>> => {
+const checkVersion = async (age: string, times: unknown, release: unknown): Promise<Record<string, string>> => {
   const terminals: Record<string, unknown> = {
     config: age,
     info: ['1.0.0', '1.1.0'],
-    time: { '1.1.0': published },
+    time: times,
     deprecated: release
   }
   const terminal: Terminal = {
@@ -23,18 +23,28 @@ const checkVersion = async (age: string, published: string, release: unknown): P
 }
 
 await it('selects a stable release when npm has no minimum release age configured', async () => {
-  const versions = await checkVersion('undefined', '', { version: '1.1.0' })
+  const versions = await checkVersion('undefined', {}, { version: '1.1.0' })
   assert.equal(versions['example'], '1.1.0')
 })
 
 await it('interprets hourly and minute release ages and skips updates too recent to install', async () => {
   const published = new Date(Date.now() - 90 * 60 * 1000).toISOString()
-  const acceptedRelease = await checkVersion('75m', published, { version: '1.1.0' })
-  const recentRelease = await checkVersion('2h', published, { version: '1.1.0' })
+  const times = { '1.1.0': published }
+  const acceptedRelease = await checkVersion('75m', times, { version: '1.1.0' })
+  const recentRelease = await checkVersion('2h', times, { version: '1.1.0' })
   assert.equal(acceptedRelease['example'], '1.1.0')
   assert.equal(recentRelease['example'], undefined)
 })
 
 await it('rejects npm metadata when the returned release differs from the requested version', async () => {
-  await assert.rejects(checkVersion('undefined', '', { version: '2.0.0' }), /Unexpected npm release metadata for example@1\.1\.0/)
+  await assert.rejects(checkVersion('undefined', {}, { version: '2.0.0' }), /Unexpected npm release metadata for example@1\.1\.0/)
+})
+
+await it('skips a release with no publication timestamp when an age limit is set', async () => {
+  const versions = await checkVersion('7', {}, { version: '1.1.0' })
+  assert.equal(versions['example'], undefined)
+})
+
+await it('rejects malformed publication times from npm', async () => {
+  await assert.rejects(checkVersion('7', { '1.1.0': 123 }, { version: '1.1.0' }), /Unexpected npm release times for example/)
 })

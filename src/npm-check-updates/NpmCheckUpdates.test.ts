@@ -420,6 +420,46 @@ await describe('NpmCheckUpdates', async () => {
     })
   })
 
+  await it('skips package rules for names without an updatable SemVer declaration', async (context) => {
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath, 'utf8')
+    context.after(async () => { await writeFile(manifestPath, originalManifest) })
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { 'local-package': 'file:../local-package' }
+    }))
+    run.mock.mockImplementation(async () => ({}))
+    const configured = new NpmCheckUpdates({
+      ...options,
+      packageRules: [{ matchPackageNames: ['absent-package', 'local-package'], allowedVersions: '1.2.3' }]
+    }, {
+      run: () => Promise.reject(new Error('An absent or local package cannot be resolved from npm'))
+    })
+
+    assert.deepEqual(await configured.check(), [])
+  })
+
+  await it('avoids rewriting a higher declaration in another dependency section', async (context) => {
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath, 'utf8')
+    context.after(async () => { await writeFile(manifestPath, originalManifest) })
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { [outdatedPackage.name]: '^1.0.0' },
+      devDependencies: { [outdatedPackage.name]: 'file:../local-package' },
+      peerDependencies: { [outdatedPackage.name]: '^9.0.0' }
+    }))
+    const configured = new NpmCheckUpdates({
+      ...options,
+      packageRules: [{ matchPackageNames: [outdatedPackage.name], allowedVersions: '^2' }]
+    })
+
+    assert.deepEqual(await configured.update(outdatedPackage), [])
+    assert.equal(run.mock.callCount(), 0)
+  })
+
   await it('applies the npm release age to both checks and manifest upgrades', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')

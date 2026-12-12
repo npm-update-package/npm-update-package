@@ -80,12 +80,12 @@ await describe('Npm', async () => {
       const manifest = '{"dependencies":{"example":"^1.2.3"}}'
       await writeFile(npm.packageFile, manifest)
       const selection = { name: 'example', version: '1.2.3' }
-      let resolvedVersion = '1.2.3'
+      let lockFile: unknown = { packages: { 'node_modules/example': { version: '1.2.3' } } }
       runMock.mock.mockImplementation(async (_command, ...args) => {
         if (args.includes('--package-lock-only')) {
           assert.equal(args.at(-1), 'example@1.2.3')
           await writeFile(npm.packageFile, '{"dependencies":{"example":"1.2.3"}}')
-          await writeFile(npm.lockFile, JSON.stringify({ packages: { 'node_modules/example': { version: resolvedVersion } } }))
+          await writeFile(npm.lockFile, JSON.stringify(lockFile))
         } else {
           assert.deepEqual(args, ['install'])
           assert.equal(await readFile(npm.packageFile, 'utf8'), manifest)
@@ -94,7 +94,11 @@ await describe('Npm', async () => {
       })
 
       await npm.install(selection)
-      resolvedVersion = '1.3.0'
+      lockFile = { dependencies: { example: { version: '1.2.3' } } }
+      await npm.install(selection)
+      lockFile = { packages: { 'node_modules/example': { version: '1.3.0' } } }
+      await assert.rejects(npm.install(selection), /Failed to lock example to 1\.2\.3/)
+      lockFile = { packages: false }
       await assert.rejects(npm.install(selection), /Failed to lock example to 1\.2\.3/)
       assert.equal(await readFile(npm.packageFile, 'utf8'), manifest)
     })
