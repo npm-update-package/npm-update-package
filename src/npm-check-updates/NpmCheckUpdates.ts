@@ -2,6 +2,7 @@ import {
   run,
   type RunOptions
 } from 'npm-check-updates'
+import { diff } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
@@ -9,8 +10,8 @@ import type { Options } from '../options/Options.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { compareSemVers } from '../semver/compareSemVers.js'
 import { SemVer } from '../semver/SemVer.js'
+import { isSemVerLevel } from '../semver/SemVerLevel.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 
@@ -84,10 +85,10 @@ export class NpmCheckUpdates {
 
         const currentVersion = SemVer.of(currentVersionString)
         const newVersion = SemVer.of(newVersionString)
-        const level = compareSemVers(currentVersion, newVersion)
+        const level = diff(currentVersion.version, newVersion.version) ?? undefined
         logger.trace(`level=${String(level)}`)
 
-        if (level === undefined) {
+        if (!isSemVerLevel(level)) {
           return undefined
         }
 
