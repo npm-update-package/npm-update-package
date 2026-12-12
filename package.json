@@ -1,6 +1,6 @@
 {
   "name": "npm-update-package",
-  "version": "6.0.1",
+  "version": "6.1.1",
   "description": "🔄 CLI tool for creating pull requests to update npm packages",
   "type": "module",
   "scripts": {
@@ -8,28 +8,34 @@
     "clean": "rimraf dist",
     "doctoc": "doctoc --github --notitle --update-only README.md README.ja.md",
     "lint": "eslint .",
+    "lint:lockfile": "lockfile-lint",
+    "lint:secrets": "secretlint \"**/*\"",
     "release:check": "npm-run-all lint test build",
-    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\""
+    "test": "node --test --import tsx/esm --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "bin": "dist/src/bin/npm-update-package.js",
+  "types": "dist/src/config.d.cts",
   "files": [
     "dist"
   ],
   "engines": {
-    "node": ">=20"
+    "node": "22.x || 24.x || 26.x"
   },
   "dependencies": {
     "@octokit/rest": "22.0.1",
+    "c12": "4.0.0-rc.4",
     "commander": "12.1.0",
     "execa": "10.2.1",
     "fp-ts": "2.16.11",
     "http-status-codes": "2.3.0",
     "io-ts": "2.2.22",
+    "jiti": "2.7.0",
     "jsdom": "21.1.2",
     "lodash": "4.17.23",
     "log4js": "6.9.1",
     "mustache": "4.2.0",
-    "npm-check-updates": "18.3.1",
+    "npm-check-updates": "20.0.2",
     "parse-github-url": "1.0.4",
     "safe-marked": "16.0.0",
     "semver": "7.7.4"
@@ -40,15 +46,17 @@
     "@types/jsdom": "21.1.7",
     "@types/lodash": "4.17.28",
     "@types/mustache": "4.2.6",
-    "@types/node": "20.14.12",
+    "@types/node": "22.20.7",
     "@types/parse-github-url": "1.0.3",
     "@types/semver": "7.7.1",
     "doctoc": "2.5.0",
     "eslint": "10.16.0",
     "eslint-config-lodash": "5.0.0",
-    "nock": "14.0.16",
+    "lockfile-lint": "5.1.1",
+    "nock": "15.0.7",
     "npm-run-all2": "9.1.0",
     "rimraf": "6.1.4",
+    "secretlint": "14.1.0",
     "test-each": "7.0.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",

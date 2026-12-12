@@ -6,12 +6,12 @@ import { OutdatedPullRequestStrategy } from '../outdated-package-processor/Outda
 import { DependencyType } from '../package-json/DependencyType.js'
 import { initOptions } from './initOptions.js'
 
-await it('initOptions uses CLI defaults when only a token is given', (context) => {
+await it('initOptions uses CLI defaults when only a token is given', async (context) => {
   const { argv } = process
   context.after(() => { process.argv = argv })
   process.argv = [...argv.slice(0, 2), '--github-token', 'test-token']
 
-  const options = initOptions()
+  const options = await initOptions()
 
   assert.equal(options.githubToken, 'test-token')
   assert.equal(options.logLevel, LogLevel.Info)

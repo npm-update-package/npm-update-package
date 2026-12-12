@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "src/git/GitTransaction.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
   "src/github/GitHub.test.ts": {
     "unicorn/consistent-boolean-name": {
       "count": 1
@@ -137,11 +132,6 @@
       "count": 1
     }
   },
-  "src/options/Options.ts": {
-    "unicorn/max-nested-calls": {
-      "count": 16
-    }
-  },
   "src/options/parseBooleanOption.test.ts": {
     "no-void": {
       "count": 2
@@ -162,27 +152,12 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/OutdatedPackageProcessorCreator.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
   "src/outdated-package-processor/OutdatedPullRequestStrategy.test.ts": {
     "no-void": {
       "count": 1
     }
   },
-  "src/outdated-package-processor/create/Create.ts": {
-    "unicorn/no-return-array-push": {
-      "count": 1
-    }
-  },
-  "src/outdated-package-processor/recreate/Recreate.ts": {
-    "unicorn/no-return-array-push": {
-      "count": 1
-    }
-  },
-  "src/outdated-package-processor/skip/Skip.ts": {
+  "src/outdated-package-processor/createDependencyPullRequest.ts": {
     "unicorn/no-return-array-push": {
       "count": 1
     }
