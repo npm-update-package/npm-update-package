@@ -1,30 +1,10 @@
-import { compileAllowedVersions, compilePackageNamePatterns, type PatternMatcher } from '../options/packageRulePatterns.js'
-import type { PackageRuleConfig } from '../options/PackageRules.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
-import { findDependencyDeclaration, getMinimumVersion } from './dependencyDeclarations.js'
-
-export interface ConstrainedPackage {
-  name: string
-  currentVersion: string
-  allowsVersion: PatternMatcher
-}
-
-export interface PackageVersionRule {
-  matchesName: PatternMatcher
-  allowsVersion: PatternMatcher
-}
-
-export const compilePackageVersionRules = (rules: readonly PackageRuleConfig[]): PackageVersionRule[] => {
-  return rules.map(({ matchPackageNames, allowedVersions }) => ({
-    matchesName: compilePackageNamePatterns(matchPackageNames),
-    allowsVersion: compileAllowedVersions(allowedVersions)
-  }))
-}
-
-export const findPackageVersionRule = (rules: readonly PackageVersionRule[], name: string): PackageVersionRule | undefined => {
-  return rules.findLast(rule => rule.matchesName(name))
-}
+import type { ConstrainedPackage } from './ConstrainedPackage.js'
+import { findDependencyDeclaration } from './findDependencyDeclaration.js'
+import { findPackageVersionRule } from './findPackageVersionRule.js'
+import { getMinimumVersion } from './getMinimumVersion.js'
+import type { PackageVersionRule } from './PackageVersionRule.js'
 
 export const collectConstrainedPackages = (
   pkg: PackageMetadata,

@@ -6,7 +6,7 @@ import {
   isOptions,
   type Options
 } from './Options.js'
-import { validatePackageRules } from './PackageRules.js'
+import { validatePackageRules } from './validatePackageRules.js'
 import { readConfig } from './readConfig.js'
 import { toCommanderOption } from './toCommanderOption.js'
 

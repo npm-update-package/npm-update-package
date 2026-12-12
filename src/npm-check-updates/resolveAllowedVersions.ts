@@ -1,25 +1,9 @@
-import { gt, prerelease, rsort, valid } from 'semver'
+import { gt, prerelease, valid } from 'semver'
 import { getReleaseAgeCutoff } from '../package-manager/npm/getReleaseAgeCutoff.js'
 import { Npm } from '../package-manager/npm/Npm.js'
-import { isReleaseDeprecated, readReleaseTimes } from '../package-manager/npm/releaseMetadata.js'
 import type { Terminal } from '../terminal/Terminal.js'
-import type { ConstrainedPackage } from './packageVersionConstraints.js'
-
-const findEligibleRelease = async (
-  terminal: Terminal,
-  name: string,
-  versions: string[],
-  cutoff: number | undefined
-): Promise<string | undefined> => {
-  const releaseTimes = cutoff === undefined ? {} : await readReleaseTimes(terminal, name)
-  for (const version of rsort(versions)) {
-    const isOldEnough = cutoff === undefined || Date.parse(releaseTimes[version] ?? '') <= cutoff
-    if (isOldEnough && !await isReleaseDeprecated(terminal, name, version)) {
-      return version
-    }
-  }
-  return undefined
-}
+import type { ConstrainedPackage } from './ConstrainedPackage.js'
+import { findEligibleRelease } from './findEligibleRelease.js'
 
 export const resolveAllowedVersions = async (
   terminal: Terminal,

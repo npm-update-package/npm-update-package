@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
-import { compileAllowedVersions } from '../options/packageRulePatterns.js'
+import { compileAllowedVersions } from '../options/compileAllowedVersions.js'
 import type { Terminal } from '../terminal/Terminal.js'
 import { resolveAllowedVersions } from './resolveAllowedVersions.js'
 

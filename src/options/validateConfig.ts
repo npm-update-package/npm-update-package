@@ -3,7 +3,7 @@ import {
   configSchema,
   type Config
 } from './Options.js'
-import { validatePackageRules } from './PackageRules.js'
+import { validatePackageRules } from './validatePackageRules.js'
 
 export const validateConfig = (config: unknown): Config => {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {

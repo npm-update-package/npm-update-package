@@ -107,11 +107,6 @@
       "count": 1
     }
   },
-  "src/npm-check-updates/NpmCheckUpdates.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
   "src/npm-check-updates/NpmCheckUpdatesResult.test.ts": {
     "no-void": {
       "count": 1
