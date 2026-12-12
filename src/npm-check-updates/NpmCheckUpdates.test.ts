@@ -18,6 +18,7 @@ import {
 } from 'node:test'
 import nock from 'nock'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import { createPullRequestMetadata } from '../github/pull-request/metadata/createPullRequestMetadata.js'
 import { LogLevel } from '../logger/LogLevel.js'
 import type { Options } from '../options/Options.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
@@ -69,7 +70,7 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
   },
   peerDependencies: { 'peer-package': '1.0.0' },
   bundledDependencies: { 'bundled-package': '1.0.0' },
-  optionalDependencies: { 'optional-package': '1.0.0' }
+  optionalDependencies: { 'optional-package': '1.0.1' }
 }))
 await writeFile(path.join(project, 'package-lock.json'), '{}')
 await writeFile(path.join(project, '.npmrc'), 'min-release-age=7\n')
@@ -86,13 +87,13 @@ await describe('NpmCheckUpdates', async () => {
   const checker = new NpmCheckUpdates(options)
   beforeEach(() => { run.mock.resetCalls() })
 
-  await it('passes the requested dependency types and maps upgrades to their original dependency types', async () => {
+  await it('maps update candidates to their dependency types and pull request metadata', async () => {
     run.mock.mockImplementation(async () => ({
       'production-package': '^2.0.0',
       'development-package': '1.1.0',
-      'peer-package': '1.0.1',
+      'peer-package': '1.0.1-beta.2',
       'bundled-package': '1.0.1',
-      'optional-package': '1.0.1'
+      'optional-package': '1.0.0'
     }))
 
     const result = await checker.check()
@@ -115,7 +116,7 @@ await describe('NpmCheckUpdates', async () => {
       {
         name: 'peer-package',
         currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('1.0.1'),
+        newVersion: SemVer.of('1.0.1-beta.2'),
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.PeerDependencies
       },
@@ -128,11 +129,18 @@ await describe('NpmCheckUpdates', async () => {
       },
       {
         name: 'optional-package',
-        currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('1.0.1'),
+        currentVersion: SemVer.of('1.0.1'),
+        newVersion: SemVer.of('1.0.0'),
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.OptionalDependencies
       }
+    ])
+    assert.deepEqual(createPullRequestMetadata(result).packages, [
+      { name: 'production-package', currentVersion: '1.0.0', newVersion: '2.0.0', level: 'major' },
+      { name: 'development-package', currentVersion: '1.0.0', newVersion: '1.1.0', level: 'minor' },
+      { name: 'peer-package', currentVersion: '1.0.0', newVersion: '1.0.1', level: 'patch' },
+      { name: 'bundled-package', currentVersion: '1.0.0', newVersion: '1.0.1', level: 'patch' },
+      { name: 'optional-package', currentVersion: '1.0.1', newVersion: '1.0.0', level: 'patch' }
     ])
   })
 
@@ -167,8 +175,8 @@ await describe('NpmCheckUpdates', async () => {
     await assert.rejects(checker.check(), /Failed to running npm-check-updates.*missing-package/)
   })
 
-  await it('rejects a result that does not upgrade the current version', async () => {
-    run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '^1.0.0' }))
+  await it('rejects a result that normalizes to the current version', async () => {
+    run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '~1.0.0-rc.1' }))
 
     await assert.rejects(checker.check(), /Failed to running npm-check-updates.*production-package/)
   })
