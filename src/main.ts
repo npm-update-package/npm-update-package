@@ -16,7 +16,6 @@ import {
   type ProcessOutdatedPackageDependencies
 } from './outdated-package-processor/processOutdatedPackage.js'
 import { Npm } from './package-manager/npm/Npm.js'
-import { Terminal } from './terminal/Terminal.js'
 
 export const main = async (options: Options): Promise<void> => {
   logger.debug(`options=${JSON.stringify({
@@ -34,9 +33,8 @@ export const main = async (options: Options): Promise<void> => {
 
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
-  const terminal = new Terminal()
-  const packageManager = new Npm(terminal)
-  const git = new Git(terminal)
+  const packageManager = new Npm()
+  const git = new Git()
   const remoteUrl = await git.getRemoteUrl()
   const gitRepo = parseGitRepository(remoteUrl)
   logger.debug(`gitRepo=${JSON.stringify(gitRepo)}`)

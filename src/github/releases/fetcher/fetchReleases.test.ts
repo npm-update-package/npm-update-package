@@ -3,7 +3,6 @@ import { it } from 'node:test'
 import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import { Npm } from '../../../package-manager/npm/Npm.js'
 import { parseSemVer } from '../../../semver/parseSemVer.js'
-import { Terminal } from '../../../terminal/Terminal.js'
 import { fetchReleases } from './fetchReleases.js'
 
 await it('fetchReleases checks version bounds and skips tags without a release', async ({ mock }) => {
@@ -15,7 +14,7 @@ await it('fetchReleases checks version bounds and skips tags without a release',
     assert.ok(urls.includes(url), url)
     return new Response(undefined, { status: url.endsWith('/v1.1.1') ? 404 : 200 })
   })
-  const packageManager = new Npm(new Terminal())
+  const packageManager = new Npm()
   const getVersions = mock.method(packageManager, 'getVersions', async () => [
     '1.0.0', '1.1.0', '1.1.1', '2.0.0', '2.1.0', 'invalid'
   ])

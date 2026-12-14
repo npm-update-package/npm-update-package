@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { after, describe, it, mock } from 'node:test'
+import { after, beforeEach, describe, it, mock } from 'node:test'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
 import {
   GitHub,
@@ -20,7 +20,7 @@ import { OutdatedPullRequestStrategy } from './outdated-package-processor/Outdat
 import { DependencyType } from './package-json/DependencyType.js'
 import { parseSemVer } from './semver/parseSemVer.js'
 import { SemVerLevel } from './semver/SemVerLevel.js'
-import { Terminal } from './terminal/Terminal.js'
+import type { runCommand } from './terminal/runCommand.js'
 
 const options: Options = {
   commitMessage: 'Update {{{packageName}}}',
@@ -68,18 +68,28 @@ process.chdir(project)
 const require = createRequire(import.meta.url)
 const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
 const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected update check') })
+const runCommandMock = mock.fn<typeof runCommand>()
+mock.module('execa', {
+  namedExports: {
+    execa: async (command: string, args: string[]) => ({ stdout: await runCommandMock(command, ...args) })
+  }
+})
 const { main } = await import('./main.js')
 
 await describe('main', async () => {
+  beforeEach(() => {
+    runCommandMock.mock.resetCalls()
+    runCommandMock.mock.mockImplementation(async () => { throw new Error('unexpected command') })
+  })
+
   await it('redacts the token and exits without using Git when all packages are current', async ({ mock }) => {
     run.mock.mockImplementation(async () => ({}))
-    const terminal = mock.method(Terminal.prototype, 'run', async () => { throw new Error('unexpected command') })
     const info = mock.method(logger, 'info')
     const debug = mock.method(logger, 'debug')
 
     await main(options)
 
-    assert.equal(terminal.mock.callCount(), 0)
+    assert.equal(runCommandMock.mock.callCount(), 0)
     assert.deepEqual(info.mock.calls.map(call => call.arguments), [['All packages are up-to-date.']])
     const debugOutput = JSON.stringify(debug.mock.calls.map(call => call.arguments))
     assert.match(debugOutput, /\*\*\*/)
@@ -98,7 +108,7 @@ await describe('main', async () => {
 
   await it('stops when the Git remote cannot be parsed', async ({ mock }) => {
     run.mock.mockImplementation(async () => ({ example: '2.0.0' }))
-    mock.method(Terminal.prototype, 'run', () => Promise.resolve('invalid remote'))
+    runCommandMock.mock.mockImplementation(() => Promise.resolve('invalid remote'))
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => { throw new Error('unexpected API call') })
 
     await assert.rejects(main(options), /Failed to parse remote url\. URL=invalid remote/)
@@ -115,7 +125,7 @@ await describe('main', async () => {
       }
       return { [created.name]: '2.0.0', [skipped.name]: '2.0.0', [failed.name]: '2.0.0' }
     })
-    const terminal = mock.method(Terminal.prototype, 'run', async (_command: string, subcommand: string) => {
+    runCommandMock.mock.mockImplementation(async (_command: string, subcommand: string) => {
       return subcommand === 'remote' ? 'https://github.com/example/project.git' : ''
     })
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => ({
@@ -144,7 +154,7 @@ await describe('main', async () => {
     assert.deepEqual(fetchRepository.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchBranches.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchPullRequests.mock.calls.map(call => call.arguments), [[repository]])
-    const commands = terminal.mock.calls.map(call => call.arguments)
+    const commands = runCommandMock.mock.calls.map(call => call.arguments)
     assert.deepEqual(commands.slice(0, 3), [
       ['git', 'remote', 'get-url', '--push', 'origin'],
       ['git', 'config', 'user.name', options.gitUserName],
