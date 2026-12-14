@@ -1,3 +1,4 @@
+import { ExecaError } from 'execa'
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { compileAllowedVersions } from '../options/compileAllowedVersions.js'
@@ -48,4 +49,43 @@ await it('skips a release with no publication timestamp when an age limit is set
 
 await it('rejects malformed publication times from npm', async () => {
   await assert.rejects(checkVersion('7', { '1.1.0': 123 }, { version: '1.1.0' }), /Unexpected npm release times for example/)
+})
+
+await it('continues resolving other dependencies after an npm lookup fails', async () => {
+  const missing = Object.assign(new ExecaError(), {
+    exitCode: 1,
+    shortMessage: 'Registry lookup failed.'
+  })
+  const terminal: Terminal = {
+    async run (_command, operation, name) {
+      if (operation === 'config') {
+        return 'undefined'
+      }
+      if (name === 'missing-package') {
+        throw missing
+      }
+      return operation === 'info' ? '["1.1.0"]' : '{"version":"1.1.0"}'
+    }
+  }
+  const allowsVersion = compileAllowedVersions('<2')
+  const versions = await resolveAllowedVersions(terminal, [
+    { name: 'missing-package', currentVersion: '1.0.0', allowsVersion },
+    { name: 'available-package', currentVersion: '1.0.0', allowsVersion }
+  ])
+  assert.deepEqual(Object.entries(versions), [['available-package', '1.1.0']])
+})
+
+await it('propagates errors when npm could not run to completion', async () => {
+  const error = Object.assign(new ExecaError(), { message: 'npm did not start.' })
+  const terminal: Terminal = {
+    async run (_command, operation) {
+      if (operation === 'config') {
+        return 'undefined'
+      }
+      throw error
+    }
+  }
+  await assert.rejects(resolveAllowedVersions(terminal, [{
+    name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2')
+  }]), error)
 })

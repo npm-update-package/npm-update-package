@@ -2,6 +2,8 @@ import type { RunOptions } from 'npm-check-updates'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
+import { findLockedVersion } from '../package-manager/npm/findLockedVersion.js'
+import { readNpmLockfile } from '../package-manager/npm/readNpmLockfile.js'
 import { canApplyVersion } from './canApplyVersion.js'
 import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
 import { withVersionRegistry } from './withVersionRegistry.js'
@@ -21,8 +23,9 @@ export const runWithVersions = async (
   options: RunOptions,
   versions: Record<string, string>
 ): Promise<OutdatedPackage[]> => {
+  const lockfile = await readNpmLockfile('package-lock.json')
   const names = new Set(Object.entries(versions)
-    .filter(([name, version]) => canApplyVersion(pkg, name, version, dependencyTypes))
+    .filter(([name, version]) => canApplyVersion(pkg, name, version, dependencyTypes, findLockedVersion(lockfile, name)))
     .map(([name]) => name))
   if (names.size === 0) {
     return []

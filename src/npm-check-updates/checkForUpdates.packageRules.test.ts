@@ -115,7 +115,7 @@ await describe('checking and applying package rules', async () => {
       { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
     ])
 
-    const candidates = await checkForUpdates(options, rules, terminal)
+    const candidates = await checkForUpdates({ ...options, ignorePackages: ['ignored-*'] }, rules, terminal)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['unruled-package', '1.1.0'],
       ['ruled-package', '1.2.0']
@@ -136,13 +136,55 @@ await describe('checking and applying package rules', async () => {
     await writeFile(manifestPath, JSON.stringify({
       name: 'test-project',
       version: '1.0.0',
-      dependencies: { 'local-package': 'file:../local-package' }
+      dependencies: { 'local-package': 'file:../local-package', '@private/example': '^1.0.0' }
     }))
     run.mock.mockImplementation(async () => ({}))
-    const rules = compilePackageVersionRules([{ matchPackageNames: ['absent-package', 'local-package'], allowedVersions: '1.2.3' }])
+    const rules = compilePackageVersionRules([{ matchPackageNames: ['absent-package', 'local-package', '@private/*'], allowedVersions: '1.2.3' }])
     const terminal = { run: () => Promise.reject(new Error('An absent or local package cannot be resolved from npm')) }
 
-    assert.deepEqual(await checkForUpdates(options, rules, terminal), [])
+    assert.deepEqual(await checkForUpdates({ ...options, ignorePackages: ['@private_*'] }, rules, terminal), [])
+  })
+
+  await it('does not replace a newer lockfile resolution with a lower allowed version', async (context) => {
+    const manifestPath = path.join(project, 'package.json')
+    const lockfilePath = path.join(project, 'package-lock.json')
+    const originalManifest = await readFile(manifestPath, 'utf8')
+    const originalLockfile = await readFile(lockfilePath, 'utf8')
+    context.after(async () => {
+      await writeFile(manifestPath, originalManifest)
+      await writeFile(lockfilePath, originalLockfile)
+    })
+    const manifest = JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { [outdatedPackage.name]: '^1.0.0' }
+    })
+    const lockfile = JSON.stringify({
+      lockfileVersion: 3,
+      packages: { [`node_modules/${outdatedPackage.name}`]: { version: '3.0.0' } }
+    })
+    await writeFile(manifestPath, manifest)
+    await writeFile(lockfilePath, lockfile)
+    run.mock.mockImplementation(async () => ({}))
+    const rules = compilePackageVersionRules([{ matchPackageNames: [outdatedPackage.name], allowedVersions: '2.0.0' }])
+    const terminal = {
+      async run (_command: string, operation: string): Promise<string> {
+        switch (operation) {
+          case 'config':
+            return 'undefined'
+          case 'info':
+            return '["1.0.0","2.0.0","3.0.0"]'
+          default:
+            return '{"version":"2.0.0"}'
+        }
+      }
+    }
+
+    assert.deepEqual(await checkForUpdates({ dependencyTypes: options.dependencyTypes }, rules, terminal), [])
+    assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes, findPackageVersionRule(rules, outdatedPackage.name)), [])
+    assert.equal(run.mock.callCount(), 1)
+    assert.equal(await readFile(manifestPath, 'utf8'), manifest)
+    assert.equal(await readFile(lockfilePath, 'utf8'), lockfile)
   })
 
   await it('avoids rewriting a higher declaration in another dependency section', async (context) => {

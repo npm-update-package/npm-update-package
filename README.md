@@ -645,7 +645,7 @@ Restrict update versions for specific packages.
 
 Use exact names, case-insensitive globs, or regular expressions in `matchPackageNames`. Write a regular expression as `/pattern/` or `/pattern/i`. Prefix a pattern with `!` to exclude matching names. Use `["*"]` to match every package. Specify a SemVer range, a single version, or a regular expression in `allowedVersions`. When several rules match, the last matching rule supplies the constraint.
 
-The updater selects the highest eligible stable release that is newer than the current version. Packages in `ignorePackages` are skipped, as are packages with no eligible update. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+The updater selects the highest eligible stable release that is newer than the current version. Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
 
 Example configuration file:
 

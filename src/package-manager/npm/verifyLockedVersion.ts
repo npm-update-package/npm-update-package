@@ -1,12 +1,6 @@
-import { partial, record, string } from 'io-ts'
-import { readFile } from 'node:fs/promises'
 import type { LockedPackageVersion } from '../PackageManager.js'
-
-const LockedPackages = record(string, partial({ version: string }))
-const LockFile = partial({
-  packages: LockedPackages,
-  dependencies: LockedPackages
-})
+import { findLockedVersion } from './findLockedVersion.js'
+import { readNpmLockfile } from './readNpmLockfile.js'
 
 /**
  * Checks the top-level resolution of a dependency in modern and legacy npm lockfiles.
@@ -16,11 +10,8 @@ const LockFile = partial({
  */
 export const verifyLockedVersion = async (path: string, lockedVersion: LockedPackageVersion): Promise<void> => {
   const { name, version } = lockedVersion
-  const lockFile: unknown = JSON.parse(await readFile(path, 'utf8'))
-  const resolved = LockFile.is(lockFile)
-    ? (lockFile.packages?.[`node_modules/${name}`] ?? lockFile.dependencies?.[name])
-    : undefined
-  if (resolved?.version !== version) {
+  const lockfile = await readNpmLockfile(path)
+  if (findLockedVersion(lockfile, name) !== version) {
     throw new Error(`Failed to lock ${name} to ${version}.`)
   }
 }
