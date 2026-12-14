@@ -5,7 +5,6 @@ import {
   type TestContext
 } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
-import type { PackageUpdater } from '../core/PackageUpdater.js'
 import { CommitMessageCreator } from '../git/CommitMessageCreator.js'
 import { Git } from '../git/Git.js'
 import { BranchFinder } from '../github/branch/finder/BranchFinder.js'
@@ -21,7 +20,7 @@ import { Npm } from '../package-manager/npm/Npm.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import { Terminal } from '../terminal/Terminal.js'
-import { createOutdatedPackageProcessor } from './createOutdatedPackageProcessor.js'
+import { processOutdatedPackage } from './processOutdatedPackage.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
 const outdatedPackage: OutdatedPackage = {
@@ -51,7 +50,7 @@ const setup = ({ mock }: TestContext) => {
   const findBranch = mock.method(branchFinder, 'findByName')
   const pullRequestFinder = new PullRequestFinder([])
   const findPullRequests = mock.method(pullRequestFinder, 'findByPackageName')
-  const update = mock.fn<PackageUpdater['update']>(async () => {
+  const update = mock.fn<(outdatedPackage: OutdatedPackage) => Promise<void>>(async () => {
     events.push('update package')
   })
   const create = mock.fn<PullRequestCreator['create']>(async () => {
@@ -67,7 +66,7 @@ const setup = ({ mock }: TestContext) => {
     branchFinder,
     pullRequestFinder,
     commitMessageCreator: new CommitMessageCreator('Update {{{packageName}}} to {{{newVersion}}}'),
-    packageUpdater: { update } as unknown as PackageUpdater,
+    updateDependency: update,
     pullRequestCreator: { create } as unknown as PullRequestCreator,
     pullRequestsCloser: { close } as unknown as PullRequestsCloser
   }
@@ -85,7 +84,7 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
         protected: false
       }))
 
-      assert.deepEqual(await createOutdatedPackageProcessor(strategy, dependencies).process(outdatedPackage), { status: 'skipped', outdatedPackage })
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'skipped', outdatedPackage })
       assert.deepEqual(findBranch.mock.calls.map(call => call.arguments), [[branchName]])
       assert.equal(findPullRequests.mock.callCount(), 0)
       assert.deepEqual(events, [])
@@ -94,7 +93,7 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
     await it('creates a pull request from the committed package files and restores the local branch', async (context) => {
       const { dependencies, events, update, create, close } = setup(context)
 
-      assert.deepEqual(await createOutdatedPackageProcessor(strategy, dependencies).process(outdatedPackage), { status: 'created', outdatedPackage })
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'created', outdatedPackage })
       assert.deepEqual(update.mock.calls.map(call => call.arguments), [[outdatedPackage]])
       assert.deepEqual(create.mock.calls.map(call => call.arguments), [[{ outdatedPackage, branchName }]])
       assert.deepEqual(events, [
@@ -115,7 +114,7 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
       const error = new Error('installation failed')
       update.mock.mockImplementation(async () => { throw error })
 
-      assert.deepEqual(await createOutdatedPackageProcessor(strategy, dependencies).process(outdatedPackage), { status: 'failed', outdatedPackage, error })
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'failed', outdatedPackage, error })
       assert.deepEqual(events, [`git checkout -b ${branchName}`, ...rollback])
     })
   })
@@ -125,7 +124,7 @@ await it('Recreate closes matching outdated pull requests after creating the rep
   const { dependencies, events, findPullRequests, close } = setup(context)
   findPullRequests.mock.mockImplementation(() => [existingPullRequest])
 
-  assert.deepEqual(await createOutdatedPackageProcessor(OutdatedPullRequestStrategy.Recreate, dependencies).process(outdatedPackage), { status: 'created', outdatedPackage })
+  assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Recreate, dependencies), { status: 'created', outdatedPackage })
   assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
   assert.deepEqual(events.slice(-5), ['create pull request', 'close outdated pull requests', ...rollback])
@@ -136,7 +135,7 @@ await it('cleans up and propagates an error if opening the pull request fails', 
   const error = new Error('PR creation failed')
   create.mock.mockImplementation(async () => { throw error })
 
-  await assert.rejects(createOutdatedPackageProcessor(OutdatedPullRequestStrategy.Recreate, dependencies).process(outdatedPackage), error)
+  await assert.rejects(processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Recreate, dependencies), error)
   assert.equal(close.mock.callCount(), 0)
   assert.deepEqual(run.mock.calls.slice(-3).map(({ arguments: args }) => args.join(' ')), rollback)
 })
@@ -146,7 +145,7 @@ await it('leaves the original checkout alone if the temporary branch cannot be c
   const error = new Error('branch creation failed')
   run.mock.mockImplementation(async () => { throw error })
 
-  await assert.rejects(createOutdatedPackageProcessor(OutdatedPullRequestStrategy.Create, dependencies).process(outdatedPackage), error)
+  await assert.rejects(processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Create, dependencies), error)
   assert.equal(update.mock.callCount(), 0)
   assert.deepEqual(run.mock.calls.map(({ arguments: args }) => args), [['git', 'checkout', '-b', branchName]])
 })
@@ -155,7 +154,7 @@ await it('Skip leaves an existing outdated pull request alone', async (context) 
   const { dependencies, events, findPullRequests } = setup(context)
   findPullRequests.mock.mockImplementation(() => [existingPullRequest])
 
-  assert.deepEqual(await createOutdatedPackageProcessor(OutdatedPullRequestStrategy.Skip, dependencies).process(outdatedPackage), { status: 'skipped', outdatedPackage })
+  assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Skip, dependencies), { status: 'skipped', outdatedPackage })
   assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(events, [])
 })

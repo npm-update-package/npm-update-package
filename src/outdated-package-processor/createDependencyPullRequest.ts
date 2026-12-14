@@ -1,11 +1,11 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
-import type { PackageUpdater } from '../core/PackageUpdater.js'
 import type { CommitMessageCreator } from '../git/CommitMessageCreator.js'
 import type { Git } from '../git/Git.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
 import { logger } from '../logger/logger.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
+import { tryUpdateDependency } from './tryUpdateDependency.js'
 
 /** The dependencies needed to open a pull request for a package update. */
 export interface CreateDependencyPullRequestDependencies {
@@ -13,26 +13,7 @@ export interface CreateDependencyPullRequestDependencies {
   packageManager: PackageManager
   pullRequestCreator: PullRequestCreator
   commitMessageCreator: CommitMessageCreator
-  packageUpdater: PackageUpdater
-}
-
-/**
- * Updates the dependency and converts an update error into a failed result.
- * @param packageUpdater - The updater for the package files.
- * @param outdatedPackage - The dependency update to apply.
- * @returns A failed result if the update throws, or undefined if it succeeds.
- */
-const tryUpdateDependency = async (
-  packageUpdater: PackageUpdater,
-  outdatedPackage: OutdatedPackage
-): Promise<OutdatedPackageResult | undefined> => {
-  try {
-    await packageUpdater.update(outdatedPackage)
-    return undefined
-  } catch (error) {
-    logger.error(error)
-    return { status: 'failed', outdatedPackage, error }
-  }
+  updateDependency: (outdatedPackage: OutdatedPackage) => Promise<void>
 }
 
 /**
@@ -50,13 +31,13 @@ export const createDependencyPullRequest = async (
   branchName: string,
   afterCreate?: () => Promise<void>
 ): Promise<OutdatedPackageResult> => {
-  const { git, packageManager, pullRequestCreator, commitMessageCreator, packageUpdater } = dependencies
+  const { git, packageManager, pullRequestCreator, commitMessageCreator, updateDependency } = dependencies
   const files = [packageManager.packageFile, packageManager.lockFile]
   await git.createBranch(branchName)
   logger.info(`${branchName} branch has created.`)
 
   try {
-    const failure = await tryUpdateDependency(packageUpdater, outdatedPackage)
+    const failure = await tryUpdateDependency(updateDependency, outdatedPackage)
     if (failure !== undefined) {
       return failure
     }

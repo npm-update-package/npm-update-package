@@ -81,10 +81,10 @@ const require = createRequire(import.meta.url)
 const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
 const runNcu = ncu.run
 const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
-const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
+const { applyUpdate } = await import('./applyUpdate.js')
+const { checkForUpdates } = await import('./checkForUpdates.js')
 
-await describe('NpmCheckUpdates', async () => {
-  const checker = new NpmCheckUpdates(options)
+await describe('checking and applying dependency updates', async () => {
   beforeEach(() => { run.mock.resetCalls() })
 
   await it('maps update candidates to their dependency types and pull request metadata', async () => {
@@ -96,7 +96,7 @@ await describe('NpmCheckUpdates', async () => {
       'optional-package': '1.0.0'
     }))
 
-    const result = await checker.check()
+    const result = await checkForUpdates(options)
 
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
@@ -147,7 +147,7 @@ await describe('NpmCheckUpdates', async () => {
   await it('asks for a manifest update of only the selected package', async () => {
     run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '^2.0.0' }))
 
-    assert.deepEqual(await checker.update(outdatedPackage), [outdatedPackage])
+    assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes), [outdatedPackage])
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
       dep: 'prod,dev,peer,bundledDependencies,optional',
@@ -160,25 +160,25 @@ await describe('NpmCheckUpdates', async () => {
   await it('returns an empty list when there are no upgrades', async () => {
     run.mock.mockImplementation(async () => ({}))
 
-    assert.deepEqual(await checker.check(), [])
+    assert.deepEqual(await checkForUpdates(options), [])
   })
 
   await it('rejects output that is not a dependency-version map', async () => {
     run.mock.mockImplementation(() => Promise.resolve())
 
-    await assert.rejects(checker.check(), /npm-check-updates has outputted unexpected result/)
+    await assert.rejects(checkForUpdates(options), /npm-check-updates has outputted unexpected result/)
   })
 
   await it('rejects a package absent from the manifest', async () => {
     run.mock.mockImplementation(async () => ({ 'missing-package': '2.0.0' }))
 
-    await assert.rejects(checker.check(), /Failed to running npm-check-updates.*missing-package/)
+    await assert.rejects(checkForUpdates(options), /Failed to running npm-check-updates.*missing-package/)
   })
 
   await it('rejects a result that normalizes to the current version', async () => {
     run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '~1.0.0-rc.1' }))
 
-    await assert.rejects(checker.check(), /Failed to running npm-check-updates.*production-package/)
+    await assert.rejects(checkForUpdates(options), /Failed to running npm-check-updates.*production-package/)
   })
 
   await it('uses only the selected peer range when a development dependency has a lower version', async (context) => {
@@ -200,8 +200,8 @@ await describe('NpmCheckUpdates', async () => {
     })
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
-    const peerChecker = new NpmCheckUpdates({ ...options, dependencyTypes: [DependencyType.PeerDependencies] })
-    const candidates = await peerChecker.check()
+    const peerOptions = { ...options, dependencyTypes: [DependencyType.PeerDependencies] }
+    const candidates = await checkForUpdates(peerOptions)
     const candidate: OutdatedPackage = {
       name: 'peer-package',
       currentVersion: SemVer.of('1.0.0'),
@@ -211,7 +211,7 @@ await describe('NpmCheckUpdates', async () => {
     }
     assert.deepEqual(candidates, [candidate])
 
-    assert.deepEqual(await peerChecker.update(candidate), [candidate])
+    assert.deepEqual(await applyUpdate(candidate, peerOptions.dependencyTypes), [candidate])
     const updated = await readPackageJson(manifestPath)
     assert.deepEqual(updated.devDependencies, devDependencies)
     assert.deepEqual(updated.peerDependencies, { 'peer-package': '1.1.0' })
@@ -246,9 +246,9 @@ await describe('NpmCheckUpdates', async () => {
       level: SemVerLevel.Minor,
       dependencyType: DependencyType.PeerDependencies
     }
-    assert.deepEqual(await checker.check(), [expectedCandidate])
+    assert.deepEqual(await checkForUpdates(options), [expectedCandidate])
 
-    assert.deepEqual(await checker.update(expectedCandidate), [expectedCandidate])
+    assert.deepEqual(await applyUpdate(expectedCandidate, options.dependencyTypes), [expectedCandidate])
     const updated = await readPackageJson(manifestPath)
     assert.deepEqual(updated.devDependencies, { eslint: '8.26.0' })
     assert.deepEqual(updated.peerDependencies, { eslint: '^8.26.0' })
@@ -281,8 +281,7 @@ await describe('NpmCheckUpdates', async () => {
     nock(registry).get('/empty-range-package').reply(200, packument)
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
-    const defaultChecker = new NpmCheckUpdates({ ...options, dependencyTypes: [] })
-    assert.deepEqual(await defaultChecker.check(), [
+    assert.deepEqual(await checkForUpdates({ ...options, dependencyTypes: [] }), [
       {
         name: 'local-package',
         currentVersion: SemVer.of('1.0.0'),
@@ -326,12 +325,12 @@ await describe('NpmCheckUpdates', async () => {
     })
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
-    const candidates = await checker.check()
+    const candidates = await checkForUpdates(options)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [['npm', '10.0.0']])
     const [candidate] = candidates
     assert.ok(candidate !== undefined)
 
-    assert.deepEqual(await checker.update(candidate), [candidate])
+    assert.deepEqual(await applyUpdate(candidate, options.dependencyTypes), [candidate])
     assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
       ...manifest,
       devDependencies: { npm: '10.0.0' }
@@ -377,14 +376,14 @@ await describe('NpmCheckUpdates', async () => {
     }
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0 }))
 
-    const updates = await checker.check()
+    const updates = await checkForUpdates(options)
     assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['mature-package', '1.1.0']
     ])
     const [update] = updates
     assert.ok(update !== undefined)
-    assert.deepEqual(await checker.update({ ...update, name: 'recent-package' }), [])
-    assert.deepEqual(await checker.update(update), [update])
+    assert.deepEqual(await applyUpdate({ ...update, name: 'recent-package' }, options.dependencyTypes), [])
+    assert.deepEqual(await applyUpdate(update, options.dependencyTypes), [update])
     assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
       ...manifest,
       dependencies: {
