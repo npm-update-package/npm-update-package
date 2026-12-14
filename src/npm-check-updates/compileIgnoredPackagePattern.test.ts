@@ -14,3 +14,11 @@ it('matches npm-check-updates ignore globs, scoped names and regexp entries', ()
   assert.equal(regex('private-example'), false)
   assert.equal(compileIgnoredPackagePattern('')('any-package'), true)
 })
+
+it('uses npm-check-updates glob semantics for ignore entries', () => {
+  const matches = compileIgnoredPackagePattern('@types/pkg{10..12},@scope/Name')
+
+  assert.equal(matches('@types/pkg11'), false)
+  assert.equal(matches('@scope/Name'), true)
+  assert.equal(matches('@scope/name'), false)
+})

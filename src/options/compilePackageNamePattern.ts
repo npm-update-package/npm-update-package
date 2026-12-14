@@ -6,6 +6,7 @@ import type { PatternMatcher } from './PatternMatcher.js'
 /**
  * Compiles a single package-name pattern.
  * @remarks Globs are case-insensitive. A regular expression is case-sensitive unless it uses the `i` flag.
+ * Minimatch preserves Renovate glob syntax, including numeric brace ranges.
  * @param pattern - A name, glob, delimited regular expression, or the standalone wildcard.
  * @returns A predicate for matching names, with negation applied when present.
  */
