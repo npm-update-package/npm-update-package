@@ -124,12 +124,6 @@ export const cliOptions: CLIOption[] = [
     default: OutdatedPullRequestStrategy.Recreate
   },
   {
-    name: 'package-rules',
-    description: 'JSON array of package rules',
-    type: OptionType.Json,
-    required: true
-  },
-  {
     name: 'pr-body-github-host',
     description: 'GitHub host of pull request body',
     type: OptionType.String,

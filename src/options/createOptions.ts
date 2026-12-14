@@ -6,7 +6,6 @@ import {
   isOptions,
   type Options
 } from './Options.js'
-import { validatePackageRules } from './validatePackageRules.js'
 import { readConfig } from './readConfig.js'
 import { toCommanderOption } from './toCommanderOption.js'
 
@@ -14,7 +13,7 @@ const pkg = createRequirePackageJSON(import.meta.url)('../../package.json')
 
 /**
  * Combines CLI defaults, file configuration, and explicit CLI arguments.
- * @remarks Explicit CLI options normally override file configuration. CLI package rules are appended after file rules.
+ * @remarks Explicit CLI options override file configuration.
  * @param cliOptions - The supported CLI option definitions.
  * @param argv - The command-line argument vector.
  * @param cwd - The directory from which to read the configuration file.
@@ -41,10 +40,6 @@ export const createOptions = async (
     Object.entries(cliValues).filter(([name]) => program.getOptionValueSource(name) === 'cli')
   )
   const options = { ...cliValues, ...config, ...explicitOptions }
-  if (Object.hasOwn(explicitOptions, 'packageRules')) {
-    const cliRules = validatePackageRules(explicitOptions['packageRules'])
-    options.packageRules = [...(config.packageRules ?? []), ...cliRules]
-  }
 
   if (!isOptions(options)) {
     throw new Error('Failed to parse command-line options.')

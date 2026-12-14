@@ -205,7 +205,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 ## ⚙️ Configuration options
 
-Use the keys below in your configuration file. The CLI flag in each entry overrides the corresponding value for one run.
+Use the keys below in your configuration file. Where a CLI flag is listed, it overrides the corresponding value for one run.
 
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
@@ -631,15 +631,12 @@ npx npm-update-package \
   --outdated-pr-strategy create
 ```
 
-<a name="--package-rules"></a>
-
 ### `packageRules`
 
 Restrict update versions for specific packages.
 
 |Item|Value|
 |---|---|
-|CLI option|`--package-rules`|
 |Type|Array of package rules|
 |Required|❌|
 
@@ -658,14 +655,6 @@ Example configuration file:
     }
   ]
 }
-```
-
-Pass rules as a JSON array to the CLI. CLI rules are appended to the rules from the configuration file.
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"<5.5.0"}]'
 ```
 
 <a name="--pr-body-github-host"></a>
