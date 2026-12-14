@@ -5,6 +5,7 @@ import {
   it,
   mock
 } from 'node:test'
+import { compilePackageVersionRules } from '../npm-check-updates/compilePackageVersionRules.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
 import { parseSemVer } from '../semver/parseSemVer.js'
@@ -43,6 +44,21 @@ await describe('updatePackage', async () => {
     assert.deepStrictEqual(installMock.mock.calls.map(call => call.arguments), [
       []
     ])
+  })
+
+  await it('applies and locks the version selected by the matching package rule', async () => {
+    const [rule] = compilePackageVersionRules([{ matchPackageNames: [outdatedPackage.name], allowedVersions: '2.0.0' }])
+    assert.ok(rule)
+    updateManifest.mock.mockImplementation(() => Promise.resolve([outdatedPackage]))
+    installMock.mock.mockImplementation(async () => { await Promise.resolve() })
+
+    await updatePackage(outdatedPackage, updateManifest, packageManager, rule)
+
+    assert.deepStrictEqual(updateManifest.mock.calls.map(call => call.arguments), [[outdatedPackage, rule]])
+    assert.deepStrictEqual(installMock.mock.calls.map(call => call.arguments), [[{
+      name: outdatedPackage.name,
+      version: outdatedPackage.newVersion.version
+    }]])
   })
 
   await it('throws error if failed to install package', async () => {
