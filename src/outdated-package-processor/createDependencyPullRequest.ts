@@ -1,6 +1,6 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
-import type { CommitMessageCreator } from '../git/CommitMessageCreator.js'
+import { renderUpdateTemplate } from '../core/renderUpdateTemplate.js'
 import type { Git } from '../git/Git.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
 import { logger } from '../logger/logger.js'
@@ -12,7 +12,7 @@ export interface CreateDependencyPullRequestDependencies {
   git: Git
   packageManager: PackageManager
   pullRequestCreator: PullRequestCreator
-  commitMessageCreator: CommitMessageCreator
+  commitMessageTemplate: string
   updateDependency: (outdatedPackage: OutdatedPackage) => Promise<void>
 }
 
@@ -31,7 +31,7 @@ export const createDependencyPullRequest = async (
   branchName: string,
   afterCreate?: () => Promise<void>
 ): Promise<OutdatedPackageResult> => {
-  const { git, packageManager, pullRequestCreator, commitMessageCreator, updateDependency } = dependencies
+  const { git, packageManager, pullRequestCreator, commitMessageTemplate, updateDependency } = dependencies
   const files = [packageManager.packageFile, packageManager.lockFile]
   await git.createBranch(branchName)
   logger.info(`${branchName} branch has created.`)
@@ -44,7 +44,7 @@ export const createDependencyPullRequest = async (
 
     logger.info(`${outdatedPackage.name} has updated from v${outdatedPackage.currentVersion.version} to v${outdatedPackage.newVersion.version}`)
     await git.add(...files)
-    const message = commitMessageCreator.create(outdatedPackage)
+    const message = renderUpdateTemplate(commitMessageTemplate, outdatedPackage)
     logger.trace(`message=${message}`)
     await git.commit(message)
     await git.push(branchName)

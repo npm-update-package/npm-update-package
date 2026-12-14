@@ -1,9 +1,10 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { createBranchName } from '../git/createBranchName.js'
-import type { BranchFinder } from '../github/branch/finder/BranchFinder.js'
+import { findBranchByName } from '../github/branch/finder/findBranchByName.js'
+import type { Branch, PullRequest } from '../github/GitHub.js'
 import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
-import type { PullRequestFinder } from '../github/pull-request/finder/PullRequestFinder.js'
+import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { logger } from '../logger/logger.js'
 import {
   createDependencyPullRequest,
@@ -12,8 +13,8 @@ import {
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
 export interface ProcessOutdatedPackageDependencies extends CreateDependencyPullRequestDependencies {
-  branchFinder: BranchFinder
-  pullRequestFinder: PullRequestFinder
+  branches: readonly Branch[]
+  pullRequests: readonly PullRequest[]
   pullRequestsCloser: PullRequestsCloser
 }
 
@@ -29,19 +30,19 @@ export const processOutdatedPackage = async (
   strategy: OutdatedPullRequestStrategy,
   dependencies: ProcessOutdatedPackageDependencies
 ): Promise<OutdatedPackageResult> => {
-  const { branchFinder, pullRequestFinder, pullRequestsCloser } = dependencies
+  const { branches, pullRequests, pullRequestsCloser } = dependencies
   const branchName = createBranchName(outdatedPackage)
   logger.trace(`branchName=${branchName}`)
 
-  if (branchFinder.findByName(branchName) !== undefined) {
+  if (findBranchByName(branches, branchName) !== undefined) {
     logger.info(`Skip ${outdatedPackage.name} because ${branchName} branch already exists on remote.`)
     return { status: 'skipped', outdatedPackage }
   }
 
   if (strategy === OutdatedPullRequestStrategy.Skip) {
-    const pullRequests = pullRequestFinder.findByPackageName(outdatedPackage.name)
-    logger.trace(`pullRequests=${JSON.stringify(pullRequests)}`)
-    if (pullRequests.length > 0) {
+    const matchingPullRequests = findPullRequestsByPackageName(pullRequests, outdatedPackage.name)
+    logger.trace(`pullRequests=${JSON.stringify(matchingPullRequests)}`)
+    if (matchingPullRequests.length > 0) {
       logger.info(`Skip ${outdatedPackage.name} because outdated pull requests exist.`)
       return { status: 'skipped', outdatedPackage }
     }
@@ -49,9 +50,9 @@ export const processOutdatedPackage = async (
 
   const afterCreate = strategy === OutdatedPullRequestStrategy.Recreate
     ? async () => {
-      const pullRequests = pullRequestFinder.findByPackageName(outdatedPackage.name)
-      logger.trace(`pullRequests=${JSON.stringify(pullRequests)}`)
-      await pullRequestsCloser.close(pullRequests)
+      const matchingPullRequests = findPullRequestsByPackageName(pullRequests, outdatedPackage.name)
+      logger.trace(`pullRequests=${JSON.stringify(matchingPullRequests)}`)
+      await pullRequestsCloser.close(matchingPullRequests)
     }
     : undefined
   return await createDependencyPullRequest(dependencies, outdatedPackage, branchName, afterCreate)

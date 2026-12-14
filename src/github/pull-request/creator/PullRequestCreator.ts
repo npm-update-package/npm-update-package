@@ -1,4 +1,5 @@
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
+import { renderUpdateTemplate } from '../../../core/renderUpdateTemplate.js'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import { logger } from '../../../logger/logger.js'
 import type { Options } from '../../../options/Options.js'
@@ -10,14 +11,12 @@ import type {
 import type { AssigneesAdder } from './AssigneesAdder.js'
 import type { LabelsAdder } from './LabelsAdder.js'
 import type { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
-import type { PullRequestTitleCreator } from './PullRequestTitleCreator.js'
 import type { ReviewersAdder } from './ReviewersAdder.js'
 export class PullRequestCreator {
   private readonly options: Options
   private readonly github: GitHub
   private readonly gitRepo: GitRepository
   private readonly githubRepo: GitHubRepository
-  private readonly pullRequestTitleCreator: PullRequestTitleCreator
   private readonly pullRequestBodyCreator: PullRequestBodyCreator
   private readonly labelsAdder: LabelsAdder
   private readonly assigneesAdder: AssigneesAdder
@@ -28,7 +27,6 @@ export class PullRequestCreator {
     github,
     gitRepo,
     githubRepo,
-    pullRequestTitleCreator,
     pullRequestBodyCreator,
     labelsAdder,
     assigneesAdder,
@@ -38,7 +36,6 @@ export class PullRequestCreator {
     github: GitHub
     gitRepo: GitRepository
     githubRepo: GitHubRepository
-    pullRequestTitleCreator: PullRequestTitleCreator
     pullRequestBodyCreator: PullRequestBodyCreator
     labelsAdder: LabelsAdder
     assigneesAdder: AssigneesAdder
@@ -48,7 +45,6 @@ export class PullRequestCreator {
     this.github = github
     this.gitRepo = gitRepo
     this.githubRepo = githubRepo
-    this.pullRequestTitleCreator = pullRequestTitleCreator
     this.pullRequestBodyCreator = pullRequestBodyCreator
     this.labelsAdder = labelsAdder
     this.assigneesAdder = assigneesAdder
@@ -62,7 +58,7 @@ export class PullRequestCreator {
     outdatedPackage: OutdatedPackage
     branchName: string
   }): Promise<CreatedPullRequest> {
-    const title = this.pullRequestTitleCreator.create(outdatedPackage)
+    const title = renderUpdateTemplate(this.options.prTitle, outdatedPackage)
     logger.debug(`title=${title}`)
 
     const body = await this.pullRequestBodyCreator.create(outdatedPackage)

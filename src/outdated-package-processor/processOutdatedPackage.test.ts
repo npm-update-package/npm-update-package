@@ -5,16 +5,15 @@ import {
   type TestContext
 } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
-import { CommitMessageCreator } from '../git/CommitMessageCreator.js'
 import { Git } from '../git/Git.js'
-import { BranchFinder } from '../github/branch/finder/BranchFinder.js'
 import type {
+  Branch,
   CreatedPullRequest,
   PullRequest
 } from '../github/GitHub.js'
 import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
 import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
-import { PullRequestFinder } from '../github/pull-request/finder/PullRequestFinder.js'
+import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { Npm } from '../package-manager/npm/Npm.js'
 import { SemVer } from '../semver/SemVer.js'
@@ -31,7 +30,11 @@ const outdatedPackage: OutdatedPackage = {
   dependencyType: DependencyType.Dependencies
 }
 const branchName = 'npm-update-package/example/v2.0.0'
-const existingPullRequest = { number: 1 } as PullRequest
+const existingPullRequest = {
+  number: 1,
+  labels: [{ name: 'npm-update-package' }],
+  body: createMetadataSection(outdatedPackage)
+} as PullRequest
 const createdPullRequest = { html_url: 'https://github.com/example/project/pull/2' } as CreatedPullRequest
 const rollback = [
   'git checkout package.json package-lock.json',
@@ -46,10 +49,6 @@ const setup = ({ mock }: TestContext) => {
     events.push(args.join(' '))
     return ''
   })
-  const branchFinder = new BranchFinder([])
-  const findBranch = mock.method(branchFinder, 'findByName')
-  const pullRequestFinder = new PullRequestFinder([])
-  const findPullRequests = mock.method(pullRequestFinder, 'findByPackageName')
   const update = mock.fn<(outdatedPackage: OutdatedPackage) => Promise<void>>(async () => {
     events.push('update package')
   })
@@ -63,30 +62,28 @@ const setup = ({ mock }: TestContext) => {
   const dependencies = {
     git: new Git(terminal),
     packageManager: new Npm(terminal),
-    branchFinder,
-    pullRequestFinder,
-    commitMessageCreator: new CommitMessageCreator('Update {{{packageName}}} to {{{newVersion}}}'),
+    branches: [] as Branch[],
+    pullRequests: [] as PullRequest[],
+    commitMessageTemplate: 'Update {{{packageName}}} to {{{newVersion}}}',
     updateDependency: update,
     pullRequestCreator: { create } as unknown as PullRequestCreator,
     pullRequestsCloser: { close } as unknown as PullRequestsCloser
   }
 
-  return { dependencies, events, findBranch, findPullRequests, update, create, close, run }
+  return { dependencies, events, update, create, close, run }
 }
 
 for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
   await describe(strategy, async () => {
     await it('skips an update if the target branch already exists on the remote', async (context) => {
-      const { dependencies, events, findBranch, findPullRequests } = setup(context)
-      findBranch.mock.mockImplementation(() => ({
+      const { dependencies, events } = setup(context)
+      dependencies.branches.push({
         name: branchName,
         commit: { sha: 'sha', url: 'https://api.github.com/repos/example/project/commits/sha' },
         protected: false
-      }))
+      })
 
       assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'skipped', outdatedPackage })
-      assert.deepEqual(findBranch.mock.calls.map(call => call.arguments), [[branchName]])
-      assert.equal(findPullRequests.mock.callCount(), 0)
       assert.deepEqual(events, [])
     })
 
@@ -121,11 +118,10 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
 }
 
 await it('Recreate closes matching outdated pull requests after creating the replacement', async (context) => {
-  const { dependencies, events, findPullRequests, close } = setup(context)
-  findPullRequests.mock.mockImplementation(() => [existingPullRequest])
+  const { dependencies, events, close } = setup(context)
+  dependencies.pullRequests.push(existingPullRequest)
 
   assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Recreate, dependencies), { status: 'created', outdatedPackage })
-  assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
   assert.deepEqual(events.slice(-5), ['create pull request', 'close outdated pull requests', ...rollback])
 })
@@ -151,10 +147,9 @@ await it('leaves the original checkout alone if the temporary branch cannot be c
 })
 
 await it('Skip leaves an existing outdated pull request alone', async (context) => {
-  const { dependencies, events, findPullRequests } = setup(context)
-  findPullRequests.mock.mockImplementation(() => [existingPullRequest])
+  const { dependencies, events } = setup(context)
+  dependencies.pullRequests.push(existingPullRequest)
 
   assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Skip, dependencies), { status: 'skipped', outdatedPackage })
-  assert.deepEqual(findPullRequests.mock.calls.map(call => call.arguments), [[outdatedPackage.name]])
   assert.deepEqual(events, [])
 })
