@@ -6,6 +6,11 @@ import { parseBooleanOption } from './parseBooleanOption.js'
 import { parseJsonOption } from './parseJsonOption.js'
 import { parseNumberOption } from './parseNumberOption.js'
 
+/**
+ * Creates a Commander option with the argument syntax, parser, defaults, and choices for the declared type.
+ * @param cliOption - The option definition to convert.
+ * @returns The configured Commander option.
+ */
 export const toCommanderOption = (cliOption: CLIOption): Option => {
   const argument = createArgumentString(cliOption)
   const option = new Option(`--${cliOption.name} ${argument}`, cliOption.description)

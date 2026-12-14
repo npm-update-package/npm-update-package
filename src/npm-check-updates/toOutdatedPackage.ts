@@ -7,6 +7,14 @@ import { SemVer } from '../semver/SemVer.js'
 import { isSemVerLevel } from '../semver/SemVerLevel.js'
 import { findDependencyDeclaration } from './findDependencyDeclaration.js'
 
+/**
+ * Converts one npm-check-updates result into an update candidate with its dependency section and SemVer level.
+ * @param pkg - The project manifest before the update.
+ * @param dependencyTypes - The dependency sections to inspect, in lookup order.
+ * @param name - The dependency name from the manifest.
+ * @param newVersionString - The target declaration reported by npm-check-updates.
+ * @returns The candidate, or `undefined` if the declaration is absent or the change has no supported SemVer level.
+ */
 export const toOutdatedPackage = (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],

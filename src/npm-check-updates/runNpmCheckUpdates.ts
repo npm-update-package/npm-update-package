@@ -6,6 +6,14 @@ import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import { isNpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 import { toOutdatedPackages } from './toOutdatedPackages.js'
 
+/**
+ * Runs npm-check-updates and converts its result to typed update candidates.
+ * @param pkg - The project manifest before the update.
+ * @param dependencyTypes - The dependency sections to inspect, in lookup order.
+ * @param options - The npm-check-updates options, including whether to rewrite the manifest.
+ * @returns The detected or applied updates.
+ * @throws The result is not a dependency-to-version map or cannot be mapped to update candidates.
+ */
 export const runNpmCheckUpdates = async (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],

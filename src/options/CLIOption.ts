@@ -11,6 +11,9 @@ interface RequiredOption extends OptionBase {
   type: OptionType
 }
 
+/**
+ * An optional CLI flag that requires a JSON argument when supplied.
+ */
 interface OptionalJsonOption extends OptionBase {
   required: false
   type: typeof OptionType.Json

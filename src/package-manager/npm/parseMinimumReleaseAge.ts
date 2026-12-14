@@ -1,3 +1,8 @@
+/**
+ * Parses an npm minimum release age in days, hours, or minutes.
+ * @param value - The npm configuration value. An omitted unit means days.
+ * @returns The age in days, or zero when the value cannot be parsed.
+ */
 export const parseMinimumReleaseAge = (value: string): number => {
   const match = /^(\d+(?:\.\d+)?)([dhm])?$/.exec(value.trim())
   if (match === null) {

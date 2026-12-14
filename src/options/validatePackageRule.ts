@@ -1,5 +1,12 @@
 import { PackageRule, type PackageRuleConfig } from './PackageRules.js'
 
+/**
+ * Validates one package rule and identifies invalid fields by rule position.
+ * @param rule - The raw rule from the configuration or CLI argument.
+ * @param index - The zero-based position of the rule in its array.
+ * @returns The validated name patterns and version constraint.
+ * @throws The rule has an invalid shape, an unknown field, or an invalid pattern.
+ */
 export const validatePackageRule = (rule: unknown, index: number): PackageRuleConfig => {
   const position = `packageRules[${index}]`
   if (rule === null || typeof rule !== 'object' || Array.isArray(rule)) {

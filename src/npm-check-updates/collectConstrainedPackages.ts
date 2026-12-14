@@ -6,6 +6,14 @@ import { findPackageVersionRule } from './findPackageVersionRule.js'
 import { getMinimumVersion } from './getMinimumVersion.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
 
+/**
+ * Finds declared dependencies that have an applicable version rule and a SemVer minimum.
+ * @param pkg - The project manifest before the update.
+ * @param dependencyTypes - The dependency sections to inspect, in lookup order.
+ * @param rules - The compiled rules in configuration order.
+ * @param ignorePackages - Dependency names to skip.
+ * @returns The constrained dependencies to look up in the registry, with duplicate names combined.
+ */
 export const collectConstrainedPackages = (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],

@@ -1,30 +1,18 @@
-import type { RunOptions } from 'npm-check-updates'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
-import type { DependencyType } from '../package-json/DependencyType.js'
-import type { PackageMetadata } from '../package-json/PackageMetadata.js'
-import type { Terminal } from '../terminal/Terminal.js'
+import type { CheckWithVersionConstraintsOptions } from './CheckWithVersionConstraintsOptions.js'
 import { collectConstrainedPackages } from './collectConstrainedPackages.js'
 import { findPackageVersionRule } from './findPackageVersionRule.js'
-import type { PackageVersionRule } from './PackageVersionRule.js'
 import { resolveAllowedVersions } from './resolveAllowedVersions.js'
 import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
 import { runWithVersions } from './runWithVersions.js'
 
-export const checkWithVersionConstraints = async ({
-  pkg,
-  dependencyTypes,
-  ignorePackages,
-  options,
-  rules,
-  terminal
-}: {
-  pkg: PackageMetadata
-  dependencyTypes: readonly DependencyType[]
-  ignorePackages: readonly string[] | undefined
-  options: RunOptions
-  rules: readonly PackageVersionRule[]
-  terminal: Terminal
-}): Promise<OutdatedPackage[]> => {
+/**
+ * Checks dependencies with package rules and combines the results with ordinary updates.
+ * @param parameters - The manifest, selected dependency sections, ignored names, run options, compiled rules, and command runner.
+ * @returns The ordinary update candidates followed by the candidates selected under package rules.
+ */
+export const checkWithVersionConstraints = async (parameters: CheckWithVersionConstraintsOptions): Promise<OutdatedPackage[]> => {
+  const { pkg, dependencyTypes, ignorePackages, options, rules, terminal } = parameters
   const constrainedPackages = collectConstrainedPackages(pkg, dependencyTypes, rules, ignorePackages)
 
   const unconstrained = await runNpmCheckUpdates(pkg, dependencyTypes, {

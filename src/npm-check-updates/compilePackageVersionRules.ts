@@ -3,6 +3,11 @@ import { compilePackageNamePatterns } from '../options/compilePackageNamePattern
 import type { PackageRuleConfig } from '../options/PackageRules.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
 
+/**
+ * Compiles package name and version patterns into predicates.
+ * @param rules - The package rules in configuration order.
+ * @returns The compiled rules in the same order.
+ */
 export const compilePackageVersionRules = (rules: readonly PackageRuleConfig[]): PackageVersionRule[] => {
   return rules.map(({ matchPackageNames, allowedVersions }) => ({
     matchesName: compilePackageNamePatterns(matchPackageNames),

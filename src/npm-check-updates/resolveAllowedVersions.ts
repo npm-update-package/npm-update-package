@@ -5,6 +5,13 @@ import type { Terminal } from '../terminal/Terminal.js'
 import type { ConstrainedPackage } from './ConstrainedPackage.js'
 import { findEligibleRelease } from './findEligibleRelease.js'
 
+/**
+ * Resolves constrained dependencies to their newest eligible stable releases.
+ * @remarks A candidate must be newer than the declaration minimum, satisfy the rule, meet the configured npm release age, and have no deprecation notice.
+ * @param terminal - The command runner for the target project.
+ * @param constrainedPackages - The dependency declarations and their version predicates.
+ * @returns The exact target versions by name. Dependencies with no eligible upgrade are omitted.
+ */
 export const resolveAllowedVersions = async (
   terminal: Terminal,
   constrainedPackages: readonly ConstrainedPackage[]

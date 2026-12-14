@@ -5,6 +5,14 @@ import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import type { NpmCheckUpdatesResult } from './NpmCheckUpdatesResult.js'
 import { toOutdatedPackage } from './toOutdatedPackage.js'
 
+/**
+ * Converts the full npm-check-updates result into update candidates.
+ * @param pkg - The project manifest before the update.
+ * @param dependencyTypes - The dependency sections to inspect, in lookup order.
+ * @param result - The dependency-to-target-declaration map.
+ * @returns The candidates in result order.
+ * @throws At least one result entry cannot be mapped to a candidate.
+ */
 export const toOutdatedPackages = (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],

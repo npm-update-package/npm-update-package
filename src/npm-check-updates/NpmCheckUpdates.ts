@@ -14,21 +14,39 @@ import type { PackageVersionRule } from './PackageVersionRule.js'
 import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
 import { runWithVersions } from './runWithVersions.js'
 
+/**
+ * Checks for dependency updates and applies the selected update to the project manifest.
+ */
 export class NpmCheckUpdates {
   private readonly options: Options
   private readonly terminal: Terminal
   private readonly packageVersionRules: PackageVersionRule[]
 
+  /**
+   * Prepares the update checker and compiles its package rules.
+   * @param options - The validated options for the update run.
+   * @param terminal - The command runner for npm registry lookups.
+   */
   constructor (options: Options, terminal = new Terminal()) {
     this.options = options
     this.terminal = terminal
     this.packageVersionRules = compilePackageVersionRules(options.packageRules ?? [])
   }
 
+  /**
+   * Checks whether a package rule supplies a version constraint for a dependency.
+   * @param name - The dependency name from the manifest.
+   * @returns Whether a rule matches the dependency name.
+   */
   hasVersionConstraint (name: string): boolean {
     return findPackageVersionRule(this.packageVersionRules, name) !== undefined
   }
 
+  /**
+   * Finds available updates for the current project without writing the manifest.
+   * @returns The update candidates in the selected dependency sections.
+   * @throws The manifest is invalid, the lockfile is inaccessible, or the update check fails.
+   */
   async check (): Promise<OutdatedPackage[]> {
     const pkg = await readPackageJson('./package.json')
     if (!await canReadWrite('package-lock.json')) {
@@ -56,6 +74,12 @@ export class NpmCheckUpdates {
       })
   }
 
+  /**
+   * Writes one dependency update using the project manifest’s range format.
+   * @remarks Package rules reuse the exact version selected during the check.
+   * @param outdatedPackage - The candidate selected during the update check.
+   * @returns The updates written to the manifest.
+   */
   async update (outdatedPackage: OutdatedPackage): Promise<OutdatedPackage[]> {
     const { dependencyTypes } = this.options
     const pkg = await readPackageJson('./package.json')

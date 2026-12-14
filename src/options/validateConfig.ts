@@ -5,6 +5,12 @@ import {
 } from './Options.js'
 import { validatePackageRules } from './validatePackageRules.js'
 
+/**
+ * Validates a loaded configuration and reports invalid options and package rules.
+ * @param config - The raw value loaded from the configuration file.
+ * @returns The validated configuration with undefined settings omitted.
+ * @throws The value is not a configuration object or contains unknown or invalid settings.
+ */
 export const validateConfig = (config: unknown): Config => {
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
     throw new Error('Expected a configuration object.')
