@@ -57,9 +57,11 @@ flowchart TD
 
 Package rules follow Renovate's pattern conventions. Use `minimatch` with `dot: true` and `nocase: true` for package-name globs. Use `re2js` for the RE2 syntax supported by `matchPackageNames` and `allowedVersions`. Its JavaScript implementation avoids a native build dependency. [Renovate pattern matching](https://docs.renovatebot.com/string-pattern-matching/)
 
-The `ignorePackages` prefilter uses `picomatch` to apply the same ignore patterns as npm-check-updates before a registry lookup. [Ignore matcher](src/npm-check-updates/compileIgnoredPackagePattern.ts)
-
 When evaluating a replacement, check which patterns it accepts and which inputs they match. The tests cover case-insensitive globs, brace ranges, exclusions, and unsupported RE2 syntax.
+
+### Ignore patterns
+
+For `ignorePackages`, npm-check-updates defines how ignore patterns match and uses `picomatch` for globs. The package-rule update check uses the same glob and scoped-name matching to exclude ignored packages before querying the npm registry. [Ignore matcher](src/npm-check-updates/compileIgnoredPackagePattern.ts)
 
 ## Releasing a new version
 
