@@ -14,7 +14,7 @@ import {
 } from 'node:test'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import { DependencyType } from '../../../package-json/DependencyType.js'
-import { SemVer } from '../../../semver/SemVer.js'
+import { parseSemVer } from '../../../semver/parseSemVer.js'
 import { SemVerLevel } from '../../../semver/SemVerLevel.js'
 import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
 import type { Release } from '../../releases/Release.js'
@@ -22,8 +22,8 @@ import { createPullRequestBody } from './createPullRequestBody.js'
 
 const outdatedPackage: OutdatedPackage = {
   name: '@example/dependency',
-  currentVersion: SemVer.of('1.0.0'),
-  newVersion: SemVer.of('2.0.0'),
+  currentVersion: parseSemVer('1.0.0'),
+  newVersion: parseSemVer('2.0.0'),
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }

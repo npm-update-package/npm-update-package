@@ -11,7 +11,7 @@ import { cliOptions } from '../options/cliOptions.js'
 import { createOptions } from '../options/createOptions.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
 import { compilePackageVersionRules } from './compilePackageVersionRules.js'
@@ -19,8 +19,8 @@ import { findPackageVersionRule } from './findPackageVersionRule.js'
 
 const outdatedPackage: OutdatedPackage = {
   name: 'production-package',
-  currentVersion: SemVer.of('1.0.0'),
-  newVersion: SemVer.of('2.0.0'),
+  currentVersion: parseSemVer('1.0.0'),
+  newVersion: parseSemVer('2.0.0'),
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }

@@ -5,7 +5,7 @@ import {
   type TestContext
 } from 'node:test'
 import { RequestError } from '@octokit/request-error'
-import { GitRepository } from '../../../git/GitRepository.js'
+import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import type { GitHub } from '../../GitHub.js'
 import { ensureLabel } from './ensureLabel.js'
 
@@ -13,7 +13,7 @@ const label = { name: 'npm-update-package', description: 'Package updates', colo
 const repository = { owner: 'example', repo: 'project' }
 
 const setup = ({ mock }: TestContext) => {
-  const gitRepo = GitRepository.of('https://github.com/example/project')
+  const gitRepo = parseGitRepository('https://github.com/example/project')
   assert.ok(gitRepo)
   const fetchLabel = mock.fn<GitHub['fetchLabel']>()
   const createLabel = mock.fn<GitHub['createLabel']>()
