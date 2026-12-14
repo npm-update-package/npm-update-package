@@ -17,3 +17,12 @@ it('supports exclusion-only matchers and a standalone wildcard for scoped names'
   assert.equal(matches('@scope/package'), true)
   assert.equal(compilePackageNamePatterns(['*'])('@scope/package'), true)
 })
+
+it('matches Renovate-style numeric brace ranges in scoped package names', () => {
+  const matches = compilePackageNamePatterns(['@types/pkg{10..12}'])
+
+  assert.equal(matches('@types/pkg10'), true)
+  assert.equal(matches('@types/PKG11'), true)
+  assert.equal(matches('@types/pkg12'), true)
+  assert.equal(matches('@types/pkg13'), false)
+})

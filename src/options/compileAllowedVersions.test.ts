@@ -13,3 +13,7 @@ it('matches version ranges, regular expressions, and negated regular expressions
   assert.equal(negative('1.2.3'), false)
   assert.equal(negative('1.3.3'), true)
 })
+
+it('rejects backreferences that RE2 does not support', () => {
+  assert.throws(() => compileAllowedVersions(String.raw`/^(1)\.\1\./`))
+})
