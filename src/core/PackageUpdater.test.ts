@@ -41,7 +41,7 @@ await describe('PackageUpdater', async () => {
     })
 
     await it('returns undefined if succeeded to install package', async () => {
-      updateMock.mock.mockImplementation(async () => await Promise.resolve([outdatedPackage]))
+      updateMock.mock.mockImplementation(() => Promise.resolve([outdatedPackage]))
       installMock.mock.mockImplementation(async () => { await Promise.resolve() })
 
       await packageUpdater.update(outdatedPackage)
@@ -57,7 +57,7 @@ await describe('PackageUpdater', async () => {
     })
 
     await it('throws error if failed to install package', async () => {
-      updateMock.mock.mockImplementation(async () => await Promise.resolve([]))
+      updateMock.mock.mockImplementation(() => Promise.resolve([]))
       installMock.mock.mockImplementation(async () => { await Promise.resolve() })
 
       await assert.rejects(packageUpdater.update(outdatedPackage), Error)

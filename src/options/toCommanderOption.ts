@@ -1,9 +1,15 @@
 import { Option } from 'commander'
 import type { CLIOption } from './CLIOption.js'
+import { createArgumentString } from './createArgumentString.js'
 import { OptionType } from './OptionType.js'
 import { parseBooleanOption } from './parseBooleanOption.js'
 import { parseNumberOption } from './parseNumberOption.js'
 
+/**
+ * Creates a Commander option with the argument syntax, parser, defaults, and choices for the declared type.
+ * @param cliOption - The option definition to convert.
+ * @returns The configured Commander option.
+ */
 export const toCommanderOption = (cliOption: CLIOption): Option => {
   const argument = createArgumentString(cliOption)
   const option = new Option(`--${cliOption.name} ${argument}`, cliOption.description)
@@ -25,22 +31,4 @@ export const toCommanderOption = (cliOption: CLIOption): Option => {
   }
 
   return option
-}
-
-const createArgumentString = (cliOption: CLIOption): string => {
-  const name = createArgumentNameString(cliOption.type)
-  return cliOption.required ? `<${name}>` : `[${name}]`
-}
-
-const createArgumentNameString = (optionType: OptionType): string => {
-  switch (optionType) {
-    case OptionType.Boolean:
-      return 'boolean'
-    case OptionType.Number:
-      return 'number'
-    case OptionType.String:
-      return 'string'
-    case OptionType.StringArray:
-      return 'strings...'
-  }
 }

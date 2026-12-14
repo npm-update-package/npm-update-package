@@ -2,6 +2,9 @@ import type { NpmCheckUpdates } from '../npm-check-updates/NpmCheckUpdates.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
 
+/**
+ * Applies an update candidate to the project manifest and installs the resulting dependencies.
+ */
 export class PackageUpdater {
   private readonly packageManager: PackageManager
   private readonly ncu: NpmCheckUpdates
@@ -17,6 +20,11 @@ export class PackageUpdater {
     this.ncu = ncu
   }
 
+  /**
+   * Applies a dependency update and installs the resulting dependencies.
+   * @param outdatedPackage - The update candidate to apply.
+   * @throws The manifest update does not produce exactly one update, or package installation fails.
+   */
   async update (outdatedPackage: OutdatedPackage): Promise<void> {
     const updatedPackages = await this.ncu.update(outdatedPackage)
 

@@ -13,6 +13,9 @@ export class Npm implements PackageManager {
   }
 
   /**
+   * Lists the published versions recorded by the npm registry.
+   * @param packageName - The npm package name.
+   * @returns The versions returned by npm.
    * @see https://docs.npmjs.com/cli/v8/commands/npm-view
    */
   async getVersions (packageName: string): Promise<string[]> {
@@ -27,6 +30,7 @@ export class Npm implements PackageManager {
   }
 
   /**
+   * Installs the dependencies declared in the current manifest.
    * @see https://docs.npmjs.com/cli/v8/commands/npm-install
    */
   async install (): Promise<void> {
