@@ -3,7 +3,6 @@ import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { createBranchName } from '../git/createBranchName.js'
 import { findBranchByName } from '../github/branch/finder/findBranchByName.js'
 import type { Branch, PullRequest } from '../github/GitHub.js'
-import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { logger } from '../logger/logger.js'
 import {
@@ -15,7 +14,7 @@ import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 export interface ProcessOutdatedPackageDependencies extends CreateDependencyPullRequestDependencies {
   branches: readonly Branch[]
   pullRequests: readonly PullRequest[]
-  pullRequestsCloser: PullRequestsCloser
+  closePullRequests: (pullRequests: readonly PullRequest[]) => Promise<void>
 }
 
 /**
@@ -30,7 +29,7 @@ export const processOutdatedPackage = async (
   strategy: OutdatedPullRequestStrategy,
   dependencies: ProcessOutdatedPackageDependencies
 ): Promise<OutdatedPackageResult> => {
-  const { branches, pullRequests, pullRequestsCloser } = dependencies
+  const { branches, pullRequests, closePullRequests } = dependencies
   const branchName = createBranchName(outdatedPackage)
   logger.trace(`branchName=${branchName}`)
 
@@ -52,7 +51,7 @@ export const processOutdatedPackage = async (
     ? async () => {
       const matchingPullRequests = findPullRequestsByPackageName(pullRequests, outdatedPackage.name)
       logger.trace(`pullRequests=${JSON.stringify(matchingPullRequests)}`)
-      await pullRequestsCloser.close(matchingPullRequests)
+      await closePullRequests(matchingPullRequests)
     }
     : undefined
   return await createDependencyPullRequest(dependencies, outdatedPackage, branchName, afterCreate)

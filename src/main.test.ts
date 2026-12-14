@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,7 +12,7 @@ import {
   type Label,
   type Repository
 } from './github/GitHub.js'
-import { PullRequestCreator } from './github/pull-request/creator/PullRequestCreator.js'
+import { extractPullRequestMetadata } from './github/pull-request/metadata/extractPullRequestMetadata.js'
 import { logger } from './logger/logger.js'
 import { LogLevel } from './logger/LogLevel.js'
 import type { Options } from './options/Options.js'
@@ -152,7 +152,12 @@ await describe('main', async () => {
     }])
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
-    const createPullRequest = mock.method(PullRequestCreator.prototype, 'create', async () => ({
+    const installedPackage = path.join(project, 'node_modules', created.name)
+    await mkdir(installedPackage, { recursive: true })
+    await writeFile(path.join(installedPackage, 'package.json'), JSON.stringify({ name: created.name, version: '2.0.0' }))
+    const addLabels = mock.method(GitHub.prototype, 'addLabels', async () => {})
+    const createPullRequest = mock.method(GitHub.prototype, 'createPullRequest', async () => ({
+      number: 1,
       html_url: 'https://github.com/example/project/pull/1'
     } as CreatedPullRequest))
     const info = mock.method(logger, 'info')
@@ -183,9 +188,20 @@ await describe('main', async () => {
     assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'push'), [
       ['git', 'push', 'origin', createdBranch]
     ])
-    assert.deepEqual(createPullRequest.mock.calls.map(call => call.arguments), [[{
-      outdatedPackage: created,
-      branchName: createdBranch
+    assert.equal(createPullRequest.mock.callCount(), 1)
+    const request = createPullRequest.mock.calls[0]?.arguments[0]
+    assert.ok(request)
+    const { body, ...attributes } = request
+    assert.deepEqual(attributes, {
+      ...repository,
+      baseBranch: 'main',
+      headBranch: createdBranch,
+      title: `Update ${created.name}`,
+      draft: false
+    })
+    assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), [created.name])
+    assert.deepEqual(addLabels.mock.calls.map(call => call.arguments), [[{
+      ...repository, issueNumber: 1, labels: ['npm-update-package']
     }]])
     assert.deepEqual(info.mock.calls.slice(-2).map(call => call.arguments), [
       [`Processed 3 packages:

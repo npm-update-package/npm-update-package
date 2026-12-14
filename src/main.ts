@@ -4,18 +4,9 @@ import { Git } from './git/Git.js'
 import { GitRepository } from './git/GitRepository.js'
 import { initializeGitConfig } from './git/initializeGitConfig.js'
 import { createGitHub } from './github/createGitHub.js'
-import { LabelCreator } from './github/label/creator/LabelCreator.js'
-import { PullRequestCloser } from './github/pull-request/closer/PullRequestCloser.js'
-import { PullRequestsCloser } from './github/pull-request/closer/PullRequestsCloser.js'
-import { AssigneesAdder } from './github/pull-request/creator/AssigneesAdder.js'
-import { GitHubUrlOptimizer } from './github/pull-request/creator/GitHubUrlOptimizer.js'
-import { LabelsAdder } from './github/pull-request/creator/LabelsAdder.js'
-import { PackageDiffsSectionCreator } from './github/pull-request/creator/PackageDiffsSectionCreator.js'
-import { PullRequestBodyCreator } from './github/pull-request/creator/PullRequestBodyCreator.js'
-import { PullRequestCreator } from './github/pull-request/creator/PullRequestCreator.js'
-import { ReleaseNotesSectionCreator } from './github/pull-request/creator/ReleaseNotesSectionCreator.js'
-import { ReviewersAdder } from './github/pull-request/creator/ReviewersAdder.js'
-import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
+import { ensureLabel } from './github/label/creator/ensureLabel.js'
+import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
+import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
 import { logger } from './logger/logger.js'
 import { applyUpdate } from './npm-check-updates/applyUpdate.js'
 import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
@@ -79,62 +70,23 @@ export const main = async (options: Options): Promise<void> => {
   })
   logger.debug(`pullRequests=${JSON.stringify(pullRequests)}`)
 
-  const labelCreator = new LabelCreator({
-    github,
-    gitRepo
-  })
-  await labelCreator.create({
+  await ensureLabel(github, gitRepo, {
     name: 'npm-update-package',
     description: 'Created by npm-update-package',
     color: 'A00F21'
   })
 
-  const releasesFetcher = new ReleasesFetcher({
-    options,
-    packageManager
-  })
-  const githubUrlOptimizer = new GitHubUrlOptimizer(options)
-  const packageDiffsSectionCreator = new PackageDiffsSectionCreator(githubUrlOptimizer)
-  const releaseNotesSectionCreator = new ReleaseNotesSectionCreator(githubUrlOptimizer)
-  const pullRequestBodyCreator = new PullRequestBodyCreator({
-    options,
-    releasesFetcher,
-    packageDiffsSectionCreator,
-    releaseNotesSectionCreator
-  })
-  const labelsAdder = new LabelsAdder({
-    options,
-    github,
-    gitRepo
-  })
-  const assigneesAdder = new AssigneesAdder({
-    github,
-    gitRepo
-  })
-  const reviewersAdder = new ReviewersAdder({
-    github,
-    gitRepo
-  })
-  const pullRequestCreator = new PullRequestCreator({
-    options,
-    github,
-    gitRepo,
-    githubRepo,
-    pullRequestBodyCreator,
-    labelsAdder,
-    assigneesAdder,
-    reviewersAdder
-  })
-  const pullRequestCloser = new PullRequestCloser(github)
-  const pullRequestsCloser = new PullRequestsCloser(pullRequestCloser)
   const dependencies: ProcessOutdatedPackageDependencies = {
     git,
     packageManager,
-    pullRequestCreator,
+    createPullRequest: async params => await createPullRequest(
+      { options, github, gitRepo, baseBranch: githubRepo.default_branch, packageManager },
+      params
+    ),
     branches,
     commitMessageTemplate: options.commitMessage,
     pullRequests,
-    pullRequestsCloser,
+    closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
     updateDependency: async outdatedPackage => {
       await updatePackage(
         outdatedPackage,
