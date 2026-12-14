@@ -24,7 +24,7 @@ import type { Options } from '../options/Options.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
 const options: Options = {
@@ -48,8 +48,8 @@ const options: Options = {
 }
 const outdatedPackage: OutdatedPackage = {
   name: 'production-package',
-  currentVersion: SemVer.of('^1.0.0'),
-  newVersion: SemVer.of('^2.0.0'),
+  currentVersion: parseSemVer('^1.0.0'),
+  newVersion: parseSemVer('^2.0.0'),
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }
@@ -108,29 +108,29 @@ await describe('checking and applying dependency updates', async () => {
       outdatedPackage,
       {
         name: 'development-package',
-        currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('1.1.0'),
+        currentVersion: parseSemVer('1.0.0'),
+        newVersion: parseSemVer('1.1.0'),
         level: SemVerLevel.Minor,
         dependencyType: DependencyType.DevDependencies
       },
       {
         name: 'peer-package',
-        currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('1.0.1-beta.2'),
+        currentVersion: parseSemVer('1.0.0'),
+        newVersion: parseSemVer('1.0.1-beta.2'),
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.PeerDependencies
       },
       {
         name: 'bundled-package',
-        currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('1.0.1'),
+        currentVersion: parseSemVer('1.0.0'),
+        newVersion: parseSemVer('1.0.1'),
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.BundledDependencies
       },
       {
         name: 'optional-package',
-        currentVersion: SemVer.of('1.0.1'),
-        newVersion: SemVer.of('1.0.0'),
+        currentVersion: parseSemVer('1.0.1'),
+        newVersion: parseSemVer('1.0.0'),
         level: SemVerLevel.Patch,
         dependencyType: DependencyType.OptionalDependencies
       }
@@ -204,8 +204,8 @@ await describe('checking and applying dependency updates', async () => {
     const candidates = await checkForUpdates(peerOptions)
     const candidate: OutdatedPackage = {
       name: 'peer-package',
-      currentVersion: SemVer.of('1.0.0'),
-      newVersion: SemVer.of('1.1.0'),
+      currentVersion: parseSemVer('1.0.0'),
+      newVersion: parseSemVer('1.1.0'),
       level: SemVerLevel.Minor,
       dependencyType: DependencyType.PeerDependencies
     }
@@ -241,8 +241,8 @@ await describe('checking and applying dependency updates', async () => {
 
     const expectedCandidate: OutdatedPackage = {
       name: 'eslint',
-      currentVersion: SemVer.of('8.23.1'),
-      newVersion: SemVer.of('8.26.0'),
+      currentVersion: parseSemVer('8.23.1'),
+      newVersion: parseSemVer('8.26.0'),
       level: SemVerLevel.Minor,
       dependencyType: DependencyType.PeerDependencies
     }
@@ -284,15 +284,15 @@ await describe('checking and applying dependency updates', async () => {
     assert.deepEqual(await checkForUpdates({ ...options, dependencyTypes: [] }), [
       {
         name: 'local-package',
-        currentVersion: SemVer.of('1.0.0'),
-        newVersion: SemVer.of('3.0.0'),
+        currentVersion: parseSemVer('1.0.0'),
+        newVersion: parseSemVer('3.0.0'),
         level: SemVerLevel.Major,
         dependencyType: DependencyType.DevDependencies
       },
       {
         name: 'empty-range-package',
-        currentVersion: SemVer.of('2.0.0'),
-        newVersion: SemVer.of('3.0.0'),
+        currentVersion: parseSemVer('2.0.0'),
+        newVersion: parseSemVer('3.0.0'),
         level: SemVerLevel.Major,
         dependencyType: DependencyType.Dependencies
       }

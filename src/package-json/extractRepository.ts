@@ -1,4 +1,5 @@
-import { GitRepository } from '../git/GitRepository.js'
+import type { GitRepository } from '../git/GitRepository.js'
+import { parseGitRepository } from '../git/parseGitRepository.js'
 import type { PackageMetadata } from './PackageMetadata.js'
 
 export const extractRepository = (pkg: PackageMetadata): GitRepository | undefined => {
@@ -9,5 +10,5 @@ export const extractRepository = (pkg: PackageMetadata): GitRepository | undefin
   }
 
   const repositoryString = typeof repository === 'string' ? repository : repository.url
-  return GitRepository.of(repositoryString)
+  return parseGitRepository(repositoryString)
 }

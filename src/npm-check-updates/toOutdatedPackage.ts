@@ -3,7 +3,7 @@ import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { logger } from '../logger/logger.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { isSemVerLevel } from '../semver/SemVerLevel.js'
 import { findDependencyDeclaration } from './findDependencyDeclaration.js'
 
@@ -31,8 +31,8 @@ export const toOutdatedPackage = (
   const { version: currentVersionString, type: dependencyType } = dependency
   logger.trace(`dependencyType=${String(dependencyType)}`)
 
-  const currentVersion = SemVer.of(currentVersionString)
-  const newVersion = SemVer.of(newVersionString)
+  const currentVersion = parseSemVer(currentVersionString)
+  const newVersion = parseSemVer(newVersionString)
   const level = diff(currentVersion.version, newVersion.version) ?? undefined
   logger.trace(`level=${String(level)}`)
 

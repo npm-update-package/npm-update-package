@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
-import { GitRepository } from '../../../git/GitRepository.js'
+import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import { Npm } from '../../../package-manager/npm/Npm.js'
-import { SemVer } from '../../../semver/SemVer.js'
+import { parseSemVer } from '../../../semver/parseSemVer.js'
 import { Terminal } from '../../../terminal/Terminal.js'
 import { fetchReleases } from './fetchReleases.js'
 
 await it('fetchReleases checks version bounds and skips tags without a release', async ({ mock }) => {
-  const gitRepo = GitRepository.of('https://github.com/example/project')
+  const gitRepo = parseGitRepository('https://github.com/example/project')
   assert.ok(gitRepo)
   const tags = ['v1.1.0', 'v1.1.1', 'v2.0.0']
   const urls = tags.map(tag => `https://github.com/example/project/releases/tag/${tag}`)
@@ -23,8 +23,8 @@ await it('fetchReleases checks version bounds and skips tags without a release',
   const releases = await fetchReleases(packageManager, {
     gitRepo,
     packageName: 'example',
-    from: SemVer.of('1.1.0'),
-    to: SemVer.of('2.0.0'),
+    from: parseSemVer('1.1.0'),
+    to: parseSemVer('2.0.0'),
     fetchInterval: 0
   })
 

@@ -4,7 +4,7 @@ import {
   it,
   type TestContext
 } from 'node:test'
-import { GitRepository } from '../../../git/GitRepository.js'
+import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import type { GitHub } from '../../GitHub.js'
 import { requestPullRequestReviewers } from './requestPullRequestReviewers.js'
 
@@ -12,7 +12,7 @@ const reviewers = ['alice', 'bob']
 const request = { owner: 'example', repo: 'project', pullNumber: 1 }
 
 const setup = ({ mock }: TestContext) => {
-  const gitRepo = GitRepository.of('https://github.com/example/project')
+  const gitRepo = parseGitRepository('https://github.com/example/project')
   assert.ok(gitRepo)
   const requestReviewers = mock.fn<GitHub['requestReviewers']>()
   const github = { requestReviewers }

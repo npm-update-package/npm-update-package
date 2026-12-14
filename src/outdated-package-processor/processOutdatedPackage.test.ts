@@ -14,7 +14,7 @@ import type {
 import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { Npm } from '../package-manager/npm/Npm.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import { Terminal } from '../terminal/Terminal.js'
 import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
@@ -22,8 +22,8 @@ import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
 const outdatedPackage: OutdatedPackage = {
   name: 'example',
-  currentVersion: SemVer.of('1.0.0'),
-  newVersion: SemVer.of('2.0.0'),
+  currentVersion: parseSemVer('1.0.0'),
+  newVersion: parseSemVer('2.0.0'),
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }

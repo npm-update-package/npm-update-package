@@ -7,7 +7,7 @@ import {
 } from 'node:test'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
 import { updatePackage } from './updatePackage.js'
@@ -18,8 +18,8 @@ await describe('updatePackage', async () => {
   const updateManifest = mock.fn<Parameters<typeof updatePackage>[1]>()
   const outdatedPackage: OutdatedPackage = {
     name: '@npm-update-package/example',
-    currentVersion: SemVer.of('1.0.0'),
-    newVersion: SemVer.of('2.0.0'),
+    currentVersion: parseSemVer('1.0.0'),
+    newVersion: parseSemVer('2.0.0'),
     level: SemVerLevel.Major,
     dependencyType: DependencyType.Dependencies
   }

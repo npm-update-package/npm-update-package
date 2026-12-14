@@ -4,12 +4,11 @@ import {
   it
 } from 'node:test'
 import { each } from 'test-each'
-import { GitRepository } from '../git/GitRepository.js'
 import { extractRepository } from './extractRepository.js'
 import type { PackageMetadata } from './PackageMetadata.js'
 
 await describe('extractRepository', async () => {
-  await describe('returns GitRepository instance if repository exists', async () => {
+  await describe('returns repository details if repository exists', async () => {
     const inputs: Array<{
       metadata: PackageMetadata
       expected: {
@@ -67,7 +66,7 @@ await describe('extractRepository', async () => {
       void it(title, () => {
         const actual = extractRepository(metadata)
 
-        assert.ok(actual instanceof GitRepository)
+        assert.ok(actual)
         assert.strictEqual(actual.url.toString(), expected.url)
         assert.strictEqual(actual.owner, expected.owner)
         assert.strictEqual(actual.name, expected.name)

@@ -1,12 +1,7 @@
 {
-  "src/git/GitRepository.test.ts": {
+  "src/git/parseGitRepository.test.ts": {
     "no-void": {
       "count": 2
-    }
-  },
-  "src/git/GitRepository.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
     }
   },
   "src/github/GitHub.test.ts": {
@@ -157,11 +152,6 @@
   },
   "src/package-manager/npm/NpmVersions.test.ts": {
     "no-void": {
-      "count": 1
-    }
-  },
-  "src/semver/SemVer.ts": {
-    "unicorn/consistent-class-member-order": {
       "count": 1
     }
   },

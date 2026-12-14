@@ -4,11 +4,11 @@ import {
   it
 } from 'node:test'
 import { each } from 'test-each'
-import { GitRepository } from './GitRepository.js'
+import { parseGitRepository } from './parseGitRepository.js'
 
-await describe('GitRepository', async () => {
-  await describe('of', async () => {
-    await describe('returns new GitRepository instance if repository is valid', () => {
+await describe('parseGitRepository', async () => {
+  await describe('repository references', async () => {
+    await describe('returns parsed details for a supported reference', () => {
       const inputs: Array<{
         repository: string
         expected: {
@@ -219,9 +219,9 @@ await describe('GitRepository', async () => {
       ]
       each(inputs, ({ title }, { repository, expected }) => {
         void it(title, () => {
-          const actual = GitRepository.of(repository)
+          const actual = parseGitRepository(repository)
 
-          assert.ok(actual instanceof GitRepository)
+          assert.ok(actual)
           assert.strictEqual(actual.url.toString(), expected.url)
           assert.strictEqual(actual.owner, expected.owner)
           assert.strictEqual(actual.name, expected.name)
@@ -242,7 +242,7 @@ await describe('GitRepository', async () => {
       ]
       each(inputs, ({ title }, repository) => {
         void it(title, () => {
-          const actual = GitRepository.of(repository)
+          const actual = parseGitRepository(repository)
 
           assert.strictEqual(actual, undefined)
         })

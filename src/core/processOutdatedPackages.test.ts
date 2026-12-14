@@ -4,7 +4,7 @@ import {
   it
 } from 'node:test'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { SemVer } from '../semver/SemVer.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
 import type { OutdatedPackageResult } from './OutdatedPackageResult.js'
@@ -15,8 +15,8 @@ await describe('processOutdatedPackages', async () => {
     const processMock = mock.fn<Parameters<typeof processOutdatedPackages>[1]>()
     const packageToBeCreated: OutdatedPackage = {
       name: '@npm-update-package/example-1',
-      currentVersion: SemVer.of('1.0.0'),
-      newVersion: SemVer.of('2.0.0'),
+      currentVersion: parseSemVer('1.0.0'),
+      newVersion: parseSemVer('2.0.0'),
       level: SemVerLevel.Major,
       dependencyType: DependencyType.Dependencies
     }
@@ -26,8 +26,8 @@ await describe('processOutdatedPackages', async () => {
     }
     const packageToBeSkipped: OutdatedPackage = {
       name: '@npm-update-package/example-2',
-      currentVersion: SemVer.of('1.0.0'),
-      newVersion: SemVer.of('1.1.0'),
+      currentVersion: parseSemVer('1.0.0'),
+      newVersion: parseSemVer('1.1.0'),
       level: SemVerLevel.Minor,
       dependencyType: DependencyType.Dependencies
     }
@@ -37,8 +37,8 @@ await describe('processOutdatedPackages', async () => {
     }
     const packageToBeFailed: OutdatedPackage = {
       name: '@npm-update-package/example-3',
-      currentVersion: SemVer.of('1.0.0'),
-      newVersion: SemVer.of('1.0.1'),
+      currentVersion: parseSemVer('1.0.0'),
+      newVersion: parseSemVer('1.0.1'),
       level: SemVerLevel.Patch,
       dependencyType: DependencyType.DevDependencies
     }

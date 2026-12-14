@@ -1,7 +1,7 @@
 import { processOutdatedPackages } from './core/processOutdatedPackages.js'
 import { updatePackage } from './core/updatePackage.js'
 import { Git } from './git/Git.js'
-import { GitRepository } from './git/GitRepository.js'
+import { parseGitRepository } from './git/parseGitRepository.js'
 import { initializeGitConfig } from './git/initializeGitConfig.js'
 import { createGitHub } from './github/createGitHub.js'
 import { ensureLabel } from './github/label/creator/ensureLabel.js'
@@ -38,7 +38,7 @@ export const main = async (options: Options): Promise<void> => {
   const packageManager = new Npm(terminal)
   const git = new Git(terminal)
   const remoteUrl = await git.getRemoteUrl()
-  const gitRepo = GitRepository.of(remoteUrl)
+  const gitRepo = parseGitRepository(remoteUrl)
   logger.debug(`gitRepo=${JSON.stringify(gitRepo)}`)
 
   if (gitRepo === undefined) {
