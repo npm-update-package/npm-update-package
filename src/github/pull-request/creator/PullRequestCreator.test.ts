@@ -6,6 +6,9 @@ import {
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import type { Options } from '../../../options/Options.js'
+import { DependencyType } from '../../../package-json/DependencyType.js'
+import { SemVer } from '../../../semver/SemVer.js'
+import { SemVerLevel } from '../../../semver/SemVerLevel.js'
 import {
   type GitHub,
   type Repository as GitHubRepository,
@@ -15,14 +18,12 @@ import type { AssigneesAdder } from './AssigneesAdder.js'
 import type { LabelsAdder } from './LabelsAdder.js'
 import type { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
 import { PullRequestCreator } from './PullRequestCreator.js'
-import type { PullRequestTitleCreator } from './PullRequestTitleCreator.js'
 import type { ReviewersAdder } from './ReviewersAdder.js'
 
 await describe('PullRequestCreator', async () => {
   await describe('create', async () => {
     await it('creates pull request', async ({ mock }) => {
       const pullRequestBodyCreatorCreateMock = mock.fn<PullRequestBodyCreator['create']>()
-      const pullRequestTitleCreatorCreateMock = mock.fn<PullRequestTitleCreator['create']>()
       const githubAddLabelsMock = mock.fn<GitHub['addLabels']>()
       const githubCreatePullRequestMock = mock.fn<GitHub['createPullRequest']>()
       const labelsAdderAddMock = mock.fn<LabelsAdder['add']>()
@@ -42,9 +43,6 @@ await describe('PullRequestCreator', async () => {
       const pullRequestBodyCreator = {
         create: pullRequestBodyCreatorCreateMock
       } as unknown as PullRequestBodyCreator
-      const pullRequestTitleCreator = {
-        create: pullRequestTitleCreatorCreateMock
-      } as unknown as PullRequestTitleCreator
       const labelsAdder = {
         add: labelsAdderAddMock
       } as unknown as LabelsAdder
@@ -59,6 +57,7 @@ await describe('PullRequestCreator', async () => {
         assignees: ['alice', 'bob'],
         assigneesSampleSize: 1,
         draftPr: true,
+        prTitle: 'Update {{{packageName}}} to v{{{newVersion}}}',
         reviewers: ['carol', 'dave'],
         reviewersSampleSize: 1
       } as unknown as Options
@@ -67,21 +66,24 @@ await describe('PullRequestCreator', async () => {
         github,
         gitRepo,
         githubRepo,
-        pullRequestTitleCreator,
         pullRequestBodyCreator,
         labelsAdder,
         assigneesAdder,
         reviewersAdder
       })
-      const title = 'pull request title'
-      pullRequestTitleCreatorCreateMock.mock.mockImplementation(() => title)
       const body = 'pull request body'
       pullRequestBodyCreatorCreateMock.mock.mockImplementation(async () => await Promise.resolve(body))
       const pullRequest = {
         number: 1
       } as unknown as CreatedPullRequest
       githubCreatePullRequestMock.mock.mockImplementation(async () => await Promise.resolve(pullRequest))
-      const outdatedPackage = {} as unknown as OutdatedPackage
+      const outdatedPackage: OutdatedPackage = {
+        name: '@npm-update-package/example',
+        currentVersion: SemVer.of('1.0.0'),
+        newVersion: SemVer.of('2.0.0'),
+        level: SemVerLevel.Major,
+        dependencyType: DependencyType.Dependencies
+      }
       const branchName = 'branch name'
 
       await pullRequestCreator.create({
@@ -89,10 +91,6 @@ await describe('PullRequestCreator', async () => {
         branchName
       })
 
-      assert.strictEqual(pullRequestTitleCreatorCreateMock.mock.callCount(), 1)
-      assert.deepStrictEqual(pullRequestTitleCreatorCreateMock.mock.calls.map(call => call.arguments), [
-        [outdatedPackage]
-      ])
       assert.strictEqual(pullRequestBodyCreatorCreateMock.mock.callCount(), 1)
       assert.deepStrictEqual(pullRequestBodyCreatorCreateMock.mock.calls.map(call => call.arguments), [
         [outdatedPackage]
@@ -105,7 +103,7 @@ await describe('PullRequestCreator', async () => {
             repo: gitRepo.name,
             baseBranch: githubRepo.default_branch,
             headBranch: branchName,
-            title,
+            title: 'Update @npm-update-package/example to v2.0.0',
             body,
             draft: options.draftPr
           }
