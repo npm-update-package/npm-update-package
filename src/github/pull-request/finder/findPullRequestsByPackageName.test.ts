@@ -36,6 +36,8 @@ await describe('findPullRequestsByPackageName', async () => {
     ] as unknown as PullRequest[]
     const pullRequests = [
       ...expected,
+      { ...expected[0], labels: [] },
+      { ...expected[0], labels: [{ name: 'dependencies' }] },
       {
         labels: [
           {

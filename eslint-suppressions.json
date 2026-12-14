@@ -35,11 +35,6 @@
       "count": 1
     }
   },
-  "src/github/pull-request/finder/isPullRequestByNpmUpdatePackage.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
   "src/github/pull-request/metadata/PullRequestMetadata.test.ts": {
     "no-void": {
       "count": 1

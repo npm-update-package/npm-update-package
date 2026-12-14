@@ -1,7 +1,6 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { createBranchName } from '../git/createBranchName.js'
-import { findBranchByName } from '../github/branch/finder/findBranchByName.js'
 import type { Branch, PullRequest } from '../github/GitHub.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { logger } from '../logger/logger.js'
@@ -33,7 +32,7 @@ export const processOutdatedPackage = async (
   const branchName = createBranchName(outdatedPackage)
   logger.trace(`branchName=${branchName}`)
 
-  if (findBranchByName(branches, branchName) !== undefined) {
+  if (branches.some(({ name }) => name === branchName)) {
     logger.info(`Skip ${outdatedPackage.name} because ${branchName} branch already exists on remote.`)
     return { status: 'skipped', outdatedPackage }
   }
