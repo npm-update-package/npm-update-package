@@ -53,6 +53,16 @@ flowchart TD
     cleanup --> nextPackage
 ```
 
+### パッケージルールの照合
+
+パッケージルールのパターンは Renovate の仕様に合わせます。パッケージ名の glob には `minimatch` を `dot: true` と `nocase: true` で使います。`matchPackageNames` と `allowedVersions` の RE2 構文には `re2js` を使います。JavaScript 実装なので、ネイティブビルド用の依存は不要です。[Renovate のパターン照合](https://docs.renovatebot.com/string-pattern-matching/)
+
+代替ライブラリを検討する際は、受理されるパターンと照合結果を確認します。テストでは、大文字・小文字を区別しない glob、ブレースによる範囲指定、除外、RE2 が受理しない構文を扱っています。
+
+### 除外パターンの照合
+
+`ignorePackages` の照合は npm-check-updates の挙動に合わせます。npm-check-updates は除外用の glob に `picomatch` を使っています。パッケージルールを使う更新確認でも、同じ glob とスコープ付きパッケージ名の照合を行い、除外対象を npm レジストリへの問い合わせ前に取り除きます。[除外パターンの照合処理](src/npm-check-updates/compileIgnoredPackagePattern.ts)
+
 ## 新しいバージョンをリリースする
 
 ### リリース用のプルリクエストを準備する
