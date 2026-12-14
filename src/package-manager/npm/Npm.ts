@@ -1,17 +1,11 @@
-import type { Terminal } from '../../terminal/Terminal.js'
+import { runCommand } from '../../terminal/runCommand.js'
 import type { LockedPackageVersion, PackageManager } from '../PackageManager.js'
 import { installLockedVersion } from './installLockedVersion.js'
 import { getNpmVersions } from './getNpmVersions.js'
 
 export class Npm implements PackageManager {
-  private readonly terminal: Terminal
-
   readonly packageFile = 'package.json'
   readonly lockFile = 'package-lock.json'
-
-  constructor (terminal: Terminal) {
-    this.terminal = terminal
-  }
 
   /**
    * Lists the published versions recorded by the npm registry.
@@ -20,7 +14,7 @@ export class Npm implements PackageManager {
    * @see https://docs.npmjs.com/cli/v8/commands/npm-view
    */
   async getVersions (packageName: string): Promise<string[]> {
-    return await getNpmVersions(this.terminal, packageName)
+    return await getNpmVersions(packageName)
   }
 
   /**
@@ -30,10 +24,10 @@ export class Npm implements PackageManager {
    */
   async install (lockedVersion?: LockedPackageVersion): Promise<void> {
     if (lockedVersion === undefined) {
-      await this.terminal.run('npm', 'install')
+      await runCommand('npm', 'install')
       return
     }
 
-    await installLockedVersion(this.terminal, this.packageFile, this.lockFile, lockedVersion)
+    await installLockedVersion(this.packageFile, this.lockFile, lockedVersion)
   }
 }

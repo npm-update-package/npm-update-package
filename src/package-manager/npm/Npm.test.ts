@@ -9,15 +9,18 @@ import {
   it,
   mock
 } from 'node:test'
-import type { Terminal } from '../../terminal/Terminal.js'
-import { Npm } from './Npm.js'
+import type { runCommand } from '../../terminal/runCommand.js'
+
+const runMock = mock.fn<typeof runCommand>()
+mock.module('execa', {
+  namedExports: {
+    execa: async (command: string, args: string[]) => ({ stdout: await runMock(command, ...args) })
+  }
+})
+const { Npm } = await import('./Npm.js')
 
 await describe('Npm', async () => {
-  const runMock = mock.fn<Terminal['run']>()
-  const terminal = {
-    run: runMock
-  } as unknown as Terminal
-  const npm = new Npm(terminal)
+  const npm = new Npm()
 
   afterEach(() => {
     runMock.mock.resetCalls()

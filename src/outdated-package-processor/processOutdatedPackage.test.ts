@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import {
   describe,
   it,
+  mock,
   type TestContext
 } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
-import { Git } from '../git/Git.js'
 import type {
   Branch,
   CreatedPullRequest,
@@ -13,12 +13,20 @@ import type {
 } from '../github/GitHub.js'
 import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
 import { DependencyType } from '../package-json/DependencyType.js'
-import { Npm } from '../package-manager/npm/Npm.js'
 import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
-import { Terminal } from '../terminal/Terminal.js'
+import type { runCommand } from '../terminal/runCommand.js'
 import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
+
+const run = mock.fn<typeof runCommand>()
+mock.module('execa', {
+  namedExports: {
+    execa: async (command: string, args: string[]) => ({ stdout: await run(command, ...args) })
+  }
+})
+const { Git } = await import('../git/Git.js')
+const { Npm } = await import('../package-manager/npm/Npm.js')
 
 const outdatedPackage: OutdatedPackage = {
   name: 'example',
@@ -42,8 +50,8 @@ const rollback = [
 
 const setup = ({ mock }: TestContext) => {
   const events: string[] = []
-  const terminal = new Terminal()
-  const run = mock.method(terminal, 'run', async (...args: string[]) => {
+  run.mock.resetCalls()
+  run.mock.mockImplementation(async (...args) => {
     events.push(args.join(' '))
     return ''
   })
@@ -58,8 +66,8 @@ const setup = ({ mock }: TestContext) => {
     events.push('close outdated pull requests')
   })
   const dependencies = {
-    git: new Git(terminal),
-    packageManager: new Npm(terminal),
+    git: new Git(),
+    packageManager: new Npm(),
     branches: [] as Branch[],
     pullRequests: [] as PullRequest[],
     commitMessageTemplate: 'Update {{{packageName}}} to {{{newVersion}}}',

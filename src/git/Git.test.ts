@@ -5,15 +5,18 @@ import {
   it,
   mock
 } from 'node:test'
-import type { Terminal } from '../terminal/Terminal.js'
-import { Git } from './Git.js'
+import type { runCommand } from '../terminal/runCommand.js'
+
+const runMock = mock.fn<typeof runCommand>(() => Promise.resolve(''))
+mock.module('execa', {
+  namedExports: {
+    execa: async (command: string, args: string[]) => ({ stdout: await runMock(command, ...args) })
+  }
+})
+const { Git } = await import('./Git.js')
 
 await describe('Git', async () => {
-  const runMock = mock.fn<Terminal['run']>()
-  const terminal = {
-    run: runMock
-  } as unknown as Terminal
-  const git = new Git(terminal)
+  const git = new Git()
 
   afterEach(() => {
     runMock.mock.resetCalls()

@@ -1,23 +1,13 @@
-import type { Terminal } from '../terminal/Terminal.js'
+import { runCommand } from '../terminal/runCommand.js'
 
 /** Runs Git commands against the current working directory. */
 export class Git {
-  private readonly terminal: Terminal
-
-  /**
-   * Creates a Git command wrapper.
-   * @param terminal - The command runner used to invoke Git.
-   */
-  constructor (terminal: Terminal) {
-    this.terminal = terminal
-  }
-
   /**
    * Stages the specified files in the index.
    * @param files - The paths to stage.
    */
   async add (...files: string[]): Promise<void> {
-    await this.terminal.run('git', 'add', ...files)
+    await runCommand('git', 'add', ...files)
   }
 
   /**
@@ -25,7 +15,7 @@ export class Git {
    * @param message - The commit message.
    */
   async commit (message: string): Promise<void> {
-    await this.terminal.run('git', 'commit', '--message', message)
+    await runCommand('git', 'commit', '--message', message)
   }
 
   /**
@@ -33,7 +23,7 @@ export class Git {
    * @param branchName - The name of the new branch.
    */
   async createBranch (branchName: string): Promise<void> {
-    await this.terminal.run('git', 'checkout', '-b', branchName)
+    await runCommand('git', 'checkout', '-b', branchName)
   }
 
   /**
@@ -41,7 +31,7 @@ export class Git {
    * @returns The remote push URL.
    */
   async getRemoteUrl (): Promise<string> {
-    const output = await this.terminal.run('git', 'remote', 'get-url', '--push', 'origin')
+    const output = await runCommand('git', 'remote', 'get-url', '--push', 'origin')
     return output.trim()
   }
 
@@ -50,7 +40,7 @@ export class Git {
    * @param branchName - The local branch to push.
    */
   async push (branchName: string): Promise<void> {
-    await this.terminal.run('git', 'push', 'origin', branchName)
+    await runCommand('git', 'push', 'origin', branchName)
   }
 
   /**
@@ -58,7 +48,7 @@ export class Git {
    * @param branchName - The local branch to delete.
    */
   async removeBranch (branchName: string): Promise<void> {
-    await this.terminal.run('git', 'branch', '-D', branchName)
+    await runCommand('git', 'branch', '-D', branchName)
   }
 
   /**
@@ -66,7 +56,7 @@ export class Git {
    * @param files - The paths to restore.
    */
   async restore (...files: string[]): Promise<void> {
-    await this.terminal.run('git', 'checkout', ...files)
+    await runCommand('git', 'checkout', ...files)
   }
 
   /**
@@ -75,7 +65,7 @@ export class Git {
    * @param value - The value to assign.
    */
   async setConfig (key: string, value: string): Promise<void> {
-    await this.terminal.run('git', 'config', key, value)
+    await runCommand('git', 'config', key, value)
   }
 
   /**
@@ -83,6 +73,6 @@ export class Git {
    * @param branchName - The branch to check out, or `-` to return to the previous checkout.
    */
   async switch (branchName: string): Promise<void> {
-    await this.terminal.run('git', 'checkout', branchName)
+    await runCommand('git', 'checkout', branchName)
   }
 }

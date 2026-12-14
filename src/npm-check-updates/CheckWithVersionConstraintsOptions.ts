@@ -1,7 +1,6 @@
 import type { RunOptions } from 'npm-check-updates'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
-import type { Terminal } from '../terminal/Terminal.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
 
 /**
@@ -22,7 +21,4 @@ export interface CheckWithVersionConstraintsOptions {
 
   /** The compiled package rules in configuration order. */
   rules: readonly PackageVersionRule[]
-
-  /** The command runner used to query npm. */
-  terminal: Terminal
 }

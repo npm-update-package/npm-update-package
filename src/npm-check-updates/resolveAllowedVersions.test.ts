@@ -1,27 +1,33 @@
 import { ExecaError } from 'execa'
 import assert from 'node:assert/strict'
-import { it } from 'node:test'
+import { it, mock } from 'node:test'
 import { compileAllowedVersions } from '../options/compileAllowedVersions.js'
-import type { Terminal } from '../terminal/Terminal.js'
-import { resolveAllowedVersions } from './resolveAllowedVersions.js'
+import type { runCommand } from '../terminal/runCommand.js'
+
+const runCommandMock = mock.fn<typeof runCommand>()
+mock.module('execa', {
+  namedExports: {
+    ExecaError,
+    execa: async (command: string, args: string[]) => ({ stdout: await runCommandMock(command, ...args) })
+  }
+})
+const { resolveAllowedVersions } = await import('./resolveAllowedVersions.js')
 
 const checkVersion = async (age: string, times: unknown, release: unknown): Promise<Record<string, string>> => {
-  const terminals: Record<string, unknown> = {
+  const outputByQuery: Record<string, unknown> = {
     config: age,
     info: ['1.0.0', '1.1.0'],
     time: times,
     deprecated: release
   }
-  const terminal: Terminal = {
-    async run (_command, operation, ...args) {
-      if (operation === 'config') {
-        return age
-      }
-      const key = operation === 'view' ? (args.at(-1) ?? '') : operation
-      return JSON.stringify(terminals[key])
+  runCommandMock.mock.mockImplementation(async (_command, operation, ...args) => {
+    if (operation === 'config') {
+      return age
     }
-  }
-  return await resolveAllowedVersions(terminal, [{ name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2') }])
+    const key = operation === 'view' ? (args.at(-1) ?? '') : operation
+    return JSON.stringify(outputByQuery[key])
+  })
+  return await resolveAllowedVersions([{ name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2') }])
 }
 
 await it('selects a stable release when npm has no minimum release age configured', async () => {
@@ -56,19 +62,17 @@ await it('continues resolving other dependencies after an npm lookup fails', asy
     exitCode: 1,
     shortMessage: 'Registry lookup failed.'
   })
-  const terminal: Terminal = {
-    async run (_command, operation, name) {
-      if (operation === 'config') {
-        return 'undefined'
-      }
-      if (name === 'missing-package') {
-        throw missing
-      }
-      return operation === 'info' ? '["1.1.0"]' : '{"version":"1.1.0"}'
+  runCommandMock.mock.mockImplementation(async (_command, operation, name) => {
+    if (operation === 'config') {
+      return 'undefined'
     }
-  }
+    if (name === 'missing-package') {
+      throw missing
+    }
+    return operation === 'info' ? '["1.1.0"]' : '{"version":"1.1.0"}'
+  })
   const allowsVersion = compileAllowedVersions('<2')
-  const versions = await resolveAllowedVersions(terminal, [
+  const versions = await resolveAllowedVersions([
     { name: 'missing-package', currentVersion: '1.0.0', allowsVersion },
     { name: 'available-package', currentVersion: '1.0.0', allowsVersion }
   ])
@@ -77,15 +81,13 @@ await it('continues resolving other dependencies after an npm lookup fails', asy
 
 await it('propagates errors when npm could not run to completion', async () => {
   const error = Object.assign(new ExecaError(), { message: 'npm did not start.' })
-  const terminal: Terminal = {
-    async run (_command, operation) {
-      if (operation === 'config') {
-        return 'undefined'
-      }
-      throw error
+  runCommandMock.mock.mockImplementation(async (_command, operation) => {
+    if (operation === 'config') {
+      return 'undefined'
     }
-  }
-  await assert.rejects(resolveAllowedVersions(terminal, [{
+    throw error
+  })
+  await assert.rejects(resolveAllowedVersions([{
     name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2')
   }]), error)
 })
