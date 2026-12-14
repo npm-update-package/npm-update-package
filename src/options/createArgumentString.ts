@@ -3,6 +3,7 @@ import { OptionType } from './OptionType.js'
 
 const argumentNames: Record<OptionType, string> = {
   [OptionType.Boolean]: 'boolean',
+  [OptionType.Json]: 'json',
   [OptionType.Number]: 'number',
   [OptionType.String]: 'string',
   [OptionType.StringArray]: 'strings...'
