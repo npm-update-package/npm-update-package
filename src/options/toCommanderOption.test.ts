@@ -1,3 +1,4 @@
+import { InvalidArgumentError } from 'commander'
 import assert from 'node:assert'
 import {
   describe,
@@ -221,4 +222,19 @@ await describe('toCommanderOption', async () => {
       })
     })
   })
+})
+
+await it('parses a JSON argument and rejects malformed JSON', () => {
+  const option = toCommanderOption({
+    name: 'payload',
+    description: 'JSON payload',
+    type: OptionType.Json,
+    required: false
+  })
+  const parse = option.parseArg
+  assert.ok(parse)
+  assert.strictEqual(option.flags, '--payload <json>')
+  assert.strictEqual(option.mandatory, false)
+  assert.deepStrictEqual(parse('[{"enabled":true}]', undefined), [{ enabled: true }])
+  assert.throws(() => parse('[', undefined), InvalidArgumentError)
 })
