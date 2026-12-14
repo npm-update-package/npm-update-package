@@ -1,31 +1,21 @@
-import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
-import { PackageUpdater } from './core/PackageUpdater.js'
-import { CommitMessageCreator } from './git/CommitMessageCreator.js'
+import { processOutdatedPackages } from './core/processOutdatedPackages.js'
+import { updatePackage } from './core/updatePackage.js'
 import { Git } from './git/Git.js'
-import { GitConfigInitializer } from './git/GitConfigInitializer.js'
-import { GitRepository } from './git/GitRepository.js'
-import { BranchFinder } from './github/branch/finder/BranchFinder.js'
+import { parseGitRepository } from './git/parseGitRepository.js'
+import { initializeGitConfig } from './git/initializeGitConfig.js'
 import { createGitHub } from './github/createGitHub.js'
-import { LabelCreator } from './github/label/creator/LabelCreator.js'
-import { PullRequestCloser } from './github/pull-request/closer/PullRequestCloser.js'
-import { PullRequestsCloser } from './github/pull-request/closer/PullRequestsCloser.js'
-import { AssigneesAdder } from './github/pull-request/creator/AssigneesAdder.js'
-import { GitHubUrlOptimizer } from './github/pull-request/creator/GitHubUrlOptimizer.js'
-import { LabelsAdder } from './github/pull-request/creator/LabelsAdder.js'
-import { PackageDiffsSectionCreator } from './github/pull-request/creator/PackageDiffsSectionCreator.js'
-import { PullRequestBodyCreator } from './github/pull-request/creator/PullRequestBodyCreator.js'
-import { PullRequestCreator } from './github/pull-request/creator/PullRequestCreator.js'
-import { PullRequestTitleCreator } from './github/pull-request/creator/PullRequestTitleCreator.js'
-import { ReleaseNotesSectionCreator } from './github/pull-request/creator/ReleaseNotesSectionCreator.js'
-import { ReviewersAdder } from './github/pull-request/creator/ReviewersAdder.js'
-import { PullRequestFinder } from './github/pull-request/finder/PullRequestFinder.js'
-import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
+import { ensureLabel } from './github/label/creator/ensureLabel.js'
+import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
+import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
 import { logger } from './logger/logger.js'
-import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
+import { applyUpdate } from './npm-check-updates/applyUpdate.js'
+import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
 import type { Options } from './options/Options.js'
-import { createOutdatedPackageProcessor } from './outdated-package-processor/createOutdatedPackageProcessor.js'
+import {
+  processOutdatedPackage,
+  type ProcessOutdatedPackageDependencies
+} from './outdated-package-processor/processOutdatedPackage.js'
 import { Npm } from './package-manager/npm/Npm.js'
-import { Terminal } from './terminal/Terminal.js'
 
 export const main = async (options: Options): Promise<void> => {
   logger.debug(`options=${JSON.stringify({
@@ -33,8 +23,7 @@ export const main = async (options: Options): Promise<void> => {
     githubToken: options.githubToken === '' ? '' : '***'
   })}`)
 
-  const ncu = new NpmCheckUpdates(options)
-  const outdatedPackages = await ncu.check()
+  const outdatedPackages = await checkForUpdates(options)
   logger.debug(`outdatedPackages=${JSON.stringify(outdatedPackages)}`)
 
   if (outdatedPackages.length === 0) {
@@ -44,11 +33,10 @@ export const main = async (options: Options): Promise<void> => {
 
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
-  const terminal = new Terminal()
-  const packageManager = new Npm(terminal)
-  const git = new Git(terminal)
+  const packageManager = new Npm()
+  const git = new Git()
   const remoteUrl = await git.getRemoteUrl()
-  const gitRepo = GitRepository.of(remoteUrl)
+  const gitRepo = parseGitRepository(remoteUrl)
   logger.debug(`gitRepo=${JSON.stringify(gitRepo)}`)
 
   if (gitRepo === undefined) {
@@ -77,80 +65,32 @@ export const main = async (options: Options): Promise<void> => {
   })
   logger.debug(`pullRequests=${JSON.stringify(pullRequests)}`)
 
-  const labelCreator = new LabelCreator({
-    github,
-    gitRepo
-  })
-  await labelCreator.create({
+  await ensureLabel(github, gitRepo, {
     name: 'npm-update-package',
     description: 'Created by npm-update-package',
     color: 'A00F21'
   })
 
-  const branchFinder = new BranchFinder(branches)
-  const pullRequestTitleCreator = new PullRequestTitleCreator(options.prTitle)
-  const releasesFetcher = new ReleasesFetcher({
-    options,
-    packageManager
-  })
-  const githubUrlOptimizer = new GitHubUrlOptimizer(options)
-  const packageDiffsSectionCreator = new PackageDiffsSectionCreator(githubUrlOptimizer)
-  const releaseNotesSectionCreator = new ReleaseNotesSectionCreator(githubUrlOptimizer)
-  const pullRequestBodyCreator = new PullRequestBodyCreator({
-    options,
-    releasesFetcher,
-    packageDiffsSectionCreator,
-    releaseNotesSectionCreator
-  })
-  const labelsAdder = new LabelsAdder({
-    options,
-    github,
-    gitRepo
-  })
-  const assigneesAdder = new AssigneesAdder({
-    github,
-    gitRepo
-  })
-  const reviewersAdder = new ReviewersAdder({
-    github,
-    gitRepo
-  })
-  const pullRequestCreator = new PullRequestCreator({
-    options,
-    github,
-    gitRepo,
-    githubRepo,
-    pullRequestTitleCreator,
-    pullRequestBodyCreator,
-    labelsAdder,
-    assigneesAdder,
-    reviewersAdder
-  })
-  const commitMessageCreator = new CommitMessageCreator(options.commitMessage)
-  const pullRequestFinder = new PullRequestFinder(pullRequests)
-  const pullRequestCloser = new PullRequestCloser(github)
-  const pullRequestsCloser = new PullRequestsCloser(pullRequestCloser)
-  const packageUpdater = new PackageUpdater({
-    packageManager,
-    ncu
-  })
-  const outdatedPackageProcessor = createOutdatedPackageProcessor(options.outdatedPrStrategy, {
+  const dependencies: ProcessOutdatedPackageDependencies = {
     git,
     packageManager,
-    pullRequestCreator,
-    branchFinder,
-    commitMessageCreator,
-    pullRequestFinder,
-    pullRequestsCloser,
-    packageUpdater
-  })
-  const gitConfigInitializer = new GitConfigInitializer({
-    options,
-    git
-  })
-  await gitConfigInitializer.initialize()
-  const outdatedPackagesProcessor = new OutdatedPackagesProcessor(outdatedPackageProcessor)
-  const results = await outdatedPackagesProcessor.process(outdatedPackages)
+    createPullRequest: async params => await createPullRequest(
+      { options, github, gitRepo, baseBranch: githubRepo.default_branch, packageManager },
+      params
+    ),
+    branches,
+    commitMessageTemplate: options.commitMessage,
+    pullRequests,
+    closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
+    updateDependency: async outdatedPackage => {
+      await updatePackage(outdatedPackage, async candidate => await applyUpdate(candidate, options.dependencyTypes), packageManager)
+    }
+  }
+  await initializeGitConfig(git, options)
+  const results = await processOutdatedPackages(
+    outdatedPackages,
+    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies)
+  )
   logger.debug(`results=${JSON.stringify(results)}`)
 
   const succeededResults = results.filter(({ status }) => status !== 'failed')

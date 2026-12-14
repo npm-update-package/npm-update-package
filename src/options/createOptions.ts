@@ -11,6 +11,14 @@ import { toCommanderOption } from './toCommanderOption.js'
 
 const pkg = createRequirePackageJSON(import.meta.url)('../../package.json')
 
+/**
+ * Combines CLI defaults, file configuration, and explicit CLI arguments.
+ * @remarks Explicit CLI options override file configuration.
+ * @param cliOptions - The supported CLI option definitions.
+ * @param argv - The command-line argument vector.
+ * @param cwd - The directory from which to read the configuration file.
+ * @returns The validated options for the update run.
+ */
 export const createOptions = async (
   cliOptions: CLIOption[],
   argv = process.argv,

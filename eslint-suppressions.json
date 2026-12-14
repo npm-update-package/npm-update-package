@@ -1,17 +1,7 @@
 {
-  "src/core/PackageUpdater.test.ts": {
-    "unicorn/no-useless-promise-resolve-reject": {
-      "count": 2
-    }
-  },
-  "src/git/GitRepository.test.ts": {
+  "src/git/parseGitRepository.test.ts": {
     "no-void": {
       "count": 2
-    }
-  },
-  "src/git/GitRepository.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
     }
   },
   "src/github/GitHub.test.ts": {
@@ -35,41 +25,12 @@
       "count": 1
     }
   },
-  "src/github/label/creator/LabelCreator.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    },
-    "unicorn/no-useless-else": {
-      "count": 1
-    }
-  },
-  "src/github/pull-request/creator/GitHubUrlOptimizer.test.ts": {
+  "src/github/pull-request/creator/createPackageDiffsSection.test.ts": {
     "no-void": {
       "count": 1
     }
   },
-  "src/github/pull-request/creator/PackageDiffsSectionCreator.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
-  "src/github/pull-request/creator/PullRequestBodyCreator.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    },
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
-  "src/github/pull-request/creator/PullRequestCreator.test.ts": {
-    "unicorn/no-useless-promise-resolve-reject": {
-      "count": 2
-    }
-  },
-  "src/github/pull-request/finder/isPullRequestByNpmUpdatePackage.test.ts": {
+  "src/github/pull-request/creator/optimizeGitHubUrl.test.ts": {
     "no-void": {
       "count": 1
     }
@@ -89,14 +50,6 @@
       "count": 1
     }
   },
-  "src/github/releases/fetcher/ReleasesFetcher.ts": {
-    "sonarjs/todo-tag": {
-      "count": 2
-    },
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
   "src/json/toJSON.test.ts": {
     "no-void": {
       "count": 1
@@ -109,11 +62,6 @@
   },
   "src/main.ts": {
     "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
-  "src/npm-check-updates/NpmCheckUpdates.ts": {
-    "unicorn/consistent-class-member-order": {
       "count": 1
     }
   },
@@ -202,17 +150,7 @@
       "count": 1
     }
   },
-  "src/semver/SemVer.ts": {
-    "unicorn/consistent-class-member-order": {
-      "count": 1
-    }
-  },
   "src/semver/SemVerLevel.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
-  "src/semver/compareSemVers.test.ts": {
     "no-void": {
       "count": 1
     }

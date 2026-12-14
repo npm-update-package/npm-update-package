@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import {
+  describe,
+  it,
+  mock,
+  type TestContext
+} from 'node:test'
+import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import type {
+  Branch,
+  CreatedPullRequest,
+  PullRequest
+} from '../github/GitHub.js'
+import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
+import { DependencyType } from '../package-json/DependencyType.js'
+import { parseSemVer } from '../semver/parseSemVer.js'
+import { SemVerLevel } from '../semver/SemVerLevel.js'
+import type { runCommand } from '../terminal/runCommand.js'
+import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
+import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
+
+const run = mock.fn<typeof runCommand>()
+mock.module('execa', {
+  namedExports: {
+    execa: async (command: string, args: string[]) => ({ stdout: await run(command, ...args) })
+  }
+})
+const { Git } = await import('../git/Git.js')
+const { Npm } = await import('../package-manager/npm/Npm.js')
+
+const outdatedPackage: OutdatedPackage = {
+  name: 'example',
+  currentVersion: parseSemVer('1.0.0'),
+  newVersion: parseSemVer('2.0.0'),
+  level: SemVerLevel.Major,
+  dependencyType: DependencyType.Dependencies
+}
+const branchName = 'npm-update-package/example/v2.0.0'
+const existingPullRequest = {
+  number: 1,
+  labels: [{ name: 'npm-update-package' }],
+  body: createMetadataSection(outdatedPackage)
+} as PullRequest
+const createdPullRequest = { html_url: 'https://github.com/example/project/pull/2' } as CreatedPullRequest
+const rollback = [
+  'git checkout package.json package-lock.json',
+  'git checkout -',
+  `git branch -D ${branchName}`
+]
+
+const setup = ({ mock }: TestContext) => {
+  const events: string[] = []
+  run.mock.resetCalls()
+  run.mock.mockImplementation(async (...args) => {
+    events.push(args.join(' '))
+    return ''
+  })
+  const update = mock.fn<(outdatedPackage: OutdatedPackage) => Promise<void>>(async () => {
+    events.push('update package')
+  })
+  const create = mock.fn<ProcessOutdatedPackageDependencies['createPullRequest']>(async () => {
+    events.push('create pull request')
+    return await createdPullRequest
+  })
+  const close = mock.fn<ProcessOutdatedPackageDependencies['closePullRequests']>(async () => {
+    events.push('close outdated pull requests')
+  })
+  const dependencies = {
+    git: new Git(),
+    packageManager: new Npm(),
+    branches: [] as Branch[],
+    pullRequests: [] as PullRequest[],
+    commitMessageTemplate: 'Update {{{packageName}}} to {{{newVersion}}}',
+    updateDependency: update,
+    createPullRequest: create,
+    closePullRequests: close
+  }
+
+  return { dependencies, events, update, create, close, run }
+}
+
+for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
+  await describe(strategy, async () => {
+    await it('skips an update if the target branch already exists on the remote', async (context) => {
+      const { dependencies, events } = setup(context)
+      dependencies.branches.push({
+        name: branchName,
+        commit: { sha: 'sha', url: 'https://api.github.com/repos/example/project/commits/sha' },
+        protected: false
+      })
+
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'skipped', outdatedPackage })
+      assert.deepEqual(events, [])
+    })
+
+    await it('creates a pull request from the committed package files and restores the local branch', async (context) => {
+      const { dependencies, events, update, create, close } = setup(context)
+
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'created', outdatedPackage })
+      assert.deepEqual(update.mock.calls.map(call => call.arguments), [[outdatedPackage]])
+      assert.deepEqual(create.mock.calls.map(call => call.arguments), [[{ outdatedPackage, branchName }]])
+      assert.deepEqual(events, [
+        `git checkout -b ${branchName}`,
+        'update package',
+        'git add package.json package-lock.json',
+        'git commit --message Update example to 2.0.0',
+        `git push origin ${branchName}`,
+        'create pull request',
+        ...(strategy === OutdatedPullRequestStrategy.Recreate ? ['close outdated pull requests'] : []),
+        ...rollback
+      ])
+      assert.equal(close.mock.callCount(), strategy === OutdatedPullRequestStrategy.Recreate ? 1 : 0)
+    })
+
+    await it('reports a failed update and cleans up without pushing or creating a pull request', async (context) => {
+      const { dependencies, events, update } = setup(context)
+      const error = new Error('installation failed')
+      update.mock.mockImplementation(async () => { throw error })
+
+      assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'failed', outdatedPackage, error })
+      assert.deepEqual(events, [`git checkout -b ${branchName}`, ...rollback])
+    })
+  })
+}
+
+await it('Recreate closes matching outdated pull requests after creating the replacement', async (context) => {
+  const { dependencies, events, close } = setup(context)
+  dependencies.pullRequests.push(existingPullRequest)
+
+  assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Recreate, dependencies), { status: 'created', outdatedPackage })
+  assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
+  assert.deepEqual(events.slice(-5), ['create pull request', 'close outdated pull requests', ...rollback])
+})
+
+await it('cleans up and propagates an error if opening the pull request fails', async (context) => {
+  const { dependencies, create, close, run } = setup(context)
+  const error = new Error('PR creation failed')
+  create.mock.mockImplementation(async () => { throw error })
+
+  await assert.rejects(processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Recreate, dependencies), error)
+  assert.equal(close.mock.callCount(), 0)
+  assert.deepEqual(run.mock.calls.slice(-3).map(({ arguments: args }) => args.join(' ')), rollback)
+})
+
+await it('leaves the original checkout alone if the temporary branch cannot be created', async (context) => {
+  const { dependencies, run, update } = setup(context)
+  const error = new Error('branch creation failed')
+  run.mock.mockImplementation(async () => { throw error })
+
+  await assert.rejects(processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Create, dependencies), error)
+  assert.equal(update.mock.callCount(), 0)
+  assert.deepEqual(run.mock.calls.map(({ arguments: args }) => args), [['git', 'checkout', '-b', branchName]])
+})
+
+await it('Skip leaves an existing outdated pull request alone', async (context) => {
+  const { dependencies, events } = setup(context)
+  dependencies.pullRequests.push(existingPullRequest)
+
+  assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Skip, dependencies), { status: 'skipped', outdatedPackage })
+  assert.deepEqual(events, [])
+})
