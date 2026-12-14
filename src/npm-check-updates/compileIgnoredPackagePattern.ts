@@ -4,6 +4,7 @@ import type { PatternMatcher } from '../options/PatternMatcher.js'
 
 /**
  * Compiles an ignore entry using the name matching accepted by npm-check-updates.
+ * @remarks Uses Picomatch like npm-check-updates so the registry prefilter and the ordinary update check agree.
  * @param pattern - An exact name, glob, regular expression, or delimited list.
  * @returns A predicate that reports whether the dependency should be ignored.
  */
