@@ -1,5 +1,5 @@
-import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
-import { PackageUpdater } from './core/PackageUpdater.js'
+import { processOutdatedPackages } from './core/processOutdatedPackages.js'
+import { updatePackage } from './core/updatePackage.js'
 import { CommitMessageCreator } from './git/CommitMessageCreator.js'
 import { Git } from './git/Git.js'
 import { GitConfigInitializer } from './git/GitConfigInitializer.js'
@@ -21,9 +21,15 @@ import { ReviewersAdder } from './github/pull-request/creator/ReviewersAdder.js'
 import { PullRequestFinder } from './github/pull-request/finder/PullRequestFinder.js'
 import { ReleasesFetcher } from './github/releases/fetcher/ReleasesFetcher.js'
 import { logger } from './logger/logger.js'
-import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
+import { applyUpdate } from './npm-check-updates/applyUpdate.js'
+import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
+import { compilePackageVersionRules } from './npm-check-updates/compilePackageVersionRules.js'
+import { findPackageVersionRule } from './npm-check-updates/findPackageVersionRule.js'
 import type { Options } from './options/Options.js'
-import { createOutdatedPackageProcessor } from './outdated-package-processor/createOutdatedPackageProcessor.js'
+import {
+  processOutdatedPackage,
+  type ProcessOutdatedPackageDependencies
+} from './outdated-package-processor/processOutdatedPackage.js'
 import { Npm } from './package-manager/npm/Npm.js'
 import { Terminal } from './terminal/Terminal.js'
 
@@ -33,8 +39,9 @@ export const main = async (options: Options): Promise<void> => {
     githubToken: options.githubToken === '' ? '' : '***'
   })}`)
 
-  const ncu = new NpmCheckUpdates(options)
-  const outdatedPackages = await ncu.check()
+  const terminal = new Terminal()
+  const packageRules = compilePackageVersionRules(options.packageRules ?? [])
+  const outdatedPackages = await checkForUpdates(options, packageRules, terminal)
   logger.debug(`outdatedPackages=${JSON.stringify(outdatedPackages)}`)
 
   if (outdatedPackages.length === 0) {
@@ -44,7 +51,6 @@ export const main = async (options: Options): Promise<void> => {
 
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
-  const terminal = new Terminal()
   const packageManager = new Npm(terminal)
   const git = new Git(terminal)
   const remoteUrl = await git.getRemoteUrl()
@@ -130,11 +136,7 @@ export const main = async (options: Options): Promise<void> => {
   const pullRequestFinder = new PullRequestFinder(pullRequests)
   const pullRequestCloser = new PullRequestCloser(github)
   const pullRequestsCloser = new PullRequestsCloser(pullRequestCloser)
-  const packageUpdater = new PackageUpdater({
-    packageManager,
-    ncu
-  })
-  const outdatedPackageProcessor = createOutdatedPackageProcessor(options.outdatedPrStrategy, {
+  const dependencies: ProcessOutdatedPackageDependencies = {
     git,
     packageManager,
     pullRequestCreator,
@@ -142,15 +144,24 @@ export const main = async (options: Options): Promise<void> => {
     commitMessageCreator,
     pullRequestFinder,
     pullRequestsCloser,
-    packageUpdater
-  })
+    updateDependency: async outdatedPackage => {
+      await updatePackage(
+        outdatedPackage,
+        async (candidate, rule) => await applyUpdate(candidate, options.dependencyTypes, rule),
+        packageManager,
+        findPackageVersionRule(packageRules, outdatedPackage.name)
+      )
+    }
+  }
   const gitConfigInitializer = new GitConfigInitializer({
     options,
     git
   })
   await gitConfigInitializer.initialize()
-  const outdatedPackagesProcessor = new OutdatedPackagesProcessor(outdatedPackageProcessor)
-  const results = await outdatedPackagesProcessor.process(outdatedPackages)
+  const results = await processOutdatedPackages(
+    outdatedPackages,
+    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies)
+  )
   logger.debug(`results=${JSON.stringify(results)}`)
 
   const succeededResults = results.filter(({ status }) => status !== 'failed')

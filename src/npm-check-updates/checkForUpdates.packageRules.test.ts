@@ -14,6 +14,9 @@ import { readPackageJson } from '../package-json/readPackageJson.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
+import { compilePackageVersionRules } from './compilePackageVersionRules.js'
+import { findPackageVersionRule } from './findPackageVersionRule.js'
+
 const outdatedPackage: OutdatedPackage = {
   name: 'production-package',
   currentVersion: SemVer.of('1.0.0'),
@@ -36,17 +39,18 @@ const options = await createOptions(cliOptions, [
   '--ignore-packages', 'ignored-package', '--log-level', 'off'
 ], project)
 
-// Replace the CommonJS export before loading the class that imports it.
+// Replace the CommonJS export before loading the update functions.
 const require = createRequire(import.meta.url)
 const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
 const runNcu = ncu.run
 const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
-const { NpmCheckUpdates } = await import('./NpmCheckUpdates.js')
+const { applyUpdate } = await import('./applyUpdate.js')
+const { checkForUpdates } = await import('./checkForUpdates.js')
 
-await describe('NpmCheckUpdates package rules', async () => {
+await describe('checking and applying package rules', async () => {
   beforeEach(() => { run.mock.resetCalls() })
 
-  await it('applies the last matching rule and installs the exact eligible version', async (context) => {
+  await it('applies the last matching rule and writes the exact eligible version', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
@@ -106,22 +110,19 @@ await describe('NpmCheckUpdates package rules', async () => {
         return JSON.stringify({ version: '1.2.0' })
       }
     }
-    const configured = new NpmCheckUpdates({
-      ...options,
-      packageRules: [
-        { matchPackageNames: ['RULED-*', 'ignored-package', 'up-to-date-package'], allowedVersions: '<1.2.0' },
-        { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
-      ]
-    }, terminal)
+    const rules = compilePackageVersionRules([
+      { matchPackageNames: ['RULED-*', 'ignored-package', 'up-to-date-package'], allowedVersions: '<1.2.0' },
+      { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
+    ])
 
-    const candidates = await configured.check()
+    const candidates = await checkForUpdates(options, rules, terminal)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['unruled-package', '1.1.0'],
       ['ruled-package', '1.2.0']
     ])
     const candidate = candidates.find(({ name }) => name === 'ruled-package')
     assert.ok(candidate !== undefined)
-    assert.deepEqual(await configured.update(candidate), [candidate])
+    assert.deepEqual(await applyUpdate(candidate, options.dependencyTypes, findPackageVersionRule(rules, candidate.name)), [candidate])
     assert.deepEqual(await readPackageJson(manifestPath), {
       ...manifest,
       dependencies: { ...manifest.dependencies, 'ruled-package': '^1.2.0' }
@@ -138,14 +139,10 @@ await describe('NpmCheckUpdates package rules', async () => {
       dependencies: { 'local-package': 'file:../local-package' }
     }))
     run.mock.mockImplementation(async () => ({}))
-    const configured = new NpmCheckUpdates({
-      ...options,
-      packageRules: [{ matchPackageNames: ['absent-package', 'local-package'], allowedVersions: '1.2.3' }]
-    }, {
-      run: () => Promise.reject(new Error('An absent or local package cannot be resolved from npm'))
-    })
+    const rules = compilePackageVersionRules([{ matchPackageNames: ['absent-package', 'local-package'], allowedVersions: '1.2.3' }])
+    const terminal = { run: () => Promise.reject(new Error('An absent or local package cannot be resolved from npm')) }
 
-    assert.deepEqual(await configured.check(), [])
+    assert.deepEqual(await checkForUpdates(options, rules, terminal), [])
   })
 
   await it('avoids rewriting a higher declaration in another dependency section', async (context) => {
@@ -159,12 +156,10 @@ await describe('NpmCheckUpdates package rules', async () => {
       devDependencies: { [outdatedPackage.name]: 'file:../local-package' },
       peerDependencies: { [outdatedPackage.name]: '^9.0.0' }
     }))
-    const configured = new NpmCheckUpdates({
-      ...options,
-      packageRules: [{ matchPackageNames: [outdatedPackage.name], allowedVersions: '^2' }]
-    })
+    const [rule] = compilePackageVersionRules([{ matchPackageNames: [outdatedPackage.name], allowedVersions: '^2' }])
+    assert.ok(rule)
 
-    assert.deepEqual(await configured.update(outdatedPackage), [])
+    assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes, rule), [])
     assert.equal(run.mock.callCount(), 0)
   })
 })

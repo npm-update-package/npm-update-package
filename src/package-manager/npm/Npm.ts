@@ -1,7 +1,7 @@
 import type { Terminal } from '../../terminal/Terminal.js'
 import type { LockedPackageVersion, PackageManager } from '../PackageManager.js'
 import { installLockedVersion } from './installLockedVersion.js'
-import { isNpmVersions } from './NpmVersions.js'
+import { getNpmVersions } from './getNpmVersions.js'
 
 export class Npm implements PackageManager {
   private readonly terminal: Terminal
@@ -20,14 +20,7 @@ export class Npm implements PackageManager {
    * @see https://docs.npmjs.com/cli/v8/commands/npm-view
    */
   async getVersions (packageName: string): Promise<string[]> {
-    const output = await this.terminal.run('npm', 'info', packageName, 'versions', '--json')
-    const versions: unknown = JSON.parse(output)
-
-    if (!isNpmVersions(versions)) {
-      throw new Error(`Failed to parse versions. versions=${JSON.stringify(versions)}`)
-    }
-
-    return versions
+    return await getNpmVersions(this.terminal, packageName)
   }
 
   /**

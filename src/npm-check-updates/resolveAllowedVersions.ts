@@ -1,6 +1,6 @@
 import { gt, prerelease, valid } from 'semver'
 import { getReleaseAgeCutoff } from '../package-manager/npm/getReleaseAgeCutoff.js'
-import { Npm } from '../package-manager/npm/Npm.js'
+import { getNpmVersions } from '../package-manager/npm/getNpmVersions.js'
 import type { Terminal } from '../terminal/Terminal.js'
 import type { ConstrainedPackage } from './ConstrainedPackage.js'
 import { findEligibleRelease } from './findEligibleRelease.js'
@@ -16,12 +16,11 @@ export const resolveAllowedVersions = async (
   terminal: Terminal,
   constrainedPackages: readonly ConstrainedPackage[]
 ): Promise<Record<string, string>> => {
-  const npm = new Npm(terminal)
   const cutoff = await getReleaseAgeCutoff(terminal)
   const selectedVersions: Record<string, string> = Object.create(null) as Record<string, string>
 
   for (const { name, currentVersion, allowsVersion } of constrainedPackages) {
-    const versions = await npm.getVersions(name)
+    const versions = await getNpmVersions(terminal, name)
     const eligibleVersions = versions.filter(version =>
       valid(version) !== null &&
       prerelease(version) === null &&

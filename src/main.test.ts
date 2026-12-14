@@ -1,22 +1,24 @@
 import assert from 'node:assert/strict'
-import {
-  describe,
-  it
-} from 'node:test'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
+import { after, describe, it, mock } from 'node:test'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
-import { OutdatedPackagesProcessor } from './core/OutdatedPackagesProcessor.js'
 import {
   GitHub,
+  type CreatedPullRequest,
   type Label,
   type Repository
 } from './github/GitHub.js'
+import { PullRequestCreator } from './github/pull-request/creator/PullRequestCreator.js'
 import { logger } from './logger/logger.js'
 import { LogLevel } from './logger/LogLevel.js'
-import { main } from './main.js'
-import { NpmCheckUpdates } from './npm-check-updates/NpmCheckUpdates.js'
 import type { Options } from './options/Options.js'
 import { OutdatedPullRequestStrategy } from './outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from './package-json/DependencyType.js'
+import { Npm } from './package-manager/npm/Npm.js'
 import { SemVer } from './semver/SemVer.js'
 import { SemVerLevel } from './semver/SemVerLevel.js'
 import { Terminal } from './terminal/Terminal.js'
@@ -44,9 +46,34 @@ const examplePackage: OutdatedPackage = {
   dependencyType: DependencyType.Dependencies
 }
 
+const originalDirectory = process.cwd()
+const project = await mkdtemp(path.join(tmpdir(), 'npm-update-package-main-tests-'))
+after(async () => {
+  process.chdir(originalDirectory)
+  await rm(project, { recursive: true, force: true })
+})
+await writeFile(path.join(project, 'package-lock.json'), '{}')
+await writeFile(path.join(project, 'package.json'), JSON.stringify({
+  name: 'test-project',
+  version: '1.0.0',
+  dependencies: {
+    example: '1.0.0',
+    'created-package': '1.0.0',
+    'skipped-package': '1.0.0',
+    'failed-package': '1.0.0'
+  }
+}))
+process.chdir(project)
+
+// Replace the library export before main loads the update check.
+const require = createRequire(import.meta.url)
+const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
+const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected update check') })
+const { main } = await import('./main.js')
+
 await describe('main', async () => {
   await it('redacts the token and exits without using Git when all packages are current', async ({ mock }) => {
-    mock.method(NpmCheckUpdates.prototype, 'check', async () => [])
+    run.mock.mockImplementation(async () => ({}))
     const terminal = mock.method(Terminal.prototype, 'run', async () => { throw new Error('unexpected command') })
     const info = mock.method(logger, 'info')
     const debug = mock.method(logger, 'debug')
@@ -61,7 +88,7 @@ await describe('main', async () => {
   })
 
   await it('logs an empty token as an empty string', async ({ mock }) => {
-    mock.method(NpmCheckUpdates.prototype, 'check', async () => [])
+    run.mock.mockImplementation(async () => ({}))
     const debug = mock.method(logger, 'debug')
     const optionsWithoutToken = { ...options, githubToken: '' }
 
@@ -71,7 +98,7 @@ await describe('main', async () => {
   })
 
   await it('stops when the Git remote cannot be parsed', async ({ mock }) => {
-    mock.method(NpmCheckUpdates.prototype, 'check', async () => [examplePackage])
+    run.mock.mockImplementation(async () => ({ example: '2.0.0' }))
     mock.method(Terminal.prototype, 'run', () => Promise.resolve('invalid remote'))
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => { throw new Error('unexpected API call') })
 
@@ -83,35 +110,83 @@ await describe('main', async () => {
     const created = { ...examplePackage, name: 'created-package' }
     const skipped = { ...examplePackage, name: 'skipped-package' }
     const failed = { ...examplePackage, name: 'failed-package' }
-    mock.method(NpmCheckUpdates.prototype, 'check', async () => [created, skipped, failed])
-    const terminal = mock.method(Terminal.prototype, 'run', async (_command: string, subcommand: string) => {
+    const expectedVersion = { [created.name]: '2.0.0' }
+    run.mock.mockImplementation(async (runOptions) => {
+      if (runOptions?.registryType === 'json') {
+        assert.ok(runOptions.registry)
+        const versions: unknown = JSON.parse(await readFile(runOptions.registry, 'utf8'))
+        assert.deepEqual(versions, expectedVersion)
+        return expectedVersion
+      }
+      if (runOptions?.upgrade === true) {
+        return {}
+      }
+      const filter = runOptions?.filter
+      assert.equal(typeof filter, 'function')
+      if (typeof filter === 'function') {
+        assert.equal(filter(created.name, []), false)
+      }
+      return { [skipped.name]: '2.0.0', [failed.name]: '2.0.0' }
+    })
+    const terminal = mock.method(Terminal.prototype, 'run', async (command: string, subcommand: string) => {
+      if (command === 'npm') {
+        switch (subcommand) {
+          case 'config':
+            return '0'
+          case 'info':
+            return '["2.0.0","3.0.0"]'
+          default:
+            return '{"version":"2.0.0"}'
+        }
+      }
       return subcommand === 'remote' ? 'https://github.com/example/project.git' : ''
     })
+    const install = mock.method(Npm.prototype, 'install', () => Promise.resolve())
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => ({
       default_branch: 'main'
     } as Repository))
-    const fetchBranches = mock.method(GitHub.prototype, 'fetchBranches', async () => [])
+    const fetchBranches = mock.method(GitHub.prototype, 'fetchBranches', async () => [{
+      name: `npm-update-package/${skipped.name}/v2.0.0`,
+      commit: { sha: 'example-sha', url: 'https://api.github.com/repos/example/project/commits/example-sha' },
+      protected: false
+    }])
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
-    const processUpdates = mock.method(OutdatedPackagesProcessor.prototype, 'process', async () => [
-      { status: 'created', outdatedPackage: created },
-      { status: 'skipped', outdatedPackage: skipped },
-      { status: 'failed', outdatedPackage: failed, error: new Error('update failed') }
-    ])
+    const createPullRequest = mock.method(PullRequestCreator.prototype, 'create', async () => ({
+      html_url: 'https://github.com/example/project/pull/1'
+    } as CreatedPullRequest))
     const info = mock.method(logger, 'info')
 
-    await main({ ...options, ignorePackages: ['ignored-package'] })
+    await main({
+      ...options,
+      ignorePackages: ['ignored-package'],
+      packageRules: [{ matchPackageNames: [created.name], allowedVersions: '<3' }]
+    })
 
     const repository = { owner: 'example', repo: 'project' }
     assert.deepEqual(fetchRepository.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchBranches.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchPullRequests.mock.calls.map(call => call.arguments), [[repository]])
-    assert.deepEqual(terminal.mock.calls.map(call => call.arguments), [
+    const commands = terminal.mock.calls.map(call => call.arguments)
+    assert.deepEqual(commands.filter(([command]) => command === 'git').slice(0, 3), [
       ['git', 'remote', 'get-url', '--push', 'origin'],
       ['git', 'config', 'user.name', options.gitUserName],
       ['git', 'config', 'user.email', options.gitUserEmail]
     ])
-    assert.deepEqual(processUpdates.mock.calls.map(call => call.arguments), [[[created, skipped, failed]]])
+    const createdBranch = `npm-update-package/${created.name}/v2.0.0`
+    assert.deepEqual(commands.filter(([command]) => command === 'npm'), [
+      ['npm', 'config', 'get', 'min-release-age'],
+      ['npm', 'info', created.name, 'versions', '--json'],
+      ['npm', 'view', '--json', '--', `${created.name}@2.0.0`, 'name', 'version', 'deprecated']
+    ])
+    assert.deepEqual(install.mock.calls.map(call => call.arguments), [[{ name: created.name, version: '2.0.0' }]])
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'push'), [
+      ['git', 'push', 'origin', createdBranch]
+    ])
+    assert.deepEqual(createPullRequest.mock.calls.map(call => call.arguments), [[{
+      outdatedPackage: created,
+      branchName: createdBranch
+    }]])
     assert.deepEqual(info.mock.calls.slice(-2).map(call => call.arguments), [
       [`Processed 3 packages:
 - 1 packages: created (created-package)
