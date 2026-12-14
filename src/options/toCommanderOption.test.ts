@@ -224,13 +224,17 @@ await describe('toCommanderOption', async () => {
   })
 })
 
-it('rejects invalid JSON values', () => {
+await it('parses a JSON argument and rejects malformed JSON', () => {
   const option = toCommanderOption({
-    name: 'package-rules',
-    description: 'package rules',
+    name: 'payload',
+    description: 'JSON payload',
     type: OptionType.Json,
     required: false
   })
-  assert.ok(option.parseArg)
-  assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
+  const parse = option.parseArg
+  assert.ok(parse)
+  assert.strictEqual(option.flags, '--payload <json>')
+  assert.strictEqual(option.mandatory, false)
+  assert.deepStrictEqual(parse('[{"enabled":true}]', undefined), [{ enabled: true }])
+  assert.throws(() => parse('[', undefined), InvalidArgumentError)
 })
