@@ -35,6 +35,43 @@ await it('selects a stable release when npm has no minimum release age configure
   assert.equal(versions['example'], '1.1.0')
 })
 
+await it('falls back to the next eligible release when the newest one is deprecated', async () => {
+  const checked: string[] = []
+  runCommandMock.mock.mockImplementation(async (_command, operation, ...args) => {
+    if (operation === 'config') {
+      return 'undefined'
+    }
+    if (operation === 'info') {
+      return '["1.1.0","1.2.0"]'
+    }
+    const spec = args.at(-4)
+    assert.ok(spec)
+    checked.push(spec)
+    return spec === 'example@1.2.0'
+      ? '{"version":"1.2.0","deprecated":"Deprecated release"}'
+      : '{"version":"1.1.0"}'
+  })
+
+  const versions = await resolveAllowedVersions([{ name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2') }])
+
+  assert.equal(versions['example'], '1.1.0')
+  assert.deepEqual(checked, ['example@1.2.0', 'example@1.1.0'])
+})
+
+await it('skips metadata lookups if no stable upgrade satisfies the constraint', async () => {
+  runCommandMock.mock.mockImplementation(async (_command, operation) => {
+    if (operation === 'config') {
+      return 'undefined'
+    }
+    assert.equal(operation, 'info')
+    return '["invalid","1.1.0-beta.1","1.0.0","2.0.0"]'
+  })
+
+  const versions = await resolveAllowedVersions([{ name: 'example', currentVersion: '1.0.0', allowsVersion: compileAllowedVersions('<2') }])
+
+  assert.deepEqual(Object.keys(versions), [])
+})
+
 await it('interprets hourly and minute release ages and skips updates too recent to install', async () => {
   const published = new Date(Date.now() - 90 * 60 * 1000).toISOString()
   const times = { '1.1.0': published }
@@ -44,8 +81,9 @@ await it('interprets hourly and minute release ages and skips updates too recent
   assert.equal(recentRelease['example'], undefined)
 })
 
-await it('rejects npm metadata when the returned release differs from the requested version', async () => {
+await it('rejects malformed npm metadata and a version other than the one requested', async () => {
   await assert.rejects(checkVersion('undefined', {}, { version: '2.0.0' }), /Unexpected npm release metadata for example@1\.1\.0/)
+  await assert.rejects(checkVersion('undefined', {}, { version: 123 }), /Unexpected npm release metadata for example@1\.1\.0/)
 })
 
 await it('skips a release with no publication timestamp when an age limit is set', async () => {
