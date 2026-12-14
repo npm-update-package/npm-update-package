@@ -1,4 +1,5 @@
-import { InvalidArgumentError } from 'commander'
+import { Command, InvalidArgumentError } from 'commander'
+import noop from 'lodash/noop.js'
 import assert from 'node:assert'
 import {
   describe,
@@ -224,17 +225,20 @@ await describe('toCommanderOption', async () => {
   })
 })
 
-await it('parses a JSON argument and rejects malformed JSON', () => {
+await it('parses the required JSON value of an optional flag', () => {
   const option = toCommanderOption({
     name: 'payload',
     description: 'JSON payload',
     type: OptionType.Json,
-    required: false
+    required: true
   })
-  const parse = option.parseArg
-  assert.ok(parse)
+  const command = new Command().addOption(option).exitOverride().configureOutput({ writeErr: noop })
+
   assert.strictEqual(option.flags, '--payload <json>')
-  assert.strictEqual(option.mandatory, false)
-  assert.deepStrictEqual(parse('[{"enabled":true}]', undefined), [{ enabled: true }])
-  assert.throws(() => parse('[', undefined), InvalidArgumentError)
+  assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), {})
+  assert.deepStrictEqual(command.parse(['--payload', '[{"enabled":true}]'], { from: 'user' }).opts(), {
+    payload: [{ enabled: true }]
+  })
+  assert.throws(() => command.parse(['--payload'], { from: 'user' }), { code: 'commander.optionMissingArgument' })
+  assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
 })
