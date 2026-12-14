@@ -1,3 +1,4 @@
+import sampleSize from 'lodash/sampleSize.js'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import { renderUpdateTemplate } from '../../../core/renderUpdateTemplate.js'
 import type { GitRepository } from '../../../git/GitRepository.js'
@@ -5,10 +6,7 @@ import { logger } from '../../../logger/logger.js'
 import type { Options } from '../../../options/Options.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
-import { addPullRequestAssignees } from './addPullRequestAssignees.js'
-import { addPullRequestLabels } from './addPullRequestLabels.js'
 import { createPullRequestBody } from './createPullRequestBody.js'
-import { requestPullRequestReviewers } from './requestPullRequestReviewers.js'
 
 /** Identifies the dependency update and branch for a new pull request. */
 export interface CreatePullRequestParams {
@@ -46,9 +44,9 @@ export const createPullRequest = async (
   const body = await createPullRequestBody(outdatedPackage, options, packageManager)
   logger.debug(`body=${body}`)
 
+  const repository = { owner: gitRepo.owner, repo: gitRepo.name }
   const pullRequest = await github.createPullRequest({
-    owner: gitRepo.owner,
-    repo: gitRepo.name,
+    ...repository,
     baseBranch,
     headBranch: branchName,
     title,
@@ -57,21 +55,26 @@ export const createPullRequest = async (
   })
   logger.debug(`pullRequest=${JSON.stringify(pullRequest)}`)
 
-  await addPullRequestLabels(github, gitRepo, pullRequest.number, options.additionalLabels)
+  await github.addLabels({
+    ...repository,
+    issueNumber: pullRequest.number,
+    labels: ['npm-update-package', ...(options.additionalLabels ?? [])]
+  })
 
-  if (options.assignees !== undefined) {
-    await addPullRequestAssignees(github, gitRepo, {
+  const { assignees, assigneesSampleSize, reviewers, reviewersSampleSize } = options
+  if (assignees !== undefined) {
+    await github.addAssignees({
+      ...repository,
       issueNumber: pullRequest.number,
-      assignees: options.assignees,
-      size: options.assigneesSampleSize
+      assignees: assigneesSampleSize === undefined ? assignees : sampleSize(assignees, assigneesSampleSize)
     })
   }
 
-  if (options.reviewers !== undefined) {
-    await requestPullRequestReviewers(github, gitRepo, {
+  if (reviewers !== undefined) {
+    await github.requestReviewers({
+      ...repository,
       pullNumber: pullRequest.number,
-      reviewers: options.reviewers,
-      size: options.reviewersSampleSize
+      reviewers: reviewersSampleSize === undefined ? reviewers : sampleSize(reviewers, reviewersSampleSize)
     })
   }
 

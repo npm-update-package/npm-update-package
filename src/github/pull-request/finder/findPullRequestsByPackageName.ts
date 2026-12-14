@@ -1,6 +1,5 @@
 import type { PullRequest } from '../../GitHub.js'
 import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
-import { isPullRequestByNpmUpdatePackage } from './isPullRequestByNpmUpdatePackage.js'
 
 /**
  * Finds tracked update pull requests whose metadata includes the dependency.
@@ -10,7 +9,7 @@ import { isPullRequestByNpmUpdatePackage } from './isPullRequestByNpmUpdatePacka
  */
 export const findPullRequestsByPackageName = (pullRequests: readonly PullRequest[], packageName: string): PullRequest[] => {
   return pullRequests
-    .filter(pullRequest => isPullRequestByNpmUpdatePackage(pullRequest))
+    .filter(({ labels }) => labels.some(({ name }) => name === 'npm-update-package'))
     .filter(({ body }) => {
       if (body === null) {
         return false

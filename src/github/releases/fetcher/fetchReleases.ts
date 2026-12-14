@@ -4,7 +4,6 @@ import type { GitRepository } from '../../../git/GitRepository.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { SemVer } from '../../../semver/SemVer.js'
 import type { Release } from '../Release.js'
-import { fetchReleaseByTag } from './fetchReleaseByTag.js'
 
 interface FetchReleasesParams {
   gitRepo: GitRepository
@@ -37,9 +36,10 @@ export const fetchReleases = async (
       await setTimeout(fetchInterval)
     }
 
-    const release = await fetchReleaseByTag(gitRepo, tag)
-    if (release !== undefined) {
-      releases.push(release)
+    const url = `${gitRepo.url.toString()}/releases/tag/${tag}`
+    const response = await fetch(url)
+    if (response.ok) {
+      releases.push({ tag, url })
     }
   }
 

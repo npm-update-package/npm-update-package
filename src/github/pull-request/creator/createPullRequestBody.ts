@@ -1,6 +1,8 @@
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { Options } from '../../../options/Options.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
+import { extractRepository } from '../../../package-json/extractRepository.js'
+import { readPackageJson } from '../../../package-json/readPackageJson.js'
 import { fetchReleases } from '../../releases/fetcher/fetchReleases.js'
 import { createFooter } from './createFooter.js'
 import { createMetadataSection } from './createMetadataSection.js'
@@ -8,7 +10,6 @@ import { createNotesSection } from './createNotesSection.js'
 import { createOutdatedPackagesTable } from './createOutdatedPackagesTable.js'
 import { createPackageDiffsSection } from './createPackageDiffsSection.js'
 import { createReleaseNotesSection } from './createReleaseNotesSection.js'
-import { readInstalledPackageRepository } from './readInstalledPackageRepository.js'
 
 /**
  * Builds the Markdown body for a dependency update pull request.
@@ -26,7 +27,8 @@ export const createPullRequestBody = async (
   const outdatedPackagesTable = createOutdatedPackagesTable(outdatedPackage)
   sections.push(`This PR updates these packages:\n\n${outdatedPackagesTable}`)
 
-  const gitRepo = await readInstalledPackageRepository(outdatedPackage.name)
+  const installedPackage = await readPackageJson(`node_modules/${outdatedPackage.name}/package.json`)
+  const gitRepo = extractRepository(installedPackage)
   sections.push(createPackageDiffsSection({ outdatedPackage, gitRepo, githubHost: options.prBodyGithubHost }))
 
   if (options.fetchReleaseNotes && gitRepo?.isGitHub === true) {
