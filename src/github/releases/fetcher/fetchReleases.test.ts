@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { GitRepository } from '../../../git/GitRepository.js'
-import type { Options } from '../../../options/Options.js'
 import { Npm } from '../../../package-manager/npm/Npm.js'
 import { SemVer } from '../../../semver/SemVer.js'
 import { Terminal } from '../../../terminal/Terminal.js'
-import { ReleasesFetcher } from './ReleasesFetcher.js'
+import { fetchReleases } from './fetchReleases.js'
 
-await it('ReleasesFetcher checks version bounds and skips tags without a release', async ({ mock }) => {
+await it('fetchReleases checks version bounds and skips tags without a release', async ({ mock }) => {
   const gitRepo = GitRepository.of('https://github.com/example/project')
   assert.ok(gitRepo)
   const tags = ['v1.1.0', 'v1.1.1', 'v2.0.0']
@@ -20,16 +19,13 @@ await it('ReleasesFetcher checks version bounds and skips tags without a release
   const getVersions = mock.method(packageManager, 'getVersions', async () => [
     '1.0.0', '1.1.0', '1.1.1', '2.0.0', '2.1.0', 'invalid'
   ])
-  const fetcher = new ReleasesFetcher({
-    options: { fetchInterval: 0 } as Options,
-    packageManager
-  })
 
-  const releases = await fetcher.fetch({
+  const releases = await fetchReleases(packageManager, {
     gitRepo,
     packageName: 'example',
     from: SemVer.of('1.1.0'),
-    to: SemVer.of('2.0.0')
+    to: SemVer.of('2.0.0'),
+    fetchInterval: 0
   })
 
   assert.deepEqual(getVersions.mock.calls.map(call => call.arguments), [['example']])

@@ -9,10 +9,9 @@ import { GitRepository } from '../../../git/GitRepository.js'
 import { DependencyType } from '../../../package-json/DependencyType.js'
 import { SemVer } from '../../../semver/SemVer.js'
 import { SemVerLevel } from '../../../semver/SemVerLevel.js'
-import type { GitHubUrlOptimizer } from './GitHubUrlOptimizer.js'
-import { PackageDiffsSectionCreator } from './PackageDiffsSectionCreator.js'
+import { createPackageDiffsSection } from './createPackageDiffsSection.js'
 
-await describe('PackageDiffsSectionCreator', async () => {
+await describe('createPackageDiffsSection', async () => {
   await describe('create', async () => {
     await describe('returns Package Diffs section', async () => {
       const outdatedPackage: OutdatedPackage = {
@@ -47,35 +46,10 @@ await describe('PackageDiffsSectionCreator', async () => {
         }
       ]
       each(inputs, ({ title }, { gitRepo, expected }) => {
-        void it(title, ({ mock }) => {
-          const optimizeMock = mock.fn<GitHubUrlOptimizer['optimize']>()
-          const gitHubUrlOptimizer = {
-            optimize: optimizeMock
-          } as unknown as GitHubUrlOptimizer
-          const packageDiffsSectionCreator = new PackageDiffsSectionCreator(gitHubUrlOptimizer)
-          // eslint-disable-next-line unicorn/consistent-function-scoping
-          const optimizeMockImplementation: GitHubUrlOptimizer['optimize'] = (url) => {
-            const newUrl = new URL(typeof url === 'string' ? url : url.toString())
-            newUrl.host = 'github.test'
-            return newUrl
-          }
-          optimizeMock.mock.mockImplementation(optimizeMockImplementation)
-
-          const actual = packageDiffsSectionCreator.create({
-            outdatedPackage,
-            gitRepo
-          })
+        void it(title, () => {
+          const actual = createPackageDiffsSection({ outdatedPackage, gitRepo, githubHost: 'github.test' })
 
           assert.strictEqual(actual, expected)
-
-          if (gitRepo?.isGitHub === true) {
-            assert.strictEqual(optimizeMock.mock.callCount(), 1)
-            assert.deepStrictEqual(optimizeMock.mock.calls.map(call => call.arguments), [
-              ['https://github.com/npm-update-package/example/compare/v1.0.0...v2.0.0']
-            ])
-          } else {
-            assert.strictEqual(optimizeMock.mock.callCount(), 0)
-          }
         })
       })
     })

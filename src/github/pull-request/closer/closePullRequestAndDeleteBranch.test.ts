@@ -7,9 +7,9 @@ import type {
   GitHub,
   PullRequest
 } from '../../GitHub.js'
-import { PullRequestCloser } from './PullRequestCloser.js'
+import { closePullRequestAndDeleteBranch } from './closePullRequestAndDeleteBranch.js'
 
-await describe('PullRequestCloser', async () => {
+await describe('closePullRequestAndDeleteBranch', async () => {
   await describe('close', async () => {
     await it('closes pull request', async ({ mock }) => {
       const closePullRequestMock = mock.fn<GitHub['closePullRequest']>()
@@ -17,8 +17,7 @@ await describe('PullRequestCloser', async () => {
       const github = {
         closePullRequest: closePullRequestMock,
         deleteBranch: deleteBranchMock
-      } as unknown as GitHub
-      const pullRequestCreator = new PullRequestCloser(github)
+      }
       const pullRequest = {
         number: 1,
         head: {
@@ -34,7 +33,7 @@ await describe('PullRequestCloser', async () => {
         }
       } as unknown as PullRequest
 
-      await pullRequestCreator.close(pullRequest)
+      await closePullRequestAndDeleteBranch(github, pullRequest)
 
       assert.strictEqual(closePullRequestMock.mock.callCount(), 1)
       assert.deepStrictEqual(closePullRequestMock.mock.calls.map(call => call.arguments), [

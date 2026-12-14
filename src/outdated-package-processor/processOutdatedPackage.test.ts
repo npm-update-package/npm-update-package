@@ -11,15 +11,13 @@ import type {
   CreatedPullRequest,
   PullRequest
 } from '../github/GitHub.js'
-import type { PullRequestsCloser } from '../github/pull-request/closer/PullRequestsCloser.js'
-import type { PullRequestCreator } from '../github/pull-request/creator/PullRequestCreator.js'
 import { createMetadataSection } from '../github/pull-request/creator/createMetadataSection.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { Npm } from '../package-manager/npm/Npm.js'
 import { SemVer } from '../semver/SemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import { Terminal } from '../terminal/Terminal.js'
-import { processOutdatedPackage } from './processOutdatedPackage.js'
+import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
 const outdatedPackage: OutdatedPackage = {
@@ -52,11 +50,11 @@ const setup = ({ mock }: TestContext) => {
   const update = mock.fn<(outdatedPackage: OutdatedPackage) => Promise<void>>(async () => {
     events.push('update package')
   })
-  const create = mock.fn<PullRequestCreator['create']>(async () => {
+  const create = mock.fn<ProcessOutdatedPackageDependencies['createPullRequest']>(async () => {
     events.push('create pull request')
     return await createdPullRequest
   })
-  const close = mock.fn<PullRequestsCloser['close']>(async () => {
+  const close = mock.fn<ProcessOutdatedPackageDependencies['closePullRequests']>(async () => {
     events.push('close outdated pull requests')
   })
   const dependencies = {
@@ -66,8 +64,8 @@ const setup = ({ mock }: TestContext) => {
     pullRequests: [] as PullRequest[],
     commitMessageTemplate: 'Update {{{packageName}}} to {{{newVersion}}}',
     updateDependency: update,
-    pullRequestCreator: { create } as unknown as PullRequestCreator,
-    pullRequestsCloser: { close } as unknown as PullRequestsCloser
+    createPullRequest: create,
+    closePullRequests: close
   }
 
   return { dependencies, events, update, create, close, run }

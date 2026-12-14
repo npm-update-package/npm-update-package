@@ -6,7 +6,7 @@ import {
 } from 'node:test'
 import { GitRepository } from '../../../git/GitRepository.js'
 import type { GitHub } from '../../GitHub.js'
-import { AssigneesAdder } from './AssigneesAdder.js'
+import { addPullRequestAssignees } from './addPullRequestAssignees.js'
 
 const assignees = ['alice', 'bob']
 const request = { owner: 'example', repo: 'project', issueNumber: 1 }
@@ -15,23 +15,23 @@ const setup = ({ mock }: TestContext) => {
   const gitRepo = GitRepository.of('https://github.com/example/project')
   assert.ok(gitRepo)
   const addAssignees = mock.fn<GitHub['addAssignees']>()
-  const github = { addAssignees } as unknown as GitHub
-  return { adder: new AssigneesAdder({ github, gitRepo }), addAssignees }
+  const github = { addAssignees }
+  return { github, gitRepo, addAssignees }
 }
 
-await describe('AssigneesAdder', async () => {
+await describe('addPullRequestAssignees', async () => {
   await it('sends all candidates when no sample size is given', async (context) => {
-    const { adder, addAssignees } = setup(context)
+    const { github, gitRepo, addAssignees } = setup(context)
 
-    await adder.add({ issueNumber: 1, assignees })
+    await addPullRequestAssignees(github, gitRepo, { issueNumber: 1, assignees })
 
     assert.deepEqual(addAssignees.mock.calls.map(call => call.arguments), [[{ ...request, assignees }]])
   })
 
   await it('sends only one candidate when the sample size is one', async (context) => {
-    const { adder, addAssignees } = setup(context)
+    const { github, gitRepo, addAssignees } = setup(context)
 
-    await adder.add({ issueNumber: 1, assignees, size: 1 })
+    await addPullRequestAssignees(github, gitRepo, { issueNumber: 1, assignees, size: 1 })
 
     assert.equal(addAssignees.mock.callCount(), 1)
     const [call] = addAssignees.mock.calls

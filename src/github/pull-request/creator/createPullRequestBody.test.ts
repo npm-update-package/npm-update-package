@@ -13,17 +13,12 @@ import {
   it
 } from 'node:test'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
-import type { Options } from '../../../options/Options.js'
 import { DependencyType } from '../../../package-json/DependencyType.js'
 import { SemVer } from '../../../semver/SemVer.js'
 import { SemVerLevel } from '../../../semver/SemVerLevel.js'
 import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
 import type { Release } from '../../releases/Release.js'
-import type { ReleasesFetcher } from '../../releases/fetcher/ReleasesFetcher.js'
-import { GitHubUrlOptimizer } from './GitHubUrlOptimizer.js'
-import { PackageDiffsSectionCreator } from './PackageDiffsSectionCreator.js'
-import { PullRequestBodyCreator } from './PullRequestBodyCreator.js'
-import { ReleaseNotesSectionCreator } from './ReleaseNotesSectionCreator.js'
+import { createPullRequestBody } from './createPullRequestBody.js'
 
 const outdatedPackage: OutdatedPackage = {
   name: '@example/dependency',
@@ -95,7 +90,7 @@ const cases: Array<{
   }
 ]
 
-await describe('PullRequestBodyCreator', async () => {
+await describe('createPullRequestBody', async () => {
   for (const fixture of cases) {
     await it(fixture.title, async (context) => {
       const originalDirectory = process.cwd()
@@ -114,20 +109,17 @@ await describe('PullRequestBodyCreator', async () => {
       process.chdir(directory)
 
       const options = {
+        fetchInterval: 0,
         fetchReleaseNotes: fixture.fetchReleaseNotes,
         prBodyGithubHost: 'togithub.com',
-        prBodyNotes: fixture.bodyNotes
-      } as Options
-      const fetch = context.mock.fn<ReleasesFetcher['fetch']>(async () => fixture.releases)
-      const urlOptimizer = new GitHubUrlOptimizer(options)
-      const creator = new PullRequestBodyCreator({
-        options,
-        releasesFetcher: { fetch } as unknown as ReleasesFetcher,
-        packageDiffsSectionCreator: new PackageDiffsSectionCreator(urlOptimizer),
-        releaseNotesSectionCreator: new ReleaseNotesSectionCreator(urlOptimizer)
+        ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
+      }
+      const getVersions = context.mock.fn(async () => ['2.0.0'])
+      const fetch = context.mock.method(globalThis, 'fetch', async () => {
+        return new Response(undefined, { status: fixture.releases.length > 0 ? 200 : 404 })
       })
 
-      const body = await creator.create(outdatedPackage)
+      const body = await createPullRequestBody(outdatedPackage, options, { getVersions })
 
       assert.ok(body.startsWith('This PR updates these packages:'))
       assert.ok(body.includes(outdatedPackage.name))
@@ -137,6 +129,7 @@ await describe('PullRequestBodyCreator', async () => {
         newVersion: '2.0.0',
         level: SemVerLevel.Major
       }])
+      assert.equal(getVersions.mock.callCount(), fixture.fetchCalls)
       assert.equal(fetch.mock.callCount(), fixture.fetchCalls)
       for (const text of fixture.present) assert.ok(body.includes(text), text)
       for (const text of fixture.absent) assert.ok(!body.includes(text), text)

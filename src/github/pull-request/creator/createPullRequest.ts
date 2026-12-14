@@ -1,0 +1,79 @@
+import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
+import { renderUpdateTemplate } from '../../../core/renderUpdateTemplate.js'
+import type { GitRepository } from '../../../git/GitRepository.js'
+import { logger } from '../../../logger/logger.js'
+import type { Options } from '../../../options/Options.js'
+import type { PackageManager } from '../../../package-manager/PackageManager.js'
+import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
+import { addPullRequestAssignees } from './addPullRequestAssignees.js'
+import { addPullRequestLabels } from './addPullRequestLabels.js'
+import { createPullRequestBody } from './createPullRequestBody.js'
+import { requestPullRequestReviewers } from './requestPullRequestReviewers.js'
+
+/** Identifies the dependency update and branch for a new pull request. */
+export interface CreatePullRequestParams {
+  outdatedPackage: OutdatedPackage
+  branchName: string
+}
+
+interface CreatePullRequestDependencies {
+  options: Pick<
+    Options,
+    'additionalLabels' | 'assignees' | 'assigneesSampleSize' | 'draftPr' | 'fetchInterval' |
+    'fetchReleaseNotes' | 'prBodyGithubHost' | 'prBodyNotes' | 'prTitle' | 'reviewers' | 'reviewersSampleSize'
+  >
+  github: Pick<GitHub, 'createPullRequest' | 'addLabels' | 'addAssignees' | 'requestReviewers'>
+  gitRepo: Pick<GitRepository, 'owner' | 'name'>
+  baseBranch: string
+  packageManager: Pick<PackageManager, 'getVersions'>
+}
+
+/**
+ * Creates a dependency update pull request and applies its labels and assignments.
+ * @param dependencies - The repository, default branch, GitHub client, package manager, and PR settings.
+ * @param params - The dependency update and the branch containing its changes.
+ * @returns The created pull request.
+ */
+export const createPullRequest = async (
+  dependencies: CreatePullRequestDependencies,
+  params: CreatePullRequestParams
+): Promise<CreatedPullRequest> => {
+  const { options, github, gitRepo, baseBranch, packageManager } = dependencies
+  const { outdatedPackage, branchName } = params
+  const title = renderUpdateTemplate(options.prTitle, outdatedPackage)
+  logger.debug(`title=${title}`)
+
+  const body = await createPullRequestBody(outdatedPackage, options, packageManager)
+  logger.debug(`body=${body}`)
+
+  const pullRequest = await github.createPullRequest({
+    owner: gitRepo.owner,
+    repo: gitRepo.name,
+    baseBranch,
+    headBranch: branchName,
+    title,
+    body,
+    draft: options.draftPr
+  })
+  logger.debug(`pullRequest=${JSON.stringify(pullRequest)}`)
+
+  await addPullRequestLabels(github, gitRepo, pullRequest.number, options.additionalLabels)
+
+  if (options.assignees !== undefined) {
+    await addPullRequestAssignees(github, gitRepo, {
+      issueNumber: pullRequest.number,
+      assignees: options.assignees,
+      size: options.assigneesSampleSize
+    })
+  }
+
+  if (options.reviewers !== undefined) {
+    await requestPullRequestReviewers(github, gitRepo, {
+      pullNumber: pullRequest.number,
+      reviewers: options.reviewers,
+      size: options.reviewersSampleSize
+    })
+  }
+
+  return pullRequest
+}
