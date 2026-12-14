@@ -127,7 +127,7 @@ export const cliOptions: CLIOption[] = [
     name: 'package-rules',
     description: 'JSON array of package rules',
     type: OptionType.Json,
-    required: false
+    required: true
   },
   {
     name: 'pr-body-github-host',
