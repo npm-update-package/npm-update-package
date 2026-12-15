@@ -674,7 +674,9 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 
 Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
 
-The updater selects the highest eligible stable release that is newer than the current version. Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
+
+Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
 
 Example configuration file:
 
