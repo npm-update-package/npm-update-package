@@ -39,6 +39,9 @@
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
+    - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [設定ファイルと CLI の例](#%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%A8-cli-%E3%81%AE%E4%BE%8B)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -646,10 +649,16 @@ npx npm-update-package \
 
 |キー|型|役割|
 |---|---|---|
-|`matchPackageNames`|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
-|`allowedVersions`|文字列|対象パッケージの更新先のバージョンを制限します。|
+|[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
+|[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
 
-**`matchPackageNames` で対象パッケージを指定する**
+ルールは配列の順に評価され、同じパッケージに複数のルールが一致した場合は、最後に一致したルールの制限を適用します。
+
+現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
+
+`ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
+
+#### `packageRules.matchPackageNames`
 
 |書き方|例|対象|
 |---|---|---|
@@ -661,7 +670,7 @@ npx npm-update-package \
 
 名前と glob は大文字と小文字を区別しません。正規表現は RE2 構文で、大文字と小文字を区別する場合は `/pattern/`、区別しない場合は `/pattern/i` と書きます。名前、glob、正規表現の先頭に `!` を付けると、一致する名前を除外します。対象に含めるパターンのいずれかに一致し、どの除外パターンにも一致しない名前が対象です。除外パターンだけを指定した場合は、除外される名前以外のすべてのパッケージが対象になります。
 
-**`allowedVersions` で更新先を指定する**
+#### `packageRules.allowedVersions`
 
 |書き方|例|許可するバージョン|
 |---|---|---|
@@ -671,13 +680,7 @@ npx npm-update-package \
 |正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
 |否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
 
-ルールは配列の順に評価され、同じパッケージに複数のルールが一致した場合は、最後に一致したルールの制限を適用します。
-
-現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
-
-`ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
-
-設定ファイルでの指定例です。
+#### 設定ファイルと CLI の例
 
 ```json
 {

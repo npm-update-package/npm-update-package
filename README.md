@@ -39,6 +39,9 @@
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
+    - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [Configuration file and CLI examples](#configuration-file-and-cli-examples)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -647,10 +650,16 @@ Each rule requires both keys.
 
 |Key|Type|Purpose|
 |---|---|---|
-|`matchPackageNames`|Non-empty array of strings|Selects the packages the rule applies to.|
-|`allowedVersions`|String|Limits the versions those packages can update to.|
+|[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
+|[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
 
-**Choosing packages with `matchPackageNames`**
+Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
+
+The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
+
+Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+
+#### `packageRules.matchPackageNames`
 
 |Syntax|Example|Matches|
 |---|---|---|
@@ -662,7 +671,7 @@ Each rule requires both keys.
 
 Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
 
-**Choosing versions with `allowedVersions`**
+#### `packageRules.allowedVersions`
 
 |Syntax|Example|Allows|
 |---|---|---|
@@ -672,13 +681,7 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 |Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
 |Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
 
-Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
-
-The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
-
-Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
-
-Example configuration file:
+#### Configuration file and CLI examples
 
 ```json
 {
