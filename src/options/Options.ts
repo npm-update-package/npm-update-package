@@ -14,6 +14,7 @@ import {
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
+import { PackageRules } from './PackageRules.js'
 
 const validNumber = refinement(number, value => !Number.isNaN(value))
 
@@ -54,6 +55,7 @@ const optionalOptions = {
   gitUserEmail: string,
   gitUserName: string,
   ignorePackages: array(string),
+  packageRules: PackageRules,
   prBodyNotes: string,
   reviewers: array(string),
   reviewersSampleSize: validNumber

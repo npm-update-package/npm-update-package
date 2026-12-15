@@ -1,5 +1,6 @@
+import { ExecaError } from 'execa'
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -71,10 +72,12 @@ const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected up
 const runCommandMock = mock.fn<typeof runCommand>()
 mock.module('execa', {
   namedExports: {
+    ExecaError,
     execa: async (command: string, args: string[]) => ({ stdout: await runCommandMock(command, ...args) })
   }
 })
 const { main } = await import('./main.js')
+const { Npm } = await import('./package-manager/npm/Npm.js')
 
 await describe('main', async () => {
   beforeEach(() => {
@@ -119,15 +122,38 @@ await describe('main', async () => {
     const created = { ...examplePackage, name: 'created-package' }
     const skipped = { ...examplePackage, name: 'skipped-package' }
     const failed = { ...examplePackage, name: 'failed-package' }
+    const expectedVersion = { [created.name]: '2.0.0' }
     run.mock.mockImplementation(async (runOptions) => {
-      if (runOptions?.upgrade === true) {
-        return runOptions.filter === created.name ? { [created.name]: '2.0.0' } : {}
+      if (runOptions?.registryType === 'json') {
+        assert.ok(runOptions.registry)
+        const versions: unknown = JSON.parse(await readFile(runOptions.registry, 'utf8'))
+        assert.deepEqual(versions, expectedVersion)
+        return expectedVersion
       }
-      return { [created.name]: '2.0.0', [skipped.name]: '2.0.0', [failed.name]: '2.0.0' }
+      if (runOptions?.upgrade === true) {
+        return {}
+      }
+      const filter = runOptions?.filter
+      assert.equal(typeof filter, 'function')
+      if (typeof filter === 'function') {
+        assert.equal(filter(created.name, []), false)
+      }
+      return { [skipped.name]: '2.0.0', [failed.name]: '2.0.0' }
     })
-    runCommandMock.mock.mockImplementation(async (_command: string, subcommand: string) => {
+    runCommandMock.mock.mockImplementation(async (command: string, subcommand: string) => {
+      if (command === 'npm') {
+        switch (subcommand) {
+          case 'config':
+            return '0'
+          case 'info':
+            return '["2.0.0","3.0.0"]'
+          default:
+            return '{"version":"2.0.0"}'
+        }
+      }
       return subcommand === 'remote' ? 'https://github.com/example/project.git' : ''
     })
+    const install = mock.method(Npm.prototype, 'install', () => Promise.resolve())
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => ({
       default_branch: 'main'
     } as Repository))
@@ -148,20 +174,29 @@ await describe('main', async () => {
     } as CreatedPullRequest))
     const info = mock.method(logger, 'info')
 
-    await main({ ...options, ignorePackages: ['ignored-package'] })
+    await main({
+      ...options,
+      ignorePackages: ['ignored-package'],
+      packageRules: [{ matchPackageNames: [created.name], allowedVersions: '<3' }]
+    })
 
     const repository = { owner: 'example', repo: 'project' }
     assert.deepEqual(fetchRepository.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchBranches.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchPullRequests.mock.calls.map(call => call.arguments), [[repository]])
     const commands = runCommandMock.mock.calls.map(call => call.arguments)
-    assert.deepEqual(commands.slice(0, 3), [
+    assert.deepEqual(commands.filter(([command]) => command === 'git').slice(0, 3), [
       ['git', 'remote', 'get-url', '--push', 'origin'],
       ['git', 'config', 'user.name', options.gitUserName],
       ['git', 'config', 'user.email', options.gitUserEmail]
     ])
     const createdBranch = `npm-update-package/${created.name}/v2.0.0`
-    assert.deepEqual(commands.filter(([command]) => command === 'npm'), [['npm', 'install']])
+    assert.deepEqual(commands.filter(([command]) => command === 'npm'), [
+      ['npm', 'config', 'get', 'min-release-age'],
+      ['npm', 'info', created.name, 'versions', '--json'],
+      ['npm', 'view', '--json', '--', `${created.name}@2.0.0`, 'name', 'version', 'deprecated']
+    ])
+    assert.deepEqual(install.mock.calls.map(call => call.arguments), [[{ name: created.name, version: '2.0.0' }]])
     assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'push'), [
       ['git', 'push', 'origin', createdBranch]
     ])

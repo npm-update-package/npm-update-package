@@ -38,6 +38,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`packageRules`](#packagerules)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -204,7 +205,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 ## ⚙️ Configuration options
 
-Use the keys below in your configuration file. The CLI flag in each entry overrides the corresponding value for one run.
+Use the keys below in your configuration file. Where a CLI flag is listed, it overrides the corresponding value for one run.
 
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
@@ -628,6 +629,32 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
+```
+
+### `packageRules`
+
+Restrict update versions for specific packages.
+
+|Item|Value|
+|---|---|
+|Type|Array of package rules|
+|Required|❌|
+
+Use exact names, case-insensitive globs, or regular expressions in `matchPackageNames`. Write a regular expression as `/pattern/` or `/pattern/i`. Prefix a pattern with `!` to exclude matching names. Use `["*"]` to match every package. Specify a SemVer range, a single version, or a regular expression in `allowedVersions`. When several rules match, the last matching rule supplies the constraint.
+
+The updater selects the highest eligible stable release that is newer than the current version. Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+
+Example configuration file:
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<5.5.0"
+    }
+  ]
+}
 ```
 
 <a name="--pr-body-github-host"></a>

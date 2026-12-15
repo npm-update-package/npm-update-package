@@ -148,3 +148,18 @@ await it('uses defaults for undefined config values and preserves explicitly set
   assert.deepEqual(options.reviewers, [])
   assert.equal(options.reviewersSampleSize, 0)
 })
+
+await it('loads package rules from the configuration file and reports invalid rules', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const config = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const packageRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
+
+  await writeFile(config, JSON.stringify({ packageRules }))
+  const options = await createOptions(cliOptions, argv, cwd)
+  assert.deepEqual(options.packageRules, packageRules)
+
+  await writeFile(config, JSON.stringify({ packageRules: [{ matchPackageNames: ['@types/node'], allowedVersions: 'latest' }] }))
+  await assert.rejects(createOptions(cliOptions, argv, cwd), /allowedVersions for @types\/node/)
+})

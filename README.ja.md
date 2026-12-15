@@ -38,6 +38,7 @@
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
+  - [`packageRules`](#packagerules)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -204,7 +205,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 ## ⚙️ 設定項目
 
-以下のキーを設定ファイルに記述できます。各項目の CLI 引数を使うと、その実行に限って設定値を上書きできます。
+以下のキーを設定ファイルに記述できます。CLI 引数の記載がある項目は、その引数で実行時の設定値を上書きできます。
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
@@ -627,6 +628,32 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --outdated-pr-strategy create
+```
+
+### `packageRules`
+
+パッケージごとに更新先のバージョンを制限します。
+
+|項目|値|
+|---|---|
+|型|パッケージルールの配列|
+|必須|❌|
+
+`matchPackageNames` には完全一致する名前、大文字・小文字を区別しない glob、正規表現を指定できます。正規表現は `/pattern/` または `/pattern/i` と書き、パターンの先頭に `!` を付けると一致する名前を除外します。すべてのパッケージに適用する場合は `["*"]` を指定します。`allowedVersions` は SemVer の範囲、単一バージョン、または正規表現を受け取ります。複数のルールが一致した場合は、最後に一致したルールの制限を適用します。
+
+現在より新しく、制限を満たす安定版のうち、更新可能な最新バージョンを選びます。`ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<5.5.0"
+    }
+  ]
+}
 ```
 
 <a name="--pr-body-github-host"></a>

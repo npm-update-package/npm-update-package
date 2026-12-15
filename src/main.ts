@@ -10,6 +10,8 @@ import { createPullRequest } from './github/pull-request/creator/createPullReque
 import { logger } from './logger/logger.js'
 import { applyUpdate } from './npm-check-updates/applyUpdate.js'
 import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
+import { compilePackageVersionRules } from './npm-check-updates/compilePackageVersionRules.js'
+import { findPackageVersionRule } from './npm-check-updates/findPackageVersionRule.js'
 import type { Options } from './options/Options.js'
 import {
   processOutdatedPackage,
@@ -23,7 +25,8 @@ export const main = async (options: Options): Promise<void> => {
     githubToken: options.githubToken === '' ? '' : '***'
   })}`)
 
-  const outdatedPackages = await checkForUpdates(options)
+  const packageRules = compilePackageVersionRules(options.packageRules ?? [])
+  const outdatedPackages = await checkForUpdates(options, packageRules)
   logger.debug(`outdatedPackages=${JSON.stringify(outdatedPackages)}`)
 
   if (outdatedPackages.length === 0) {
@@ -83,7 +86,12 @@ export const main = async (options: Options): Promise<void> => {
     pullRequests,
     closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
     updateDependency: async outdatedPackage => {
-      await updatePackage(outdatedPackage, async candidate => await applyUpdate(candidate, options.dependencyTypes), packageManager)
+      await updatePackage(
+        outdatedPackage,
+        async (candidate, rule) => await applyUpdate(candidate, options.dependencyTypes, rule),
+        packageManager,
+        findPackageVersionRule(packageRules, outdatedPackage.name)
+      )
     }
   }
   await initializeGitConfig(git, options)

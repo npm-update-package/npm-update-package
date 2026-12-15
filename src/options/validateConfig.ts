@@ -3,9 +3,10 @@ import {
   configSchema,
   type Config
 } from './Options.js'
+import { validatePackageRules } from './validatePackageRules.js'
 
 /**
- * Validates a loaded configuration and reports invalid options.
+ * Validates a loaded configuration and reports invalid options and package rules.
  * @param config - The raw value loaded from the configuration file.
  * @returns The validated configuration with undefined settings omitted.
  * @throws The value is not a configuration object or contains unknown or invalid settings.
@@ -18,6 +19,10 @@ export const validateConfig = (config: unknown): Config => {
   const unknownOptions = Object.keys(config).filter(key => !Object.hasOwn(configSchema.props, key))
   if (unknownOptions.length > 0) {
     throw new Error(`Unknown configuration options: ${unknownOptions.join(', ')}.`)
+  }
+
+  if ('packageRules' in config && config.packageRules !== undefined) {
+    validatePackageRules(config.packageRules)
   }
 
   const result = configSchema.decode(config)
