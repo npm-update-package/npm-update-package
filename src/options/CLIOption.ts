@@ -38,7 +38,6 @@ interface OptionalStringArrayOption extends OptionBase {
 interface OptionalJsonOption extends OptionBase {
   required: false
   type: typeof OptionType.Json
-  /** The JSON value to use when the option is omitted. */
   default?: unknown
 }
 
