@@ -41,7 +41,6 @@
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
-    - [設定ファイルと CLI の例](#%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%A8-cli-%E3%81%AE%E4%BE%8B)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -658,29 +657,7 @@ npx npm-update-package \
 
 `ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
 
-#### `packageRules.matchPackageNames`
-
-|書き方|例|対象|
-|---|---|---|
-|名前の完全一致|`["typescript"]`|`typescript` という名前のパッケージ。|
-|glob|`["@types/*"]`|`@types` スコープのパッケージ。|
-|正規表現|`["/^eslint-(plugin\|config)-/"]`|`eslint-plugin-` または `eslint-config-` で始まる名前。|
-|除外|`["@types/*", "!@types/node"]`|`@types/node` を除く `@types` スコープのパッケージ。|
-|全パッケージ|`["*"]`|すべてのパッケージ。`*` は単独で指定します。|
-
-名前と glob は大文字と小文字を区別しません。正規表現は RE2 構文で、大文字と小文字を区別する場合は `/pattern/`、区別しない場合は `/pattern/i` と書きます。名前、glob、正規表現の先頭に `!` を付けると、一致する名前を除外します。対象に含めるパターンのいずれかに一致し、どの除外パターンにも一致しない名前が対象です。除外パターンだけを指定した場合は、除外される名前以外のすべてのパッケージが対象になります。
-
-#### `packageRules.allowedVersions`
-
-|書き方|例|許可するバージョン|
-|---|---|---|
-|単一バージョン|`"5.4.5"`|`5.4.5` のみ。|
-|SemVer の範囲|`">=5.4.0 <5.5.0"`|`5.4.0` 以上、`5.5.0` 未満。|
-|SemVer の範囲|`"^22.0.0"`|メジャーバージョン `22` の互換更新。|
-|正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
-|否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
-
-#### 設定ファイルと CLI の例
+設定ファイルでの指定例です。
 
 ```json
 {
@@ -710,6 +687,28 @@ npx npm-update-package \
   --github-token <github-token> \
   --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"5.4.5"}]'
 ```
+
+#### `packageRules.matchPackageNames`
+
+|書き方|例|対象|
+|---|---|---|
+|名前の完全一致|`["typescript"]`|`typescript` という名前のパッケージ。|
+|glob|`["@types/*"]`|`@types` スコープのパッケージ。|
+|正規表現|`["/^eslint-(plugin\|config)-/"]`|`eslint-plugin-` または `eslint-config-` で始まる名前。|
+|除外|`["@types/*", "!@types/node"]`|`@types/node` を除く `@types` スコープのパッケージ。|
+|全パッケージ|`["*"]`|すべてのパッケージ。`*` は単独で指定します。|
+
+名前と glob は大文字と小文字を区別しません。正規表現は RE2 構文で、大文字と小文字を区別する場合は `/pattern/`、区別しない場合は `/pattern/i` と書きます。名前、glob、正規表現の先頭に `!` を付けると、一致する名前を除外します。対象に含めるパターンのいずれかに一致し、どの除外パターンにも一致しない名前が対象です。除外パターンだけを指定した場合は、除外される名前以外のすべてのパッケージが対象になります。
+
+#### `packageRules.allowedVersions`
+
+|書き方|例|許可するバージョン|
+|---|---|---|
+|単一バージョン|`"5.4.5"`|`5.4.5` のみ。|
+|SemVer の範囲|`">=5.4.0 <5.5.0"`|`5.4.0` 以上、`5.5.0` 未満。|
+|SemVer の範囲|`"^22.0.0"`|メジャーバージョン `22` の互換更新。|
+|正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
+|否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
 
 <a name="--pr-body-github-host"></a>
 
