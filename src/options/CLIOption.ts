@@ -1,5 +1,5 @@
+import type { JsonValue } from './JsonValue.js'
 import type { OptionType } from './OptionType.js'
-import type { PackageRuleConfig } from './PackageRules.js'
 
 interface OptionBase {
   name: string
@@ -36,13 +36,13 @@ interface OptionalStringArrayOption extends OptionBase {
   default?: string[]
 }
 
-interface OptionalPackageRulesOption extends OptionBase {
-  name: 'package-rules'
+interface OptionalJsonOption extends OptionBase {
   required: false
   type: typeof OptionType.Json
-  default?: PackageRuleConfig[]
+  /** The JSON value to use when the option is omitted. */
+  default?: JsonValue
 }
 
-type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption | OptionalPackageRulesOption
+type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption | OptionalJsonOption
 
 export type CLIOption = RequiredOption | OptionalOption

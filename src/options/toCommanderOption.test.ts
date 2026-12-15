@@ -225,33 +225,34 @@ await describe('toCommanderOption', async () => {
   })
 })
 
-await it('parses JSON package rules from an optional flag', () => {
-  const packageRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
+await it('parses a JSON value for an optional flag', () => {
   const option = toCommanderOption({
-    name: 'package-rules',
-    description: 'JSON array of package rules',
+    name: 'payload',
+    description: 'JSON payload',
     type: OptionType.Json,
     required: false
   })
   const command = new Command().addOption(option).exitOverride().configureOutput({ writeErr: noop })
 
-  assert.strictEqual(option.flags, '--package-rules [json]')
+  assert.strictEqual(option.flags, '--payload [json]')
   assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), {})
-  assert.deepStrictEqual(command.parse(['--package-rules', JSON.stringify(packageRules)], { from: 'user' }).opts(), { packageRules })
-  assert.deepStrictEqual(command.parse(['--package-rules'], { from: 'user' }).opts(), { packageRules: true })
+  assert.deepStrictEqual(command.parse(['--payload', '[{"enabled":true}]'], { from: 'user' }).opts(), {
+    payload: [{ enabled: true }]
+  })
+  assert.deepStrictEqual(command.parse(['--payload'], { from: 'user' }).opts(), { payload: true })
   assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
 })
 
-await it('uses package rules as the default', () => {
-  const defaultValue = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
+await it('uses a parsed JSON value as the default', () => {
+  const defaultValue = [{ enabled: true }]
   const option = toCommanderOption({
-    name: 'package-rules',
-    description: 'JSON array of package rules',
+    name: 'payload',
+    description: 'JSON payload',
     type: OptionType.Json,
     required: false,
     default: defaultValue
   })
   const command = new Command().addOption(option)
 
-  assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), { packageRules: defaultValue })
+  assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), { payload: defaultValue })
 })
