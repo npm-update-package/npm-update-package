@@ -1,5 +1,4 @@
 import { InvalidArgumentError } from 'commander'
-import type { JsonValue } from './JsonValue.js'
 
 /**
  * Parses a JSON argument supplied through Commander.
@@ -7,9 +6,10 @@ import type { JsonValue } from './JsonValue.js'
  * @returns The parsed value before option-specific validation.
  * @throws Commander rejects the argument if the text is invalid JSON.
  */
-export const parseJsonOption = (argument: string): JsonValue => {
+export const parseJsonOption = (argument: string): unknown => {
   try {
-    return JSON.parse(argument) as JsonValue
+    const value: unknown = JSON.parse(argument)
+    return value
   } catch {
     throw new InvalidArgumentError('Expected valid JSON.')
   }
