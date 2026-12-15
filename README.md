@@ -39,6 +39,8 @@
   - [`logLevel`](#loglevel)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
+    - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.allowedVersions`](#packagerulesallowedversions)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -647,30 +649,8 @@ Each rule requires both keys.
 
 |Key|Type|Purpose|
 |---|---|---|
-|`matchPackageNames`|Non-empty array of strings|Selects the packages the rule applies to.|
-|`allowedVersions`|String|Limits the versions those packages can update to.|
-
-**Choosing packages with `matchPackageNames`**
-
-|Syntax|Example|Matches|
-|---|---|---|
-|Exact name|`["typescript"]`|The package named `typescript`.|
-|Glob|`["@types/*"]`|Packages in the `@types` scope.|
-|Regular expression|`["/^eslint-(plugin\|config)-/"]`|Names beginning with `eslint-plugin-` or `eslint-config-`.|
-|Exclusion|`["@types/*", "!@types/node"]`|Packages in the `@types` scope except `@types/node`.|
-|All packages|`["*"]`|Every package. Use `*` by itself.|
-
-Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
-
-**Choosing versions with `allowedVersions`**
-
-|Syntax|Example|Allows|
-|---|---|---|
-|Exact version|`"5.4.5"`|Only version `5.4.5`.|
-|SemVer range|`">=5.4.0 <5.5.0"`|Versions from `5.4.0` up to, but excluding, `5.5.0`.|
-|SemVer range|`"^22.0.0"`|Compatible updates within major version `22`.|
-|Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
-|Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
+|[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
+|[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
 
 Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
 
@@ -678,7 +658,7 @@ The updater selects the highest stable version that is newer than the current ve
 
 Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
 
-Example configuration file:
+Here is an example configuration file.
 
 ```json
 {
@@ -708,6 +688,28 @@ npx npm-update-package \
   --github-token <github-token> \
   --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"5.4.5"}]'
 ```
+
+#### `packageRules.matchPackageNames`
+
+|Syntax|Example|Matches|
+|---|---|---|
+|Exact name|`["typescript"]`|The package named `typescript`.|
+|Glob|`["@types/*"]`|Packages in the `@types` scope.|
+|Regular expression|`["/^eslint-(plugin\|config)-/"]`|Names beginning with `eslint-plugin-` or `eslint-config-`.|
+|Exclusion|`["@types/*", "!@types/node"]`|Packages in the `@types` scope except `@types/node`.|
+|All packages|`["*"]`|Every package. Use `*` by itself.|
+
+Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
+
+#### `packageRules.allowedVersions`
+
+|Syntax|Example|Allows|
+|---|---|---|
+|Exact version|`"5.4.5"`|Only version `5.4.5`.|
+|SemVer range|`">=5.4.0 <5.5.0"`|Versions from `5.4.0` up to, but excluding, `5.5.0`.|
+|SemVer range|`"^22.0.0"`|Compatible updates within major version `22`.|
+|Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
+|Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
 
 <a name="--pr-body-github-host"></a>
 
