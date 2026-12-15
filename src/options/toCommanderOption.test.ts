@@ -242,3 +242,17 @@ await it('parses a JSON value for an optional flag', () => {
   assert.deepStrictEqual(command.parse(['--payload'], { from: 'user' }).opts(), { payload: true })
   assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
 })
+
+await it('uses a parsed JSON value as the default', () => {
+  const defaultValue = [{ enabled: true }]
+  const option = toCommanderOption({
+    name: 'payload',
+    description: 'JSON payload',
+    type: OptionType.Json,
+    required: false,
+    default: defaultValue
+  })
+  const command = new Command().addOption(option)
+
+  assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), { payload: defaultValue })
+})
