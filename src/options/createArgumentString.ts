@@ -16,5 +16,5 @@ const argumentNames: Record<OptionType, string> = {
  */
 export const createArgumentString = (cliOption: CLIOption): string => {
   const name = argumentNames[cliOption.type]
-  return cliOption.requiresArgument === true ? `<${name}>` : `[${name}]`
+  return cliOption.required ? `<${name}>` : `[${name}]`
 }

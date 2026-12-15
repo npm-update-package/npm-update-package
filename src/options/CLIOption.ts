@@ -4,10 +4,6 @@ interface OptionBase {
   name: string
   description: string
   choices?: string[]
-  /** Whether the flag itself must be supplied. */
-  required: boolean
-  /** Whether a supplied flag must be followed by a value. Defaults to false. */
-  requiresArgument?: boolean
 }
 
 interface RequiredOption extends OptionBase {

@@ -33,8 +33,7 @@ await describe('toCommanderOption', async () => {
           name: 'required-boolean',
           description: 'required boolean',
           type: OptionType.Boolean,
-          required: true,
-          requiresArgument: true
+          required: true
         },
         expected: {
           name: 'required-boolean',
@@ -52,8 +51,7 @@ await describe('toCommanderOption', async () => {
           name: 'required-number',
           description: 'required number',
           type: OptionType.Number,
-          required: true,
-          requiresArgument: true
+          required: true
         },
         expected: {
           name: 'required-number',
@@ -71,8 +69,7 @@ await describe('toCommanderOption', async () => {
           name: 'required-string',
           description: 'required string',
           type: OptionType.String,
-          required: true,
-          requiresArgument: true
+          required: true
         },
         expected: {
           name: 'required-string',
@@ -90,8 +87,7 @@ await describe('toCommanderOption', async () => {
           name: 'required-string-array',
           description: 'required string array',
           type: OptionType.StringArray,
-          required: true,
-          requiresArgument: true
+          required: true
         },
         expected: {
           name: 'required-string-array',
@@ -229,21 +225,20 @@ await describe('toCommanderOption', async () => {
   })
 })
 
-await it('parses the required JSON value of an optional flag', () => {
+await it('parses a JSON value for an optional flag', () => {
   const option = toCommanderOption({
     name: 'payload',
     description: 'JSON payload',
     type: OptionType.Json,
-    required: false,
-    requiresArgument: true
+    required: false
   })
   const command = new Command().addOption(option).exitOverride().configureOutput({ writeErr: noop })
 
-  assert.strictEqual(option.flags, '--payload <json>')
+  assert.strictEqual(option.flags, '--payload [json]')
   assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), {})
   assert.deepStrictEqual(command.parse(['--payload', '[{"enabled":true}]'], { from: 'user' }).opts(), {
     payload: [{ enabled: true }]
   })
-  assert.throws(() => command.parse(['--payload'], { from: 'user' }), { code: 'commander.optionMissingArgument' })
+  assert.deepStrictEqual(command.parse(['--payload'], { from: 'user' }).opts(), { payload: true })
   assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
 })

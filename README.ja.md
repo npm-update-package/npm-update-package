@@ -659,7 +659,7 @@ npx npm-update-package \
 }
 ```
 
-`--package-rules <json>` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。
+`--package-rules` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。
 
 ```sh
 npx npm-update-package \

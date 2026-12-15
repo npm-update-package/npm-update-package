@@ -660,7 +660,7 @@ Example configuration file:
 }
 ```
 
-The `--package-rules <json>` flag is optional. If supplied, it requires a JSON array of rules. CLI rules are appended to the rules from the configuration file.
+The `--package-rules` flag is optional. If supplied, it requires a JSON array of rules. CLI rules are appended to the rules from the configuration file.
 
 ```sh
 npx npm-update-package \

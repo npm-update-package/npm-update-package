@@ -178,6 +178,7 @@ await it('appends CLI package rules after file rules and validates the CLI input
   assert.deepEqual(fromCli.packageRules, [...configuredRules, ...cliRules])
   assert.deepEqual(fromEmptyCli.packageRules, configuredRules)
 
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules'], cwd), /packageRules must be an array/)
   await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=null'], cwd), /packageRules must be an array/)
   await assert.rejects(
     createOptions(cliOptions, [...argv, '--package-rules=[{"matchPackageNames":["typescript"],"allowedVersions":"latest"}]'], cwd),

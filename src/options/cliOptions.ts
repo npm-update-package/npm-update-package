@@ -87,8 +87,7 @@ export const cliOptions: CLIOption[] = [
     name: 'github-token',
     description: 'GitHub token',
     type: OptionType.String,
-    required: true,
-    requiresArgument: true
+    required: true
   },
   {
     name: 'ignore-packages',
@@ -128,8 +127,7 @@ export const cliOptions: CLIOption[] = [
     name: 'package-rules',
     description: 'JSON array of package rules',
     type: OptionType.Json,
-    required: false,
-    requiresArgument: true
+    required: false
   },
   {
     name: 'pr-body-github-host',
