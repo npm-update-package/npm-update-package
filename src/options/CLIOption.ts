@@ -7,6 +7,7 @@ interface OptionBase {
 }
 
 interface RequiredOption extends OptionBase {
+  /** Requires a value whenever the flag is supplied. */
   required: true
   type: OptionType
 }
