@@ -1,3 +1,4 @@
+import type { JsonValue } from './JsonValue.js'
 import type { OptionType } from './OptionType.js'
 
 interface OptionBase {
@@ -39,7 +40,7 @@ interface OptionalJsonOption extends OptionBase {
   required: false
   type: typeof OptionType.Json
   /** The JSON value to use when the option is omitted. */
-  default?: unknown
+  default?: JsonValue
 }
 
 type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption | OptionalJsonOption
