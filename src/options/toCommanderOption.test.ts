@@ -33,7 +33,8 @@ await describe('toCommanderOption', async () => {
           name: 'required-boolean',
           description: 'required boolean',
           type: OptionType.Boolean,
-          required: true
+          required: true,
+          requiresArgument: true
         },
         expected: {
           name: 'required-boolean',
@@ -51,7 +52,8 @@ await describe('toCommanderOption', async () => {
           name: 'required-number',
           description: 'required number',
           type: OptionType.Number,
-          required: true
+          required: true,
+          requiresArgument: true
         },
         expected: {
           name: 'required-number',
@@ -69,7 +71,8 @@ await describe('toCommanderOption', async () => {
           name: 'required-string',
           description: 'required string',
           type: OptionType.String,
-          required: true
+          required: true,
+          requiresArgument: true
         },
         expected: {
           name: 'required-string',
@@ -87,7 +90,8 @@ await describe('toCommanderOption', async () => {
           name: 'required-string-array',
           description: 'required string array',
           type: OptionType.StringArray,
-          required: true
+          required: true,
+          requiresArgument: true
         },
         expected: {
           name: 'required-string-array',
@@ -230,7 +234,8 @@ await it('parses the required JSON value of an optional flag', () => {
     name: 'payload',
     description: 'JSON payload',
     type: OptionType.Json,
-    required: true
+    required: false,
+    requiresArgument: true
   })
   const command = new Command().addOption(option).exitOverride().configureOutput({ writeErr: noop })
 

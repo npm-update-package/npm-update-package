@@ -4,10 +4,13 @@ interface OptionBase {
   name: string
   description: string
   choices?: string[]
+  /** Whether the flag itself must be supplied. */
+  required: boolean
+  /** Whether a supplied flag must be followed by a value. Defaults to false. */
+  requiresArgument?: boolean
 }
 
 interface RequiredOption extends OptionBase {
-  /** Requires a value whenever the flag is supplied. */
   required: true
   type: OptionType
 }
@@ -36,6 +39,12 @@ interface OptionalStringArrayOption extends OptionBase {
   default?: string[]
 }
 
-type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption
+interface OptionalJsonOption extends OptionBase {
+  required: false
+  type: typeof OptionType.Json
+  default?: never
+}
+
+type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption | OptionalJsonOption
 
 export type CLIOption = RequiredOption | OptionalOption
