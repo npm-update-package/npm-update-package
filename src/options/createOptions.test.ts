@@ -163,3 +163,25 @@ await it('loads package rules from the configuration file and reports invalid ru
   await writeFile(config, JSON.stringify({ packageRules: [{ matchPackageNames: ['@types/node'], allowedVersions: 'latest' }] }))
   await assert.rejects(createOptions(cliOptions, argv, cwd), /allowedVersions for @types\/node/)
 })
+
+await it('appends CLI package rules after file rules and validates the CLI input', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const config = path.join(cwd, 'npm-update-package.config.json')
+  const configuredRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
+  const cliRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<5.5.0' }]
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  await writeFile(config, JSON.stringify({ packageRules: configuredRules }))
+
+  const fromCli = await createOptions(cliOptions, [...argv, `--package-rules=${JSON.stringify(cliRules)}`], cwd)
+  const fromEmptyCli = await createOptions(cliOptions, [...argv, '--package-rules=[]'], cwd)
+  assert.deepEqual(fromCli.packageRules, [...configuredRules, ...cliRules])
+  assert.deepEqual(fromEmptyCli.packageRules, configuredRules)
+
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules'], cwd), /packageRules must be an array/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--package-rules=null'], cwd), /packageRules must be an array/)
+  await assert.rejects(
+    createOptions(cliOptions, [...argv, '--package-rules=[{"matchPackageNames":["typescript"],"allowedVersions":"latest"}]'], cwd),
+    /Invalid packageRules\[0\]\.allowedVersions/
+  )
+})

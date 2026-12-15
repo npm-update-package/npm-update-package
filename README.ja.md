@@ -205,7 +205,7 @@ ignorePackages = ["@npm-update-package/example"]
 
 ## ⚙️ 設定項目
 
-以下のキーを設定ファイルに記述できます。CLI 引数の記載がある項目は、その引数で実行時の設定値を上書きできます。
+以下のキーを設定ファイルに記述できます。CLI 引数の記載がある項目は、原則としてその引数で実行時の設定値を上書きできます。
 
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
@@ -630,12 +630,15 @@ npx npm-update-package \
   --outdated-pr-strategy create
 ```
 
+<a name="--package-rules"></a>
+
 ### `packageRules`
 
 パッケージごとに更新先のバージョンを制限します。
 
 |項目|値|
 |---|---|
+|CLI 引数|`--package-rules`|
 |型|パッケージルールの配列|
 |必須|❌|
 
@@ -654,6 +657,14 @@ npx npm-update-package \
     }
   ]
 }
+```
+
+`--package-rules` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"<5.5.0"}]'
 ```
 
 <a name="--pr-body-github-host"></a>

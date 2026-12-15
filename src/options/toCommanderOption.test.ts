@@ -225,20 +225,34 @@ await describe('toCommanderOption', async () => {
   })
 })
 
-await it('parses the required JSON value of an optional flag', () => {
+await it('parses a JSON value for an optional flag', () => {
   const option = toCommanderOption({
     name: 'payload',
     description: 'JSON payload',
     type: OptionType.Json,
-    required: true
+    required: false
   })
   const command = new Command().addOption(option).exitOverride().configureOutput({ writeErr: noop })
 
-  assert.strictEqual(option.flags, '--payload <json>')
+  assert.strictEqual(option.flags, '--payload [json]')
   assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), {})
   assert.deepStrictEqual(command.parse(['--payload', '[{"enabled":true}]'], { from: 'user' }).opts(), {
     payload: [{ enabled: true }]
   })
-  assert.throws(() => command.parse(['--payload'], { from: 'user' }), { code: 'commander.optionMissingArgument' })
+  assert.deepStrictEqual(command.parse(['--payload'], { from: 'user' }).opts(), { payload: true })
   assert.throws(() => option.parseArg?.('[', undefined), InvalidArgumentError)
+})
+
+await it('uses a parsed JSON value as the default', () => {
+  const defaultValue = [{ enabled: true }]
+  const option = toCommanderOption({
+    name: 'payload',
+    description: 'JSON payload',
+    type: OptionType.Json,
+    required: false,
+    default: defaultValue
+  })
+  const command = new Command().addOption(option)
+
+  assert.deepStrictEqual(command.parse([], { from: 'user' }).opts(), { payload: defaultValue })
 })

@@ -35,6 +35,12 @@ interface OptionalStringArrayOption extends OptionBase {
   default?: string[]
 }
 
-type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption
+interface OptionalJsonOption extends OptionBase {
+  required: false
+  type: typeof OptionType.Json
+  default?: unknown
+}
+
+type OptionalOption = OptionalBooleanOption | OptionalNumberOption | OptionalStringOption | OptionalStringArrayOption | OptionalJsonOption
 
 export type CLIOption = RequiredOption | OptionalOption
