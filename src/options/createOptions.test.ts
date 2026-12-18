@@ -81,7 +81,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     githubToken: 'TEST_TOKEN',
     ignorePackages: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
-    nodeVersionSource: 'engines',
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
     prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
@@ -116,19 +115,6 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.deepEqual(options.reviewers, ['from-config'])
   assert.equal(options.fetchInterval, 1000)
   assert.equal(options.githubToken, 'TEST_TOKEN')
-})
-
-await it('keeps Node type alignment disabled until explicitly enabled even when a source is set', async context => {
-  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
-  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
-  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"nodeVersionSource":"volta"}')
-  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
-  const configured = await createOptions(cliOptions, argv, cwd)
-  const overridden = await createOptions(cliOptions, [...argv, '--align-node-types', '--node-version-source', 'node-version'], cwd)
-  assert.equal(configured.nodeVersionSource, 'volta')
-  assert.equal(overridden.nodeVersionSource, 'node-version')
-  assert.equal(configured.alignNodeTypes, false)
-  assert.equal(overridden.alignNodeTypes, true)
 })
 
 await it('rejects a CLI override without a value when the option requires a string', async (context) => {

@@ -39,7 +39,6 @@
   - [`gitUserName`](#gitusername)
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
-  - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
@@ -286,7 +285,7 @@ npx npm-update-package \
   --align-node-types
 ```
 
-有効にすると、既定では `package.json` の `engines.node` が許容する最低バージョンに合わせます。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
+有効にすると、`package.json` の `engines.node` が許容する最低バージョンに合わせます。指定がなければ通常どおり更新します。値が不正な場合や、`*`、`<24` など下限のない範囲の場合は、警告を出して `@types/node` の更新だけを見送ります。
 
 |Node.js の指定|`@types/node` の更新範囲|
 |---|---|
@@ -637,39 +636,6 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --log-level debug
-```
-
-<a name="--node-version-source"></a>
-
-### `nodeVersionSource`
-
-[`alignNodeTypes`](#alignnodetypes) が有効な場合に参照する Node.js のバージョン指定を選びます。CLI では `--node-version-source` を使います。
-
-|設定値|参照先|
-|---|---|
-|`engines`（既定値）|`package.json` の `engines.node` が許容する最低バージョン|
-|`volta`|`package.json` の `volta.node`|
-|`nvmrc`|プロジェクトの `.nvmrc`|
-|`node-version`|プロジェクトの `.node-version`|
-
-指定した参照先だけを読みます。ファイルや項目がなければ通常どおり更新します。`lts/*` など解釈できない値や、`*`、`<24` など下限のない範囲の場合は、警告を出して `@types/node` の更新だけを見送ります。
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "alignNodeTypes": true,
-  "nodeVersionSource": "nvmrc"
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
-  --align-node-types \
-  --node-version-source nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>

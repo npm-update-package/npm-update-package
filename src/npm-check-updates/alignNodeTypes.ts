@@ -5,7 +5,6 @@ import { readPackageJson } from '../package-json/readPackageJson.js'
 import { compileIgnoredPackagePattern } from './compileIgnoredPackagePattern.js'
 import { getNodeTypesRange } from './getNodeTypesRange.js'
 import { getSelectedDependencyTypes } from './getSelectedDependencyTypes.js'
-import { readNodeVersion } from './readNodeVersion.js'
 
 const name = '@types/node'
 
@@ -29,13 +28,13 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
     return options
   }
 
-  const version = await readNodeVersion(pkg, options.nodeVersionSource)
-  if (version === undefined) {
+  const engines = 'engines' in pkg && pkg.engines
+  if (typeof engines !== 'object' || engines === null || !('node' in engines)) {
     return options
   }
-  const allowedVersions = getNodeTypesRange(version, options.nodeVersionSource)
+  const allowedVersions = getNodeTypesRange(engines.node)
   if (allowedVersions === undefined) {
-    logger.warn(`Unsupported Node.js version in ${options.nodeVersionSource}. Skipping @types/node.`)
+    logger.warn('Unsupported engines.node range. Skipping @types/node.')
     return { ...options, ignorePackages: [...(options.ignorePackages ?? []), name] }
   }
   return { ...options, packageRules: [...rules, { matchPackageNames: [name], allowedVersions }] }

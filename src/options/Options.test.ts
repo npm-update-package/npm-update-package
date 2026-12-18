@@ -30,7 +30,6 @@ await describe('isOptions', async () => {
       gitUserName: 'octocat',
       githubToken: 'test githubToken',
       logLevel: LogLevel.Info,
-      nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
       prBodyGithubHost: 'github.test',
       ignorePackages: ['@npm-update-package/example'],
@@ -39,7 +38,6 @@ await describe('isOptions', async () => {
     }
     const inputs: Array<[value: unknown, expected: boolean]> = [
       [options, true],
-      [{ ...options, nodeVersionSource: 'package.json' }, false],
       [{ ...options, githubToken: undefined }, false]
     ]
     each(inputs, ({ title }, [value, expected]) => {

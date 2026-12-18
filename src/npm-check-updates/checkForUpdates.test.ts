@@ -42,7 +42,6 @@ const options: Options = {
   githubToken: '',
   ignorePackages: ['ignored-package'],
   logLevel: LogLevel.Off,
-  nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
   prBodyGithubHost: 'github.com'
 }

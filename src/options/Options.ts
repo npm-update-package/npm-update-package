@@ -2,7 +2,6 @@ import {
   array,
   boolean,
   intersection,
-  keyof,
   literal,
   number,
   partial,
@@ -18,13 +17,6 @@ import { DependencyType } from '../package-json/DependencyType.js'
 import { PackageRules } from './PackageRules.js'
 
 const validNumber = refinement(number, value => !Number.isNaN(value))
-
-export const nodeVersionSource = keyof({
-  engines: true,
-  volta: true,
-  nvmrc: true,
-  'node-version': true
-})
 
 const defaultedOptions = {
   alignNodeTypes: boolean,
@@ -48,7 +40,6 @@ const defaultedOptions = {
     literal(LogLevel.Debug),
     literal(LogLevel.Trace)
   ]),
-  nodeVersionSource,
   outdatedPrStrategy: union([
     literal(OutdatedPullRequestStrategy.Create),
     literal(OutdatedPullRequestStrategy.Recreate),

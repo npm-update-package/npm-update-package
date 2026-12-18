@@ -39,7 +39,6 @@
   - [`gitUserName`](#gitusername)
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
-  - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
@@ -286,7 +285,7 @@ npx npm-update-package \
   --align-node-types
 ```
 
-When enabled, the updater defaults to the lowest Node.js version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
+When enabled, the updater uses the lowest Node.js version allowed by `engines.node` in `package.json`. If the field is missing, updates proceed as usual. Invalid ranges and ranges without a lower bound such as `*` or `<24` trigger a warning and skip only `@types/node`.
 
 |Node.js version|Allowed versions of `@types/node`|
 |---|---|
@@ -638,39 +637,6 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --log-level debug
-```
-
-<a name="--node-version-source"></a>
-
-### `nodeVersionSource`
-
-Choose where [`alignNodeTypes`](#alignnodetypes) reads the Node.js version when enabled. The CLI option is `--node-version-source`.
-
-|Value|Source|
-|---|---|
-|`engines` (default)|Lowest version allowed by `engines.node` in `package.json`|
-|`volta`|`volta.node` in `package.json`|
-|`nvmrc`|The project's `.nvmrc` file|
-|`node-version`|The project's `.node-version` file|
-
-The updater reads only the selected source. If the file or field is missing, updates proceed as usual. Unsupported values such as `lts/*` and ranges without a lower bound such as `*` or `<24` trigger a warning and skip only `@types/node`.
-
-Example using the configuration file
-
-```json
-{
-  "alignNodeTypes": true,
-  "nodeVersionSource": "nvmrc"
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
-  --align-node-types \
-  --node-version-source nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>
