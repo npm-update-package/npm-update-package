@@ -32,42 +32,55 @@ await describe('alignNodeTypes', async () => {
     assert.equal(await alignNodeTypes(options), options)
   })
 
-  await it('prefers .nvmrc over .node-version over volta.node and respects the specified precision', async () => {
-    await writeFile(path.join(project, 'package.json'), JSON.stringify({ ...pkg, volta: { node: '20.11.1' } }))
-    for (const [file, value, expected] of [
-      ['', '', '~20.11.0'],
-      ['.node-version', '22', '^22.0.0'],
-      ['.nvmrc', '24.1', '~24.1.0'],
-      ['.nvmrc', ' v22.23.5\n', '~22.23.0']
+  await it('reads only the selected source and defaults to the minimum engines.node version', async () => {
+    await writeFile(path.join(project, 'package.json'), JSON.stringify({
+      ...pkg,
+      engines: { node: '^22.12.3 || ^24.0.0' },
+      volta: { node: '20.11.1' }
+    }))
+    await writeFile(path.join(project, '.node-version'), '22')
+    await writeFile(path.join(project, '.nvmrc'), ' v22.23.5\n')
+    assert.equal(options.nodeVersionSource, 'engines.node')
+    for (const [nodeVersionSource, expected] of [
+      ['engines.node', '~22.12.0'],
+      ['volta.node', '~20.11.0'],
+      ['.node-version', '^22.0.0'],
+      ['.nvmrc', '~22.23.0']
     ] as const) {
-      if (file !== '') {
-        await writeFile(path.join(project, file), value)
-      }
-      const result = await alignNodeTypes(options)
+      const result = await alignNodeTypes({ ...options, nodeVersionSource })
       assert.deepEqual(result.packageRules, [{ matchPackageNames: ['@types/node'], allowedVersions: expected }])
+    }
+  })
+
+  await it('does not fall back to other sources when the selected setting is missing', async () => {
+    await writeFile(path.join(project, '.node-version'), '22')
+    for (const nodeVersionSource of ['engines.node', 'volta.node', '.nvmrc'] as const) {
+      const selected = { ...options, nodeVersionSource }
+      assert.equal(await alignNodeTypes(selected), selected)
     }
   })
 
   await it('preserves grouping and honors explicit version constraints including globs', async () => {
     await writeFile(path.join(project, '.nvmrc'), '22')
     const group = { matchPackageNames: ['@types/*'], groupName: 'Types', alignTypes: false }
-    const grouped = await alignNodeTypes({ ...options, packageRules: [group] })
+    const grouped = await alignNodeTypes({ ...options, nodeVersionSource: '.nvmrc', packageRules: [group] })
     assert.deepEqual(grouped.packageRules, [group, { matchPackageNames: ['@types/node'], allowedVersions: '^22.0.0' }])
-    const explicit = { ...options, packageRules: [{ ...group, allowedVersions: '^20' }] }
+    const explicit = { ...grouped, packageRules: [{ ...group, allowedVersions: '^20' }] }
     assert.equal(await alignNodeTypes(explicit), explicit)
   })
 
-  await it('warns and skips only Node types for an unsupported higher-priority version', async ({ mock }) => {
+  await it('warns and skips only Node types for an unsupported version without falling back', async ({ mock }) => {
     const warn = mock.method(logger, 'warn')
     await writeFile(path.join(project, '.node-version'), '22')
     await writeFile(path.join(project, '.nvmrc'), 'lts/*')
-    const result = await alignNodeTypes({ ...options, ignorePackages: ['other'] })
+    const selected = { ...options, nodeVersionSource: '.nvmrc' } as const
+    const result = await alignNodeTypes({ ...selected, ignorePackages: ['other'] })
     assert.deepEqual(result.ignorePackages, ['other', '@types/node'])
     assert.equal(warn.mock.callCount(), 1)
-    const ignored = { ...options, ignorePackages: ['@types/*'] }
+    const ignored = { ...selected, ignorePackages: ['@types/*'] }
     assert.equal(await alignNodeTypes(ignored), ignored)
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ ...pkg, devDependencies: {} }))
-    assert.equal(await alignNodeTypes(options), options)
+    assert.equal(await alignNodeTypes(selected), selected)
     assert.equal(warn.mock.callCount(), 1)
   })
 })

@@ -2,6 +2,7 @@ import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import type { CLIOption } from './CLIOption.js'
+import { nodeVersionSource } from './Options.js'
 import { OptionType } from './OptionType.js'
 
 export const cliOptions: CLIOption[] = [
@@ -117,6 +118,14 @@ export const cliOptions: CLIOption[] = [
       LogLevel.Trace
     ],
     default: LogLevel.Info
+  },
+  {
+    name: 'node-version-source',
+    description: 'Read the Node.js version for @types/node updates from this source',
+    type: OptionType.String,
+    required: false,
+    choices: Object.keys(nodeVersionSource.keys),
+    default: 'engines.node'
   },
   {
     name: 'outdated-pr-strategy',

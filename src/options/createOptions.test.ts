@@ -81,6 +81,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     githubToken: 'TEST_TOKEN',
     ignorePackages: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
+    nodeVersionSource: 'engines.node',
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
     prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
@@ -119,10 +120,12 @@ await it('uses explicit CLI values before config values and defaults', async (co
 await it('allows the config to disable Node type alignment and the CLI to re-enable it', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
-  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"alignNodeTypes":false}')
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"alignNodeTypes":false,"nodeVersionSource":"volta.node"}')
   const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
   const configured = await createOptions(cliOptions, argv, cwd)
-  const overridden = await createOptions(cliOptions, [...argv, '--align-node-types'], cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--align-node-types', '--node-version-source', '.node-version'], cwd)
+  assert.equal(configured.nodeVersionSource, 'volta.node')
+  assert.equal(overridden.nodeVersionSource, '.node-version')
   assert.equal(configured.alignNodeTypes, false)
   assert.equal(overridden.alignNodeTypes, true)
 })

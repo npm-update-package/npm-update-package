@@ -39,6 +39,7 @@
   - [`gitUserName`](#gitusername)
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
+  - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
@@ -285,14 +286,15 @@ npx npm-update-package \
   --align-node-types false
 ```
 
-The updater uses the first available setting in this order: `.nvmrc`, `.node-version`, then `volta.node` in `package.json`. It ignores `engines.node`.
+By default, the updater uses the lowest Node.js version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
 
 |Node.js version|Allowed versions of `@types/node`|
 |---|---|
 |`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
-|`22`|`^22.0.0`|
+|`^22.12.3 \|\| ^24.0.0` in `engines.node`|`~22.12.0`|
+|`22`, or `22.x` or `>=22` in `engines.node`|`^22.0.0`|
 
-An explicit matching `packageRules.allowedVersions` takes precedence. Without a Node.js setting, updates proceed as usual. An unsupported value such as `lts/*` triggers a warning and skips only `@types/node`. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
+An explicit matching `packageRules.allowedVersions` takes precedence. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
 
 <a name="--align-types"></a>
 
@@ -636,6 +638,37 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --log-level debug
+```
+
+<a name="--node-version-source"></a>
+
+### `nodeVersionSource`
+
+Choose where [`alignNodeTypes`](#alignnodetypes) reads the Node.js version when enabled. The CLI option is `--node-version-source`.
+
+|Value|Source|
+|---|---|
+|`engines.node` (default)|Lowest version allowed by `engines.node` in `package.json`|
+|`volta.node`|`volta.node` in `package.json`|
+|`.nvmrc`|The project's `.nvmrc` file|
+|`.node-version`|The project's `.node-version` file|
+
+The updater reads only the selected source. If the file or field is missing, updates proceed as usual. Unsupported values such as `lts/*` and ranges without a lower bound such as `*` or `<24` trigger a warning and skip only `@types/node`.
+
+Example using the configuration file
+
+```json
+{
+  "nodeVersionSource": ".nvmrc"
+}
+```
+
+Example using the CLI
+
+```sh
+npx npm-update-package \
+  --github-token "$GITHUB_TOKEN" \
+  --node-version-source .nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>

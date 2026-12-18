@@ -39,6 +39,7 @@
   - [`gitUserName`](#gitusername)
   - [`ignorePackages`](#ignorepackages)
   - [`logLevel`](#loglevel)
+  - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
@@ -285,14 +286,15 @@ npx npm-update-package \
   --align-node-types false
 ```
 
-`.nvmrc`、`.node-version`、`package.json` の `volta.node` の順で最初に見つかった指定を使います。`engines.node` は参照しません。
+既定では `package.json` の `engines.node` が許容する最低バージョンに合わせます。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
 
 |Node.js の指定|`@types/node` の更新範囲|
 |---|---|
 |`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
-|`22`|`^22.0.0`|
+|`^22.12.3 \|\| ^24.0.0`（`engines.node`）|`~22.12.0`|
+|`22`、または `engines.node` の `22.x`、`>=22`|`^22.0.0`|
 
-`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。Node.js の指定がなければ通常どおり更新します。`lts/*` など解釈できない指定がある場合は、警告を出して `@types/node` の更新だけをスキップします。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
+`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
 
 <a name="--align-types"></a>
 
@@ -635,6 +637,37 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --log-level debug
+```
+
+<a name="--node-version-source"></a>
+
+### `nodeVersionSource`
+
+[`alignNodeTypes`](#alignnodetypes) が有効な場合に参照する Node.js のバージョン指定を選びます。CLI では `--node-version-source` を使います。
+
+|設定値|参照先|
+|---|---|
+|`engines.node`（既定値）|`package.json` の `engines.node` が許容する最低バージョン|
+|`volta.node`|`package.json` の `volta.node`|
+|`.nvmrc`|プロジェクトの `.nvmrc`|
+|`.node-version`|プロジェクトの `.node-version`|
+
+指定した参照先だけを読みます。ファイルや項目がなければ通常どおり更新します。`lts/*` など解釈できない値や、`*`、`<24` など下限のない範囲の場合は、警告を出して `@types/node` の更新だけを見送ります。
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "nodeVersionSource": ".nvmrc"
+}
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --github-token "$GITHUB_TOKEN" \
+  --node-version-source .nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>

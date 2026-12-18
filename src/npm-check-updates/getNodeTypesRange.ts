@@ -1,17 +1,26 @@
-import { valid } from 'semver'
+import type { Options } from '../options/Options.js'
+import { getMinimumVersion } from './getMinimumVersion.js'
 
 /**
- * Converts a Node.js version to a range for `@types/node` with the same major and optional minor.
- * @param version - The project's Node.js setting.
- * @returns The allowed range, or undefined for an unsupported setting.
+ * Converts a Node.js version or engine range to the matching type release series.
+ * @param version - The raw Node.js setting.
+ * @param source - Only engines.node accepts SemVer ranges.
+ * @returns The allowed range, or undefined if no usable minimum exists.
  */
-export const getNodeTypesRange = (version: unknown): string | undefined => {
-  if (typeof version !== 'string' || !/^v?\d+(?:\.\d+){0,2}$/.test(version)) {
+export const getNodeTypesRange = (version: unknown, source: Options['nodeVersionSource']): string | undefined => {
+  if (typeof version !== 'string') {
     return undefined
   }
-  const [major, minor, patch = '0'] = version.replace(/^v/, '').split('.', 3)
-  if (valid(`${major}.${minor ?? '0'}.${patch}`) === null) {
+  const value = version.trim()
+  if (source !== 'engines.node' && !/^v?\d+(?:\.\d+){0,2}$/.test(value)) {
     return undefined
   }
-  return minor === undefined ? `^${major}.0.0` : `~${major}.${minor}.0`
+
+  const minimum = getMinimumVersion(value)
+  if (minimum === undefined || minimum.version === '0.0.0') {
+    return undefined
+  }
+
+  const isMajorOnly = /^(?:>=|=|\^|~)?\s*v?\d+(?:\.[xX*])?$/.test(value)
+  return isMajorOnly ? `^${minimum.major}.0.0` : `~${minimum.major}.${minimum.minor}.0`
 }

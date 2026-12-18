@@ -1,22 +1,28 @@
 import { readFile } from 'node:fs/promises'
+import type { Options } from '../options/Options.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 
 /**
- * Reads the first Node.js setting from .nvmrc, .node-version or volta.node.
+ * Reads only the configured Node.js version source.
  * @param pkg - The project manifest.
- * @returns The unvalidated setting, or undefined when no source specifies a version.
+ * @param source - The manifest field or version file to read.
+ * @returns The unvalidated setting, or undefined if the source is absent.
  */
-export const readNodeVersion = async (pkg: PackageMetadata): Promise<unknown> => {
-  for (const file of ['.nvmrc', '.node-version']) {
-    try {
-      const value = await readFile(file, 'utf8')
-      return value.trim()
-    } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
-        throw error
-      }
-    }
+export const readNodeVersion = async (pkg: PackageMetadata, source: Options['nodeVersionSource']): Promise<unknown> => {
+  if (source === 'engines.node' || source === 'volta.node') {
+    const settings = source === 'engines.node'
+      ? ('engines' in pkg && pkg.engines)
+      : ('volta' in pkg && pkg.volta)
+    return typeof settings === 'object' && settings !== null && 'node' in settings ? settings.node : undefined
   }
 
-  return 'volta' in pkg && typeof pkg.volta === 'object' && pkg.volta !== null && 'node' in pkg.volta ? pkg.volta.node : undefined
+  try {
+    const value = await readFile(source, 'utf8')
+    return value.trim()
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined
+    }
+    throw error
+  }
 }

@@ -29,13 +29,13 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
     return options
   }
 
-  const version = await readNodeVersion(pkg)
+  const version = await readNodeVersion(pkg, options.nodeVersionSource)
   if (version === undefined) {
     return options
   }
-  const allowedVersions = getNodeTypesRange(version)
+  const allowedVersions = getNodeTypesRange(version, options.nodeVersionSource)
   if (allowedVersions === undefined) {
-    logger.warn('Unsupported Node.js version in .nvmrc, .node-version or volta.node. Skipping @types/node.')
+    logger.warn(`Unsupported Node.js version in ${options.nodeVersionSource}. Skipping @types/node.`)
     return { ...options, ignorePackages: [...(options.ignorePackages ?? []), name] }
   }
   return { ...options, packageRules: [...rules, { matchPackageNames: [name], allowedVersions }] }

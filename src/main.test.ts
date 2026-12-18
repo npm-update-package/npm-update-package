@@ -36,6 +36,7 @@ const options: Options = {
   gitUserEmail: 'bot@example.com',
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
+  nodeVersionSource: 'engines.node',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
   prBodyGithubHost: 'github.com'
 }
@@ -105,7 +106,7 @@ await describe('main', async () => {
     await writeFile(manifest, JSON.stringify({
       name: 'example',
       version: '1.0.0',
-      volta: { node: '22.23.5' },
+      engines: { node: '^22.23.5 || ^24.0.0' },
       dependencies: { '@types/node': '22.20.0' }
     }))
     run.mock.mockImplementation(async () => ({}))
