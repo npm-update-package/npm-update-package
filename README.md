@@ -88,7 +88,7 @@ npx npm-update-package@4 --github-token <github-token>
 
 ### PR titles and commit messages
 
-PR titles and commit messages use the same Renovate-style wording. A single update uses the package name, even in a group. Major updates show the target major number. Other updates show the full version.
+A single update uses the package name, even in a group. Major updates show the target major number. Other updates show the full version.
 
 Multiple updates use the group name. If every update is a major upgrade to the same major, the message shows that major number. Otherwise, it includes a version only when all targets match exactly.
 
