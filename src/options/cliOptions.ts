@@ -12,6 +12,13 @@ export const cliOptions: CLIOption[] = [
     required: false
   },
   {
+    name: 'align-types',
+    description: 'Match the major and minor versions of packages and their @types dependencies',
+    type: OptionType.Boolean,
+    required: false,
+    default: true
+  },
+  {
     name: 'assignees',
     description: 'User names to assign to pull request',
     type: OptionType.StringArray,

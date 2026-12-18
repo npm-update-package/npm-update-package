@@ -26,6 +26,7 @@
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
   - [`additionalLabels`](#additionallabels)
+  - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`commitMessage`](#commitmessage)
@@ -240,6 +241,38 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
+```
+
+<a name="--align-types"></a>
+
+### `alignTypes`
+
+直接依存に指定した npm パッケージと、その DefinitelyTyped 型定義のメジャー・マイナーを揃えます。たとえば、`foo` と `@types/foo`、`@scope/foo` と `@types/scope__foo` が対象です。両方が更新対象に含まれ、SemVer で宣言されている場合に適用します。
+
+|項目|値|
+|---|---|
+|CLI 引数|`--align-types`|
+|型|boolean|
+|既定値|`true`|
+
+両方が使用できる最新のメジャー・マイナーを選び、パッチはそれぞれ選びます。新しい系列に対応する型定義がまだない場合は、その系列への更新を見送ります。片方の更新で一致を保てる場合は、そのパッケージのみ更新します。既存のバージョン制限と公開条件も適用します。
+
+既定のグループ名には本体のパッケージ名を使います。片方に `groupName` があればその名前を使います。両方に異なるグループ名を明示した場合は、そのペアをスキップして理由をログに出します。
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "alignTypes": false
+}
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --align-types false
 ```
 
 <a name="--assignees"></a>

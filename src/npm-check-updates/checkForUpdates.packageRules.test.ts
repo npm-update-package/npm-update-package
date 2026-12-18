@@ -7,6 +7,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
 import nock from 'nock'
+import { groupOutdatedPackages } from '../core/groupOutdatedPackages.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { cliOptions } from '../options/cliOptions.js'
 import { createOptions } from '../options/createOptions.js'
@@ -59,7 +60,87 @@ const { checkForUpdates } = await import('./checkForUpdates.js')
 await describe('checking and applying package rules', async () => {
   beforeEach(() => {
     run.mock.resetCalls()
+    runCommandMock.mock.resetCalls()
     runCommandMock.mock.mockImplementation(async () => { throw new Error('unexpected npm command') })
+  })
+
+  await it('selects the newest common minor and preserves the other resolution for a patch-only update', async context => {
+    const runtime = '@example/library'
+    const types = '@types/example__library'
+    const manifestPath = path.join(project, 'package.json')
+    const lockfilePath = path.join(project, 'package-lock.json')
+    const [manifest, lockfile] = await Promise.all([readFile(manifestPath), readFile(lockfilePath)])
+    context.after(async () => {
+      await Promise.all([writeFile(manifestPath, manifest), writeFile(lockfilePath, lockfile)])
+    })
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { [runtime]: '^1.0.0' },
+      devDependencies: { [types]: '^1.1.0' }
+    }))
+    await writeFile(lockfilePath, JSON.stringify({
+      packages: {
+        [`node_modules/${runtime}`]: { version: '1.1.3' },
+        [`node_modules/${types}`]: { version: '1.1.0' }
+      }
+    }))
+    const old = new Date(Date.now() - 14 * 86400000).toISOString()
+    const recent = new Date().toISOString()
+    let typeVersions = ['1.1.9', '1.2.1', '1.2.2', '1.2.3', '1.4.0']
+    run.mock.mockImplementation(async runOptions => runOptions?.registryType === 'json' ? await runNcu(runOptions) : {})
+    runCommandMock.mock.mockImplementation(async (_command, operation, ...args) => {
+      if (operation === 'config') {
+        return '7'
+      }
+      if (operation === 'info') {
+        return JSON.stringify(args[0] === runtime ? ['1.1.2', '1.2.4', '1.2.5', '1.4.0', '1.5.0'] : typeVersions)
+      }
+      if (args.at(-1) === 'time') {
+        return JSON.stringify(Object.fromEntries(
+          ['1.1.2', '1.1.9', '1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5', '1.4.0', '1.5.0']
+            .map(version => [version, version === '1.2.2' ? recent : old])
+        ))
+      }
+      const version = args.at(-4)?.split('@').at(-1)
+      return JSON.stringify({ version, ...(version === '1.2.5' && { deprecated: 'Deprecated version' }) })
+    })
+    const packageRules = [
+      { matchPackageNames: [runtime], groupName: 'library updates' },
+      { matchPackageNames: [types], allowedVersions: '<1.2.3' }
+    ]
+    const rules = compilePackageVersionRules(packageRules)
+    const alignedOptions = { ...options, packageRules }
+    const candidates = await checkForUpdates(alignedOptions, rules)
+    assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
+      [runtime, '1.2.4'], [types, '1.2.1']
+    ])
+    assert.deepEqual(groupOutdatedPackages(candidates, []), [{ name: 'library updates', packages: candidates }])
+
+    typeVersions = ['1.1.9', '1.4.0']
+    const patches = await checkForUpdates(alignedOptions, rules)
+    assert.deepEqual(patches.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment]), [
+      [types, '1.1.9', { groupName: 'library updates', unchangedPackage: { name: runtime, version: '1.1.3' } }]
+    ])
+  })
+
+  await it('uses ordinary update detection when type alignment is disabled', async context => {
+    const manifestPath = path.join(project, 'package.json')
+    const original = await readFile(manifestPath)
+    context.after(async () => { await writeFile(manifestPath, original) })
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { library: '1.0.0' },
+      devDependencies: { '@types/library': '1.0.0' }
+    }))
+    run.mock.mockImplementation(async () => ({ library: '2.0.0', '@types/library': '1.1.0' }))
+
+    const globallyDisabled = await checkForUpdates({ ...options, alignTypes: false })
+    assert.deepEqual(globallyDisabled.map(({ name, newVersion }) => [name, newVersion.version]), [
+      ['library', '2.0.0'], ['@types/library', '1.1.0']
+    ])
+    assert.equal(runCommandMock.mock.callCount(), 0)
   })
 
   await it('applies the last matching rule and writes the exact eligible version', async (context) => {
@@ -187,7 +268,7 @@ await describe('checking and applying package rules', async () => {
       }
     })
 
-    assert.deepEqual(await checkForUpdates({ dependencyTypes: options.dependencyTypes }, rules), [])
+    assert.deepEqual(await checkForUpdates({ alignTypes: true, dependencyTypes: options.dependencyTypes }, rules), [])
     assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes, findPackageVersionRule(rules, outdatedPackage.name)), [])
     assert.equal(run.mock.callCount(), 1)
     assert.equal(await readFile(manifestPath, 'utf8'), manifest)

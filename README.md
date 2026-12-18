@@ -26,6 +26,7 @@
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
   - [`additionalLabels`](#additionallabels)
+  - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`commitMessage`](#commitmessage)
@@ -240,6 +241,38 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
+```
+
+<a name="--align-types"></a>
+
+### `alignTypes`
+
+Keep the major and minor versions of directly declared npm dependencies and their DefinitelyTyped packages aligned. For example, `foo` pairs with `@types/foo`, and `@scope/foo` pairs with `@types/scope__foo`. Both packages must be selected for updates and use SemVer declarations.
+
+|Name|Value|
+|---|---|
+|CLI flag|`--align-types`|
+|Type|boolean|
+|Default|`true`|
+
+The updater selects the newest major and minor that both packages can use and picks patch versions independently. It waits for a matching release before proposing an update to a new minor series. If the pair can stay aligned by updating only one package, the pull request changes only that package. The existing version constraints and release eligibility checks still apply.
+
+Paired updates use the runtime package name as their pull request group by default. A `groupName` set for either package overrides that name. If both packages have different explicit group names, the updater skips the pair and logs the conflict.
+
+Example using the configuration file
+
+```json
+{
+  "alignTypes": false
+}
+```
+
+Example using the CLI
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --align-types false
 ```
 
 <a name="--assignees"></a>
