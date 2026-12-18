@@ -343,6 +343,7 @@ await describe('checking and applying dependency updates', async () => {
       version: '1.0.0',
       dependencies: {
         'recent-package': '1.0.0',
+        'blocked-package': '1.0.0',
         'mature-package': '1.0.0'
       }
     }
@@ -356,7 +357,12 @@ await describe('checking and applying dependency updates', async () => {
     const day = 24 * 60 * 60 * 1000
     const now = Date.now()
     const scope = nock(registry).persist()
-    for (const [name, daysAgo] of [['recent-package', 1], ['mature-package', 8]] as const) {
+    const releases = [
+      { name: 'recent-package', patchDays: 15, minorDays: 1 },
+      { name: 'blocked-package', patchDays: 3, minorDays: 1 },
+      { name: 'mature-package', patchDays: 15, minorDays: 8 }
+    ]
+    for (const { name, patchDays, minorDays } of releases) {
       scope.get(`/${name}`).reply(200, {
         'dist-tags': { latest: '1.1.0' },
         versions: {
@@ -366,8 +372,8 @@ await describe('checking and applying dependency updates', async () => {
         },
         time: {
           '1.0.0': new Date(now - 30 * day).toISOString(),
-          '1.0.1': new Date(now - 15 * day).toISOString(),
-          '1.1.0': new Date(now - daysAgo * day).toISOString()
+          '1.0.1': new Date(now - patchDays * day).toISOString(),
+          '1.1.0': new Date(now - minorDays * day).toISOString()
         }
       })
     }
@@ -375,16 +381,20 @@ await describe('checking and applying dependency updates', async () => {
 
     const updates = await checkForUpdates(options)
     assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
+      ['recent-package', '1.0.1'],
       ['mature-package', '1.1.0']
     ])
-    const [update] = updates
-    assert.ok(update !== undefined)
-    assert.deepEqual(await applyUpdate({ ...update, name: 'recent-package' }, options.dependencyTypes), [])
-    assert.deepEqual(await applyUpdate(update, options.dependencyTypes), [update])
+    const latest = updates.find(update => update.name === 'mature-package')
+    assert.ok(latest !== undefined)
+    assert.deepEqual(await applyUpdate({ ...latest, name: 'blocked-package' }, options.dependencyTypes), [])
+    for (const update of updates) {
+      assert.deepEqual(await applyUpdate(update, options.dependencyTypes), [update])
+    }
     assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
       ...manifest,
       dependencies: {
         ...manifest.dependencies,
+        'recent-package': '1.0.1',
         'mature-package': '1.1.0'
       }
     })
