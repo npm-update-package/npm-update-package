@@ -41,6 +41,7 @@
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
@@ -646,7 +647,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-Restrict update versions for specific packages or group their updates into one pull request.
+Control type alignment, version constraints, and pull request grouping for specific packages.
 
 |Item|Value|
 |---|---|
@@ -654,11 +655,12 @@ Restrict update versions for specific packages or group their updates into one p
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires `matchPackageNames` and at least one of `allowedVersions` or `groupName`.
+Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowedVersions`, or `groupName`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
+|[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether the runtime and type packages share a major and minor version.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
 
@@ -711,6 +713,34 @@ npx npm-update-package \
 |All packages|`["*"]`|Every package. Use `*` by itself.|
 
 Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
+
+#### `packageRules.alignTypes`
+
+The last rule that sets `alignTypes` and matches either name controls the entire pair, including scoped pairs such as `@scope/foo` and `@types/scope__foo`. Otherwise the pair inherits the top-level [`alignTypes`](#aligntypes) setting. You can disable alignment globally and set it to `true` for selected pairs. Dependency section selection and `ignorePackages` still apply.
+
+This rule matches only `express`, but it disables alignment for both `express` and `@types/express`. The updater selects each version independently and opens separate pull requests when both packages have updates.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["express"], "alignTypes": false }
+  ]
+}
+```
+
+To select versions independently and keep both updates in one pull request, list both packages in the same rule and set `groupName`.
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["express", "@types/express"],
+      "alignTypes": false,
+      "groupName": "Express"
+    }
+  ]
+}
+```
 
 #### `packageRules.allowedVersions`
 

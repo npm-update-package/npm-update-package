@@ -37,8 +37,9 @@ export const checkForUpdates = async (
     ...(ignorePackages !== undefined && { reject: ignorePackages })
   }
   const selectedTypes = getSelectedDependencyTypes(dependencyTypes)
-  const pairs = options.alignTypes === true
-    ? findTypePackagePairs(pkg, selectedTypes, ignorePackages, options.packageRules ?? [])
+  const { alignTypes, packageRules = [] } = options
+  const pairs = alignTypes || packageRules.some(rule => rule.alignTypes === true)
+    ? findTypePackagePairs(pkg, selectedTypes, ignorePackages, packageRules, alignTypes)
     : []
   if (rules.length === 0 && pairs.length === 0) {
     return await runNpmCheckUpdates(pkg, selectedTypes, checkOptions)
