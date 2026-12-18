@@ -26,7 +26,7 @@ it('uses a readable and Git-safe group name in the branch', () => {
 
 it('distinguishes later update targets and names that share a slug', () => {
   const branch = createGroupBranchName(group, true)
-  assert.match(branch, /grouped-npm-dependencies--[a-f0-9]{12}$/)
+  assert.match(branch, /grouped-npm-dependencies--[a-f0-9]{7}$/)
   assert.notEqual(createGroupBranchName({ ...group, name: 'grouped-npm-dependencies' }, true), branch)
   assert.notEqual(createGroupBranchName({
     ...group,

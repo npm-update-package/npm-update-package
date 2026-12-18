@@ -16,5 +16,5 @@ export const createBranchName = (outdatedPackage: OutdatedPackage, shouldInclude
   }
 
   const hash = createHash('sha256').update(JSON.stringify([name, newVersion.version])).digest('hex')
-  return `${branch}--${hash.slice(0, 12)}`
+  return `${branch}--${hash.slice(0, 7)}`
 }
