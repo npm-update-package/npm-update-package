@@ -647,10 +647,10 @@ npx npm-update-package \
 
 |設定値|参照先|
 |---|---|
-|`engines.node`（既定値）|`package.json` の `engines.node` が許容する最低バージョン|
-|`volta.node`|`package.json` の `volta.node`|
-|`.nvmrc`|プロジェクトの `.nvmrc`|
-|`.node-version`|プロジェクトの `.node-version`|
+|`engines`（既定値）|`package.json` の `engines.node` が許容する最低バージョン|
+|`volta`|`package.json` の `volta.node`|
+|`nvmrc`|プロジェクトの `.nvmrc`|
+|`node-version`|プロジェクトの `.node-version`|
 
 指定した参照先だけを読みます。ファイルや項目がなければ通常どおり更新します。`lts/*` など解釈できない値や、`*`、`<24` など下限のない範囲の場合は、警告を出して `@types/node` の更新だけを見送ります。
 
@@ -658,7 +658,7 @@ npx npm-update-package \
 
 ```json
 {
-  "nodeVersionSource": ".nvmrc"
+  "nodeVersionSource": "nvmrc"
 }
 ```
 
@@ -667,7 +667,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
-  --node-version-source .nvmrc
+  --node-version-source nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>

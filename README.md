@@ -648,10 +648,10 @@ Choose where [`alignNodeTypes`](#alignnodetypes) reads the Node.js version when 
 
 |Value|Source|
 |---|---|
-|`engines.node` (default)|Lowest version allowed by `engines.node` in `package.json`|
-|`volta.node`|`volta.node` in `package.json`|
-|`.nvmrc`|The project's `.nvmrc` file|
-|`.node-version`|The project's `.node-version` file|
+|`engines` (default)|Lowest version allowed by `engines.node` in `package.json`|
+|`volta`|`volta.node` in `package.json`|
+|`nvmrc`|The project's `.nvmrc` file|
+|`node-version`|The project's `.node-version` file|
 
 The updater reads only the selected source. If the file or field is missing, updates proceed as usual. Unsupported values such as `lts/*` and ranges without a lower bound such as `*` or `<24` trigger a warning and skip only `@types/node`.
 
@@ -659,7 +659,7 @@ Example using the configuration file
 
 ```json
 {
-  "nodeVersionSource": ".nvmrc"
+  "nodeVersionSource": "nvmrc"
 }
 ```
 
@@ -668,7 +668,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
-  --node-version-source .nvmrc
+  --node-version-source nvmrc
 ```
 
 <a name="--outdated-pr-strategy"></a>

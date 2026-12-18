@@ -30,7 +30,7 @@ await describe('isOptions', async () => {
       gitUserName: 'octocat',
       githubToken: 'test githubToken',
       logLevel: LogLevel.Info,
-      nodeVersionSource: 'engines.node',
+      nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
       prBodyGithubHost: 'github.test',
       ignorePackages: ['@npm-update-package/example'],

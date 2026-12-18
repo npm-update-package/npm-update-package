@@ -12,7 +12,7 @@ export const getNodeTypesRange = (version: unknown, source: Options['nodeVersion
     return undefined
   }
   const value = version.trim()
-  if (source !== 'engines.node' && !/^v?\d+(?:\.\d+){0,2}$/.test(value)) {
+  if (source !== 'engines' && !/^v?\d+(?:\.\d+){0,2}$/.test(value)) {
     return undefined
   }
 

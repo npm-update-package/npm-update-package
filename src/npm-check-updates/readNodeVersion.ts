@@ -9,15 +9,15 @@ import type { PackageMetadata } from '../package-json/PackageMetadata.js'
  * @returns The unvalidated setting, or undefined if the source is absent.
  */
 export const readNodeVersion = async (pkg: PackageMetadata, source: Options['nodeVersionSource']): Promise<unknown> => {
-  if (source === 'engines.node' || source === 'volta.node') {
-    const settings = source === 'engines.node'
+  if (source === 'engines' || source === 'volta') {
+    const settings = source === 'engines'
       ? ('engines' in pkg && pkg.engines)
       : ('volta' in pkg && pkg.volta)
     return typeof settings === 'object' && settings !== null && 'node' in settings ? settings.node : undefined
   }
 
   try {
-    const value = await readFile(source, 'utf8')
+    const value = await readFile(`.${source}`, 'utf8')
     return value.trim()
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {

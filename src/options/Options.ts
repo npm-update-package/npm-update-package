@@ -20,10 +20,10 @@ import { PackageRules } from './PackageRules.js'
 const validNumber = refinement(number, value => !Number.isNaN(value))
 
 export const nodeVersionSource = keyof({
-  'engines.node': true,
-  'volta.node': true,
-  '.nvmrc': true,
-  '.node-version': true
+  engines: true,
+  volta: true,
+  nvmrc: true,
+  'node-version': true
 })
 
 const defaultedOptions = {

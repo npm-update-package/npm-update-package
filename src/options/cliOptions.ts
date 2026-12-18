@@ -14,7 +14,7 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'align-node-types',
-    description: 'Match @types/node to the Node.js version in .nvmrc, .node-version or volta.node',
+    description: 'Match @types/node to the Node.js version selected by --node-version-source',
     type: OptionType.Boolean,
     required: false,
     default: true
@@ -125,7 +125,7 @@ export const cliOptions: CLIOption[] = [
     type: OptionType.String,
     required: false,
     choices: Object.keys(nodeVersionSource.keys),
-    default: 'engines.node'
+    default: 'engines'
   },
   {
     name: 'outdated-pr-strategy',

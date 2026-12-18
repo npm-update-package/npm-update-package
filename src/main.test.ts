@@ -36,7 +36,7 @@ const options: Options = {
   gitUserEmail: 'bot@example.com',
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
-  nodeVersionSource: 'engines.node',
+  nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
   prBodyGithubHost: 'github.com'
 }
