@@ -1,4 +1,9 @@
 {
+  "npm-update-package.config.ts": {
+    "sonarjs/todo-tag": {
+      "count": 3
+    }
+  },
   "src/git/parseGitRepository.test.ts": {
     "no-void": {
       "count": 2
@@ -105,7 +110,7 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/createDependencyPullRequest.ts": {
+  "src/outdated-package-processor/createUpdatePullRequest.ts": {
     "unicorn/no-return-array-push": {
       "count": 1
     }

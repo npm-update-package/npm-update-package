@@ -13,16 +13,30 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     throw new Error(`${position} must be an object.`)
   }
 
-  const unknownKeys = Object.keys(rule).filter(key => !Object.hasOwn(PackageRule.props, key))
+  const [matchFields, actionFields] = PackageRule.types
+  const unknownKeys = Object.keys(rule).filter(key => !Object.hasOwn(matchFields.props, key) && !Object.hasOwn(actionFields.props, key))
   if (unknownKeys.length > 0) {
     throw new Error(`Unknown options in ${position}: ${unknownKeys.join(', ')}.`)
   }
 
-  if (!('matchPackageNames' in rule) || !PackageRule.props.matchPackageNames.is(rule.matchPackageNames)) {
+  if (!('matchPackageNames' in rule) || !matchFields.props.matchPackageNames.is(rule.matchPackageNames)) {
     throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" by itself.`)
   }
-  if (!('allowedVersions' in rule) || !PackageRule.props.allowedVersions.is(rule.allowedVersions)) {
-    throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
+  const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
+  if ('allowedVersions' in rule) {
+    if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
+      throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
+    }
+    config.allowedVersions = rule.allowedVersions
   }
-  return { matchPackageNames: rule.matchPackageNames, allowedVersions: rule.allowedVersions }
+  if ('groupName' in rule) {
+    if (!actionFields.props.groupName.is(rule.groupName)) {
+      throw new Error(`Invalid ${position}.groupName. Expected a non-empty string.`)
+    }
+    config.groupName = rule.groupName
+  }
+  if (config.allowedVersions === undefined && config.groupName === undefined) {
+    throw new Error(`${position} must specify allowedVersions or groupName.`)
+  }
+  return config
 }

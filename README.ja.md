@@ -41,6 +41,7 @@
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -610,7 +611,7 @@ npx npm-update-package \
 |`recreate`|既存のプルリクエストを新しいプルリクエストに置き換える。|
 |`skip`|同じ依存関係のプルリクエストが開いている間は、新規作成を見送る。|
 
-更新先のバージョンごとに `npm-update-package/jsdom/v31.1.0` のようなブランチを使います。同名のブランチがすでにリモートにある場合は、どの戦略でも更新をスキップします。
+更新先のバージョンごとに `npm-update-package/jsdom-31.1.0` のようなブランチを使います。同じバージョンへの更新 PR がすでに開いていれば、どの戦略でも更新をスキップします。別の更新が同じブランチ名を使っている場合は、ハッシュ付きの名前を試します。
 
 `recreate` では、新しいプルリクエストを開いてから、同じ依存関係の古いプルリクエストを閉じます。新規作成に失敗した場合は、古いプルリクエストが開いたままになります。
 
@@ -636,7 +637,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-パッケージごとに更新先のバージョンを制限します。
+パッケージごとに更新先のバージョンを制限したり、複数の更新を同じプルリクエストにまとめたりできます。
 
 |項目|値|
 |---|---|
@@ -644,14 +645,15 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには、次の2つのキーが必要です。
+各ルールには `matchPackageNames` と、`allowedVersions` または `groupName` の少なくとも一方が必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
+|[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
 
-ルールは配列の順に評価され、同じパッケージに複数のルールが一致した場合は、最後に一致したルールの制限を適用します。
+同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
 
 現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
 
@@ -663,22 +665,23 @@ npx npm-update-package \
 {
   "packageRules": [
     {
+      "matchPackageNames": ["jest", "@jest/types"],
+      "allowedVersions": "^30",
+      "groupName": "Jest"
+    },
+    {
       "matchPackageNames": ["typescript"],
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@types/*"],
-      "allowedVersions": "<24"
-    },
-    {
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "^22.0.0"
+      "matchPackageNames": ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser"],
+      "groupName": "TypeScript ESLint"
     }
   ]
 }
 ```
 
-この例では、`@types/node` は後ろの2つのルールに一致するため、最後の `^22.0.0` が適用されます。それ以外の `@types` スコープのパッケージには `<24` が適用されます。
+最初のルールは Jest と型定義をまとめ、両方の更新先を 30 系に制限します。TypeScript はバージョン制限だけを指定し、TypeScript ESLint は更新のグループ化だけを指定しています。
 
 `--package-rules` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。次の指定では、この実行に限り TypeScript の制限を単一バージョンに変更します。
 
@@ -709,6 +712,12 @@ npx npm-update-package \
 |SemVer の範囲|`"^22.0.0"`|メジャーバージョン `22` の互換更新。|
 |正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
 |否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
+
+#### `packageRules.groupName`
+
+同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
+
+`outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
 
 <a name="--pr-body-github-host"></a>
 

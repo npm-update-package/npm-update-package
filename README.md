@@ -41,6 +41,7 @@
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -611,7 +612,7 @@ Allowed values:
 |`recreate`|Replace older pull requests with a new one.|
 |`skip`|Wait while a pull request for the dependency is open.|
 
-Each proposed version uses its own branch, such as `npm-update-package/jsdom/v31.1.0`. If that branch already exists on the remote, all three strategies skip the update.
+Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when an open pull request already targets that exact version. If the branch name is occupied by a different update, the updater tries a name with a hash suffix.
 
 With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
 
@@ -637,7 +638,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-Restrict update versions for specific packages.
+Restrict update versions for specific packages or group their updates into one pull request.
 
 |Item|Value|
 |---|---|
@@ -645,14 +646,15 @@ Restrict update versions for specific packages.
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires both keys.
+Each rule requires `matchPackageNames` and at least one of `allowedVersions` or `groupName`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
+|[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
 
-Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
+When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
 
 The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
 
@@ -664,22 +666,23 @@ Here is an example configuration file.
 {
   "packageRules": [
     {
+      "matchPackageNames": ["jest", "@jest/types"],
+      "allowedVersions": "^30",
+      "groupName": "Jest"
+    },
+    {
       "matchPackageNames": ["typescript"],
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@types/*"],
-      "allowedVersions": "<24"
-    },
-    {
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "^22.0.0"
+      "matchPackageNames": ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser"],
+      "groupName": "TypeScript ESLint"
     }
   ]
 }
 ```
 
-In this example, `@types/node` matches the last two rules, so `^22.0.0` applies. Other packages in the `@types` scope use `<24`.
+The first rule groups Jest and its types and limits both to version 30. The TypeScript rule only limits versions. The TypeScript ESLint rule only groups updates.
 
 The `--package-rules` flag is optional. If supplied, pass a JSON array of rules. CLI rules are appended after the configuration file rules. For example, this flag changes the TypeScript constraint from the file to an exact version for one run.
 
@@ -710,6 +713,12 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 |SemVer range|`"^22.0.0"`|Compatible updates within major version `22`.|
 |Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
 |Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
+
+#### `packageRules.groupName`
+
+Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
+
+With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
 <a name="--pr-body-github-host"></a>
 

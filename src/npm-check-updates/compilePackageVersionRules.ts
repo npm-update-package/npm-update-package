@@ -9,8 +9,10 @@ import type { PackageVersionRule } from './PackageVersionRule.js'
  * @returns The compiled rules in the same order.
  */
 export const compilePackageVersionRules = (rules: readonly PackageRuleConfig[]): PackageVersionRule[] => {
-  return rules.map(({ matchPackageNames, allowedVersions }) => ({
-    matchesName: compilePackageNamePatterns(matchPackageNames),
-    allowsVersion: compileAllowedVersions(allowedVersions)
-  }))
+  return rules.flatMap(({ matchPackageNames, allowedVersions }) => allowedVersions === undefined
+    ? []
+    : {
+        matchesName: compilePackageNamePatterns(matchPackageNames),
+        allowsVersion: compileAllowedVersions(allowedVersions)
+      })
 }
