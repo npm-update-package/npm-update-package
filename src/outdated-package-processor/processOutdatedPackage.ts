@@ -3,6 +3,7 @@ import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { createBranchName } from '../git/createBranchName.js'
 import type { Branch, PullRequest } from '../github/GitHub.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
+import { findSupersededPullRequests } from '../github/pull-request/finder/findSupersededPullRequests.js'
 import { logger } from '../logger/logger.js'
 import {
   createDependencyPullRequest,
@@ -48,7 +49,7 @@ export const processOutdatedPackage = async (
 
   const afterCreate = strategy === OutdatedPullRequestStrategy.Recreate
     ? async () => {
-      const matchingPullRequests = findPullRequestsByPackageName(pullRequests, outdatedPackage.name)
+      const matchingPullRequests = findSupersededPullRequests(pullRequests, [outdatedPackage.name])
       logger.trace(`pullRequests=${JSON.stringify(matchingPullRequests)}`)
       await closePullRequests(matchingPullRequests)
     }

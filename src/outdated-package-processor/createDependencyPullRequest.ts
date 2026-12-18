@@ -4,9 +4,8 @@ import { renderUpdateTemplate } from '../core/renderUpdateTemplate.js'
 import type { Git } from '../git/Git.js'
 import type { CreatedPullRequest } from '../github/GitHub.js'
 import type { CreatePullRequestParams } from '../github/pull-request/creator/createPullRequest.js'
-import { logger } from '../logger/logger.js'
 import type { PackageManager } from '../package-manager/PackageManager.js'
-import { tryUpdateDependency } from './tryUpdateDependency.js'
+import { createUpdatePullRequest } from './createUpdatePullRequest.js'
 
 /** The dependencies needed to open a pull request for a package update. */
 export interface CreateDependencyPullRequestDependencies {
@@ -32,32 +31,7 @@ export const createDependencyPullRequest = async (
   branchName: string,
   afterCreate?: () => Promise<void>
 ): Promise<OutdatedPackageResult> => {
-  const { git, packageManager, createPullRequest, commitMessageTemplate, updateDependency } = dependencies
-  const files = [packageManager.packageFile, packageManager.lockFile]
-  await git.createBranch(branchName)
-  logger.info(`${branchName} branch has created.`)
-
-  try {
-    const failure = await tryUpdateDependency(updateDependency, outdatedPackage)
-    if (failure !== undefined) {
-      return failure
-    }
-
-    logger.info(`${outdatedPackage.name} has updated from v${outdatedPackage.currentVersion.version} to v${outdatedPackage.newVersion.version}`)
-    await git.add(...files)
-    const message = renderUpdateTemplate(commitMessageTemplate, outdatedPackage)
-    logger.trace(`message=${message}`)
-    await git.commit(message)
-    await git.push(branchName)
-    const pullRequest = await createPullRequest({ outdatedPackage, branchName })
-    logger.trace(`pullRequest=${JSON.stringify(pullRequest)}`)
-    logger.info(`Pull request for ${outdatedPackage.name} has created. ${pullRequest.html_url}`)
-    await afterCreate?.()
-    return { status: 'created', outdatedPackage }
-  } finally {
-    await git.restore(...files)
-    await git.switch('-')
-    await git.removeBranch(branchName)
-    logger.info(`${branchName} branch has removed.`)
-  }
+  const message = renderUpdateTemplate(dependencies.commitMessageTemplate, outdatedPackage)
+  return await createUpdatePullRequest(dependencies, { outdatedPackage, branchName }, message,
+    async () => await dependencies.updateDependency(outdatedPackage), afterCreate)
 }

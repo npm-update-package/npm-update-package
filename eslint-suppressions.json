@@ -105,7 +105,7 @@
       "count": 1
     }
   },
-  "src/outdated-package-processor/createDependencyPullRequest.ts": {
+  "src/outdated-package-processor/createUpdatePullRequest.ts": {
     "unicorn/no-return-array-push": {
       "count": 1
     }
