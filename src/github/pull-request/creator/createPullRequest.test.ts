@@ -9,11 +9,17 @@ import { DependencyType } from '../../../package-json/DependencyType.js'
 import { parseSemVer } from '../../../semver/parseSemVer.js'
 import { SemVerLevel } from '../../../semver/SemVerLevel.js'
 import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
-import { createPullRequest } from './createPullRequest.js'
+import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
+import { createPullRequest, type CreatePullRequestParams } from './createPullRequest.js'
 
 await describe('createPullRequest', async () => {
-  for (const size of [undefined, 1]) {
-    await it(size === undefined ? 'uses all assignees and reviewers by default' : 'samples assignees and reviewers when configured', async context => {
+  const cases = [
+    { title: 'uses all assignees and reviewers by default', isGrouped: false },
+    { title: 'samples assignees and reviewers when configured', isGrouped: false, size: 1 },
+    { title: 'includes all group members in a single pull request', isGrouped: true }
+  ]
+  for (const { title, isGrouped, size } of cases) {
+    await it(title, async context => {
       const { mock } = context
       const outdatedPackage: OutdatedPackage = {
         name: '@npm-update-package/example',
@@ -28,9 +34,13 @@ await describe('createPullRequest', async () => {
         process.chdir(originalDirectory)
         await rm(directory, { recursive: true, force: true })
       })
-      const installedPackage = path.join(directory, 'node_modules', outdatedPackage.name)
-      await mkdir(installedPackage, { recursive: true })
-      await writeFile(path.join(installedPackage, 'package.json'), JSON.stringify({ name: outdatedPackage.name, version: '2.0.0' }))
+      const relatedPackage = { ...outdatedPackage, name: 'related-package' }
+      const packages = isGrouped ? [outdatedPackage, relatedPackage] : [outdatedPackage]
+      for (const { name } of packages) {
+        const installedPackage = path.join(directory, 'node_modules', name)
+        await mkdir(installedPackage, { recursive: true })
+        await writeFile(path.join(installedPackage, 'package.json'), JSON.stringify({ name, version: '2.0.0' }))
+      }
       process.chdir(directory)
 
       const events: string[] = []
@@ -61,10 +71,13 @@ await describe('createPullRequest', async () => {
       const repository = { owner: gitRepo.owner, repo: gitRepo.name }
       const packageManager = { getVersions: mock.fn(async () => []) }
       const branchName = 'update-example'
+      const params: CreatePullRequestParams = isGrouped
+        ? { group: { name: 'Related dependencies', packages: [outdatedPackage, relatedPackage] }, branchName }
+        : { outdatedPackage, branchName }
 
       const result = await createPullRequest(
         { options, github, gitRepo, baseBranch: 'main', packageManager },
-        { outdatedPackage, branchName }
+        params
       )
 
       assert.equal(result, pullRequest)
@@ -73,11 +86,15 @@ await describe('createPullRequest', async () => {
       assert.ok(request)
       const { body, ...attributes } = request
       assert.match(body, /This PR updates these packages:/)
+      assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), packages.map(({ name }) => name))
+      if (isGrouped) {
+        assert.match(body, /## related-package\n\n### Package diffs/)
+      }
       assert.deepEqual(attributes, {
         ...repository,
         baseBranch: 'main',
         headBranch: branchName,
-        title: 'Update @npm-update-package/example to v2.0.0',
+        title: isGrouped ? 'chore(deps): update Related dependencies' : 'Update @npm-update-package/example to v2.0.0',
         draft: true
       })
       assert.deepEqual(github.addLabels.mock.calls[0]?.arguments, [{
