@@ -12,5 +12,5 @@ export const createGroupBranchName = (group: PackageUpdateGroup): string => {
   const prefix = [...slug].slice(0, 48).join('').replace(/-$/, '') || 'group'
   const targets = packages.map(pkg => `${pkg.name}@${pkg.newVersion.version}`).toSorted((a, b) => a.localeCompare(b, 'en'))
   const hash = createHash('sha256').update(JSON.stringify([name, targets])).digest('hex')
-  return `npm-update-package/groups/${prefix}-${hash.slice(0, 24)}`
+  return `npm-update-package/groups/${prefix}/${hash.slice(0, 24)}`
 }

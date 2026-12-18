@@ -298,7 +298,7 @@ await describe('main', async () => {
     const request = create.mock.calls[0]?.arguments[0]
     assert.ok(request)
     assert.equal(request.title, 'chore(deps): update Related dependencies')
-    assert.match(request.headBranch, /^npm-update-package\/groups\/related-dependencies-[a-f0-9]{24}$/)
+    assert.match(request.headBranch, /^npm-update-package\/groups\/related-dependencies\/[a-f0-9]{24}$/)
     assert.deepEqual(extractPullRequestMetadata(request.body)?.packages.map(({ name }) => name), packages.toReversed())
     for (const name of packages) {
       assert.ok(request.body.includes(`## ${name}`))
