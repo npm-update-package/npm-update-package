@@ -124,7 +124,7 @@ await describe('checking and applying package rules', async () => {
     ])
   })
 
-  await it('uses ordinary update detection when type alignment is disabled globally or for the pair', async context => {
+  await it('uses ordinary update detection when type alignment is disabled', async context => {
     const manifestPath = path.join(project, 'package.json')
     const original = await readFile(manifestPath)
     context.after(async () => { await writeFile(manifestPath, original) })
@@ -137,14 +137,9 @@ await describe('checking and applying package rules', async () => {
     run.mock.mockImplementation(async () => ({ library: '2.0.0', '@types/library': '1.1.0' }))
 
     const globallyDisabled = await checkForUpdates({ ...options, alignTypes: false })
-    const excludedPair = await checkForUpdates({
-      ...options,
-      packageRules: [{ matchPackageNames: ['@types/library'], alignTypes: false }]
-    })
     assert.deepEqual(globallyDisabled.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['library', '2.0.0'], ['@types/library', '1.1.0']
     ])
-    assert.deepEqual(excludedPair, globallyDisabled)
     assert.equal(runCommandMock.mock.callCount(), 0)
   })
 

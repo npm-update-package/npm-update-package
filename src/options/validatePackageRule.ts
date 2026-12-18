@@ -23,12 +23,6 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" by itself.`)
   }
   const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
-  if ('alignTypes' in rule) {
-    if (!actionFields.props.alignTypes.is(rule.alignTypes)) {
-      throw new Error(`${position}.alignTypes must be a boolean.`)
-    }
-    config.alignTypes = rule.alignTypes
-  }
   if ('allowedVersions' in rule) {
     if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
       throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
@@ -41,9 +35,8 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     }
     config.groupName = rule.groupName
   }
-  const actions = ['allowedVersions', 'groupName', 'alignTypes'] as const
-  if (actions.every(action => config[action] === undefined)) {
-    throw new Error(`${position} must specify allowedVersions, groupName, or alignTypes.`)
+  if (config.allowedVersions === undefined && config.groupName === undefined) {
+    throw new Error(`${position} must specify allowedVersions or groupName.`)
   }
   return config
 }

@@ -1,5 +1,4 @@
 import { compilePackageGroupRules } from '../options/compilePackageGroupRules.js'
-import { compilePackageNamePatterns } from '../options/compilePackageNamePatterns.js'
 import type { PackageRuleConfig } from '../options/PackageRules.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
@@ -28,9 +27,6 @@ export const findTypePackagePairs = (
     ignored.every(matches => !matches(name)) &&
     getMinimumVersion(findDependencyDeclaration(pkg, name, dependencyTypes)?.version) !== undefined
   ))
-  const overrides = rules
-    .filter(({ alignTypes }) => alignTypes !== undefined)
-    .map(({ alignTypes, matchPackageNames }) => ({ alignTypes, matches: compilePackageNamePatterns(matchPackageNames) }))
   const grouper = compilePackageGroupRules(rules)
   const reservedGroups = new Set(grouper.map(({ groupName }) => groupName))
   const pairs = new Map<string, TypePackagePair[]>()
@@ -41,7 +37,7 @@ export const findTypePackagePairs = (
     }
     const typeName = runtime.startsWith('@') ? runtime.slice(1).replace('/', '__') : runtime
     const types = `@types/${typeName}`
-    if (!applicable.has(types) || overrides.findLast(({ matches }) => matches(types))?.alignTypes === false) {
+    if (!applicable.has(types)) {
       continue
     }
 

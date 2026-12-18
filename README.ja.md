@@ -43,7 +43,6 @@
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
-    - [`packageRules.alignTypes`](#packagerulesaligntypes)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -260,7 +259,7 @@ npx npm-update-package \
 
 既定のグループ名には本体のパッケージ名を使います。片方に `groupName` があればその名前を使います。両方に異なるグループ名を明示した場合は、そのペアをスキップして理由をログに出します。
 
-全体で無効にするには設定ファイルに `"alignTypes": false` を指定するか、CLI で `--align-types false` を渡します。個別に除外するには [`packageRules.alignTypes`](#packagerulesaligntypes) を使います。
+全体で無効にするには設定ファイルに `"alignTypes": false` を指定するか、CLI で `--align-types false` を渡します。
 
 <a name="--assignees"></a>
 
@@ -665,16 +664,15 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには `matchPackageNames` と、`allowedVersions`、`groupName`、`alignTypes` のうち少なくとも1つが必要です。
+各ルールには `matchPackageNames` と、`allowedVersions` または `groupName` の少なくとも一方が必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
-|[`alignTypes`](#packagerulesaligntypes)|真偽値|一致した型定義パッケージのバージョンを本体と揃えるかを指定します。|
 
-同じパッケージに複数のルールが一致した場合は、設定項目ごとに最後に指定したルールの値を使います。
+同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
 
 現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
 
@@ -739,18 +737,6 @@ npx npm-update-package \
 同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
-
-#### `packageRules.alignTypes`
-
-`@types/foo` のような型定義パッケージに一致するルールで `alignTypes: false` を指定すると、そのペアの更新先を個別に選べます。トップレベルの [`alignTypes`](#aligntypes) が有効なら、後続のルールで `true` に戻せます。
-
-```json
-{
-  "packageRules": [
-    { "matchPackageNames": ["@types/foo"], "alignTypes": false }
-  ]
-}
-```
 
 <a name="--pr-body-github-host"></a>
 
