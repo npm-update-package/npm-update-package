@@ -16,26 +16,6 @@ const config: Config = {
       // Update detection tests fail with npm-check-updates 21 and 22.
       matchPackageNames: ['npm-check-updates'],
       allowedVersions: '^20.0.0'
-    },
-    {
-      matchPackageNames: ['jsdom', '@types/jsdom'],
-      groupName: 'jsdom'
-    },
-    {
-      matchPackageNames: ['lodash', '@types/lodash'],
-      groupName: 'lodash'
-    },
-    {
-      matchPackageNames: ['parse-github-url', '@types/parse-github-url'],
-      groupName: 'parse-github-url'
-    },
-    {
-      matchPackageNames: ['picomatch', '@types/picomatch'],
-      groupName: 'picomatch'
-    },
-    {
-      matchPackageNames: ['semver', '@types/semver'],
-      groupName: 'semver'
     }
   ]
 }
