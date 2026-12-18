@@ -92,7 +92,7 @@ export const cliOptions: CLIOption[] = [
     required: false
   },
   {
-    name: 'github-token',
+    name: 'token',
     description: 'GitHub token',
     type: OptionType.String,
     required: true

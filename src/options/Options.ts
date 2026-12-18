@@ -74,7 +74,7 @@ export const configSchema = partial({ ...defaultedOptions, ...optionalOptions })
 export type Config = TypeOf<typeof configSchema>
 
 const Options = intersection([
-  type({ ...defaultedOptions, githubToken: string }),
+  type({ ...defaultedOptions, token: string }),
   partial(optionalOptions)
 ])
 

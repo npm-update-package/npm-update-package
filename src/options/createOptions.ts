@@ -31,9 +31,9 @@ export const createOptions = async (
     .forEach(option => program.addOption(option))
   program.parse(argv)
   const cliValues = program.opts<Record<string, unknown>>()
-  const { githubToken } = cliValues
-  if (typeof githubToken !== 'string') {
-    throw new TypeError('Failed to parse command-line options. The --github-token option is required.')
+  const { token } = cliValues
+  if (typeof token !== 'string') {
+    throw new TypeError('Failed to parse command-line options. The --token option is required.')
   }
 
   const config = await readConfig(cwd)

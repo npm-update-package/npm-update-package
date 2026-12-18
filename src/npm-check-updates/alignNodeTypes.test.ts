@@ -19,7 +19,7 @@ await describe('alignNodeTypes', async () => {
   process.chdir(project)
   const pkg = { name: 'example', version: '1.0.0', devDependencies: { '@types/node': '20.0.0' } }
   await writeFile(path.join(project, 'npm-update-package.config.json'), JSON.stringify({ alignNodeTypes: true, alignTypes: false }))
-  const options = await createOptions(cliOptions, ['node', 'npm-update-package', '--github-token', 'test'])
+  const options = await createOptions(cliOptions, ['node', 'npm-update-package', '--token', 'test'])
   beforeEach(async () => {
     await rm(path.join(project, '.nvmrc'), { force: true })
     await rm(path.join(project, '.node-version'), { force: true })
