@@ -21,6 +21,7 @@ await describe('createBranchName', async () => {
 
     const actual = createBranchName(outdatedPackage)
 
-    assert.strictEqual(actual, 'npm-update-package/@npm-update-package/example/v2.0.0')
+    assert.strictEqual(actual, 'npm-update-package/npm-update-package-example-2.0.0')
+    assert.match(createBranchName(outdatedPackage, true), /--[a-f0-9]{7}$/)
   })
 })

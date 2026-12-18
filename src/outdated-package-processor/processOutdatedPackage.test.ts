@@ -6,6 +6,9 @@ import {
   type TestContext
 } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import type { PackageUpdateGroup } from '../core/PackageUpdateGroup.js'
+import { createBranchName } from '../git/createBranchName.js'
+import { createGroupBranchName } from '../git/createGroupBranchName.js'
 import type {
   Branch,
   CreatedPullRequest,
@@ -16,6 +19,7 @@ import { DependencyType } from '../package-json/DependencyType.js'
 import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import type { runCommand } from '../terminal/runCommand.js'
+import { processOutdatedGroup } from './processOutdatedGroup.js'
 import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
@@ -35,11 +39,11 @@ const outdatedPackage: OutdatedPackage = {
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }
-const branchName = 'npm-update-package/example/v2.0.0'
+const branchName = 'npm-update-package/example-2.0.0'
 const existingPullRequest = {
   number: 1,
   labels: [{ name: 'npm-update-package' }],
-  body: createMetadataSection(outdatedPackage)
+  body: createMetadataSection({ ...outdatedPackage, newVersion: parseSemVer('1.1.0'), level: SemVerLevel.Minor })
 } as PullRequest
 const createdPullRequest = { html_url: 'https://github.com/example/project/pull/2' } as CreatedPullRequest
 const rollback = [
@@ -81,13 +85,13 @@ const setup = ({ mock }: TestContext) => {
 
 for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
   await describe(strategy, async () => {
-    await it('skips an update if the target branch already exists on the remote', async (context) => {
+    await it('skips an update if both possible branch names are occupied', async (context) => {
       const { dependencies, events } = setup(context)
       dependencies.branches.push({
         name: branchName,
         commit: { sha: 'sha', url: 'https://api.github.com/repos/example/project/commits/sha' },
         protected: false
-      })
+      }, { name: createBranchName(outdatedPackage, true) } as Branch)
 
       assert.deepEqual(await processOutdatedPackage(outdatedPackage, strategy, dependencies), { status: 'skipped', outdatedPackage })
       assert.deepEqual(events, [])
@@ -158,4 +162,133 @@ await it('Skip leaves an existing outdated pull request alone', async (context) 
 
   assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Skip, dependencies), { status: 'skipped', outdatedPackage })
   assert.deepEqual(events, [])
+})
+
+const group: PackageUpdateGroup = {
+  name: 'Related dependencies',
+  packages: [outdatedPackage, { ...outdatedPackage, name: 'related' }]
+}
+
+await it('cleans up a group if updating it fails and reports every member as failed', async context => {
+  const { dependencies, events } = setup(context)
+  const error = new Error('group installation failed')
+  const groupBranch = createGroupBranchName(group)
+  const results = await processOutdatedGroup(group, OutdatedPullRequestStrategy.Create, dependencies, async () => { throw error })
+  assert.deepEqual(results, group.packages.map(outdatedPackage => ({ status: 'failed', outdatedPackage, error })))
+  assert.deepEqual(events, [
+    `git checkout -b ${groupBranch}`,
+    'git checkout package.json package-lock.json',
+    'git checkout -',
+    `git branch -D ${groupBranch}`
+  ])
+})
+
+await it('skips a group if a matching branch or an open update already exists', async context => {
+  const { dependencies, events, update } = setup(context)
+  const [first, second] = group.packages
+  assert.ok(second)
+  const groupBranch = createGroupBranchName({ ...group, packages: [second, first] })
+  assert.equal(groupBranch, createGroupBranchName(group))
+  dependencies.branches.push({ name: groupBranch } as Branch, { name: createGroupBranchName(group, true) } as Branch)
+  const skipped = group.packages.map(outdatedPackage => ({ status: 'skipped', outdatedPackage }))
+  assert.deepEqual(await processOutdatedGroup(group, OutdatedPullRequestStrategy.Create, dependencies, async () => {
+    await update(first)
+  }), skipped)
+  dependencies.branches.length = 0
+  dependencies.pullRequests.push(existingPullRequest)
+  assert.deepEqual(await processOutdatedGroup(group, OutdatedPullRequestStrategy.Skip, dependencies, async () => {
+    await update(first)
+  }), skipped)
+  assert.deepEqual(events, [])
+})
+
+await it('replaces open updates only when all their packages are covered', async context => {
+  const { dependencies, close } = setup(context)
+  const [first, second] = group.packages
+  assert.ok(second)
+  const fullGroup = {
+    ...existingPullRequest,
+    number: 2,
+    body: createMetadataSection(first, second)
+  }
+  const otherGroup = {
+    ...existingPullRequest,
+    number: 3,
+    body: createMetadataSection(first, { ...second, name: 'other-package' })
+  }
+  dependencies.pullRequests.push(existingPullRequest, fullGroup, otherGroup, {
+    ...existingPullRequest, number: 4, labels: []
+  }, {
+    // eslint-disable-next-line unicorn/no-null -- GitHub uses null for an empty pull request body.
+    ...existingPullRequest, number: 5, body: null
+  }, {
+    ...existingPullRequest, number: 6, body: 'No metadata'
+  })
+  await processOutdatedGroup(group, OutdatedPullRequestStrategy.Recreate, dependencies, async () => {})
+  assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest, fullGroup]]])
+  close.mock.resetCalls()
+  await processOutdatedPackage(first, OutdatedPullRequestStrategy.Recreate, dependencies)
+  assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
+})
+
+await it('uses a hash when separate groups need the same branch and skips an equivalent open update', async context => {
+  const { dependencies, create, update } = setup(context)
+  const createdBranches = new Set<string>()
+  const otherGroup = { ...group, name: 'related-dependencies' }
+  const strategy = OutdatedPullRequestStrategy.Create
+  const apply = async () => { await update(outdatedPackage) }
+
+  await processOutdatedGroup(group, strategy, dependencies, apply, createdBranches)
+  await processOutdatedGroup(otherGroup, strategy, dependencies, apply, createdBranches)
+  assert.deepEqual(create.mock.calls.map(call => call.arguments), [
+    [{ group, branchName: createGroupBranchName(group) }],
+    [{ group: otherGroup, branchName: createGroupBranchName(otherGroup, true) }]
+  ])
+
+  dependencies.pullRequests.push({ ...existingPullRequest, body: createMetadataSection(otherGroup) })
+  const result = await processOutdatedGroup(otherGroup, strategy, dependencies, apply)
+  assert.deepEqual(result, otherGroup.packages.map(outdatedPackage => ({ status: 'skipped', outdatedPackage })))
+  assert.equal(update.mock.callCount(), 2)
+})
+
+await it('uses a hash for a newer update when the readable branch is already open', async context => {
+  const { dependencies, create } = setup(context)
+  const [first, second] = group.packages
+  assert.ok(second)
+  dependencies.branches.push({ name: createGroupBranchName(group) } as Branch)
+  dependencies.pullRequests.push({
+    ...existingPullRequest,
+    number: 2,
+    body: createMetadataSection({ ...group, packages: [first] })
+  }, { ...existingPullRequest, body: createMetadataSection(group) }, {
+    ...existingPullRequest,
+    number: 3,
+    labels: []
+  })
+  const newerGroup: PackageUpdateGroup = {
+    ...group,
+    packages: [{ ...first, newVersion: parseSemVer('3.0.0') }, second]
+  }
+
+  await processOutdatedGroup(newerGroup, OutdatedPullRequestStrategy.Create, dependencies, async () => {})
+  assert.deepEqual(create.mock.calls.map(call => call.arguments), [
+    [{ group: newerGroup, branchName: createGroupBranchName(newerGroup, true) }]
+  ])
+})
+
+await it('recognizes an exact individual update from metadata regardless of its branch name', async context => {
+  const { dependencies, update } = setup(context)
+  dependencies.pullRequests.push({ ...existingPullRequest, body: createMetadataSection(outdatedPackage) })
+  const result = await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Create, dependencies)
+  assert.deepEqual(result, { status: 'skipped', outdatedPackage })
+  assert.equal(update.mock.callCount(), 0)
+})
+
+await it('uses a hash when another branch occupies the flat individual update name', async context => {
+  const { dependencies, create } = setup(context)
+  dependencies.branches.push({ name: branchName } as Branch)
+  await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Create, dependencies)
+  assert.deepEqual(create.mock.calls.map(call => call.arguments), [
+    [{ outdatedPackage, branchName: createBranchName(outdatedPackage, true) }]
+  ])
 })
