@@ -611,7 +611,7 @@ Allowed values:
 |`recreate`|Replace older pull requests with a new one.|
 |`skip`|Wait while a pull request for the dependency is open.|
 
-Each proposed version uses its own branch, such as `npm-update-package/jsdom/v31.1.0`. If that branch already exists on the remote, all three strategies skip the update.
+Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when an open pull request already targets that exact version. If the branch name is occupied by a different update, the updater tries a name with a hash suffix.
 
 With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
 
