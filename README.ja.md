@@ -263,12 +263,22 @@ npx npm-update-package \
 
 ### `alignNodeTypes`
 
-プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して、CLI の `--align-node-types` または次の設定で有効にできます。
+プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して有効にできます。
+
+設定ファイルでの指定例です。
 
 ```json
 {
   "alignNodeTypes": true
 }
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --github-token "$GITHUB_TOKEN" \
+  --align-node-types
 ```
 
 `.nvmrc`、`.node-version`、`package.json` の `volta.node` の順で最初に見つかった指定を使います。`engines.node` は参照しません。
