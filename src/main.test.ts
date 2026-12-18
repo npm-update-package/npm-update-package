@@ -26,6 +26,7 @@ import { SemVerLevel } from './semver/SemVerLevel.js'
 import type { runCommand } from './terminal/runCommand.js'
 
 const options: Options = {
+  alignNodeTypes: false,
   alignTypes: true,
   dependencyTypes: [DependencyType.Dependencies],
   draftPr: false,
@@ -95,6 +96,30 @@ await describe('main', async () => {
     const debugOutput = JSON.stringify(debug.mock.calls.map(call => call.arguments))
     assert.match(debugOutput, /\*\*\*/)
     assert.ok(!debugOutput.includes(options.githubToken))
+  })
+
+  await it('waits for matching Node types even when a newer minor is available', async context => {
+    const manifest = path.join(project, 'package.json')
+    const original = await readFile(manifest)
+    context.after(async () => { await writeFile(manifest, original) })
+    await writeFile(manifest, JSON.stringify({
+      name: 'example',
+      version: '1.0.0',
+      engines: { node: '^22.23.5 || ^24.0.0' },
+      dependencies: { '@types/node': '22.20.0' }
+    }))
+    run.mock.mockImplementation(async () => ({}))
+    runCommandMock.mock.mockImplementation(async (_command, operation) => {
+      if (operation === 'config') {
+        return 'undefined'
+      }
+      assert.equal(operation, 'info')
+      return '["22.20.1", "22.24.0", "24.0.0"]'
+    })
+
+    await main({ ...options, alignNodeTypes: true, alignTypes: false })
+
+    assert.ok(runCommandMock.mock.calls.some(call => call.arguments[2] === '@types/node'))
   })
 
   await it('logs an empty token as an empty string', async ({ mock }) => {

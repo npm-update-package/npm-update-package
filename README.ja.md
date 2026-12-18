@@ -27,6 +27,7 @@
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
   - [`additionalLabels`](#additionallabels)
+  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -261,6 +262,38 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-node-types"></a>
+
+### `alignNodeTypes`
+
+プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して設定できます。以下の例では有効にしています。
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "alignNodeTypes": true
+}
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --github-token "$GITHUB_TOKEN" \
+  --align-node-types
+```
+
+有効にすると、`package.json` の `engines.node` が許容する最低バージョンに合わせます。指定がなければ通常どおり更新します。値が不正な場合や、`*`、`<24` など下限のない範囲の場合は、警告を出して `@types/node` の更新だけを見送ります。
+
+|Node.js の指定|`@types/node` の更新範囲|
+|---|---|
+|`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
+|`^22.12.3 \|\| ^24.0.0`（`engines.node`）|`~22.12.0`|
+|`22`、または `engines.node` の `22.x`、`>=22`|`^22.0.0`|
+
+`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
 
 <a name="--align-types"></a>
 

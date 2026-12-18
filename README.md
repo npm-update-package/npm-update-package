@@ -27,6 +27,7 @@
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
   - [`additionalLabels`](#additionallabels)
+  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -261,6 +262,38 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-node-types"></a>
+
+### `alignNodeTypes`
+
+Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `false` and works independently of `alignTypes`. The examples below show how to enable it.
+
+Example using the configuration file
+
+```json
+{
+  "alignNodeTypes": true
+}
+```
+
+Example using the CLI
+
+```sh
+npx npm-update-package \
+  --github-token "$GITHUB_TOKEN" \
+  --align-node-types
+```
+
+When enabled, the updater uses the lowest Node.js version allowed by `engines.node` in `package.json`. If the field is missing, updates proceed as usual. Invalid ranges and ranges without a lower bound such as `*` or `<24` trigger a warning and skip only `@types/node`.
+
+|Node.js version|Allowed versions of `@types/node`|
+|---|---|
+|`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
+|`^22.12.3 \|\| ^24.0.0` in `engines.node`|`~22.12.0`|
+|`22`, or `22.x` or `>=22` in `engines.node`|`^22.0.0`|
+
+An explicit matching `packageRules.allowedVersions` takes precedence. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
 
 <a name="--align-types"></a>
 
