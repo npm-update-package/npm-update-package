@@ -36,11 +36,11 @@ const config: Config = {
     },
     {
       matchPackageNames: ['lodash', '@types/lodash'],
-      groupName: 'Lodash'
+      groupName: 'lodash'
     },
     {
       matchPackageNames: ['mustache', '@types/mustache'],
-      groupName: 'Mustache'
+      groupName: 'mustache'
     },
     {
       matchPackageNames: ['parse-github-url', '@types/parse-github-url'],
@@ -48,11 +48,11 @@ const config: Config = {
     },
     {
       matchPackageNames: ['picomatch', '@types/picomatch'],
-      groupName: 'Picomatch'
+      groupName: 'picomatch'
     },
     {
       matchPackageNames: ['semver', '@types/semver'],
-      groupName: 'SemVer'
+      groupName: 'semver'
     }
   ]
 }
