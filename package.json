@@ -20,7 +20,7 @@
     "dist"
   ],
   "engines": {
-    "node": "^22.12.0 || 24.x || 26.x"
+    "node": "^22.13.0 || 24.x || 26.x"
   },
   "dependencies": {
     "@octokit/rest": "22.0.1",

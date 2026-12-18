@@ -18,10 +18,10 @@ const config: Config = {
       allowedVersions: '^20.0.0'
     },
     {
-      // jsdom 29 requires Node.js 22.13.0 or later on the 22.x line.
-      // TODO [engine:node@>=22.13.0]: Review the jsdom and @types/jsdom caps together.
+      // jsdom 30 requires Node.js 22.22.2+ on 22.x and 24.15.0+ on 24.x.
+      // TODO [engine:node@>=22.22.2]: Review the jsdom and @types/jsdom caps together.
       matchPackageNames: ['jsdom', '@types/jsdom'],
-      allowedVersions: '<29',
+      allowedVersions: '<30',
       groupName: 'jsdom'
     },
     {
