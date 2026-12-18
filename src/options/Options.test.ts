@@ -28,7 +28,7 @@ await describe('isOptions', async () => {
       fetchReleaseNotes: true,
       gitUserEmail: 'octocat@example.com',
       gitUserName: 'octocat',
-      githubToken: 'test githubToken',
+      token: 'test token',
       logLevel: LogLevel.Info,
       nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
@@ -40,7 +40,7 @@ await describe('isOptions', async () => {
     const inputs: Array<[value: unknown, expected: boolean]> = [
       [options, true],
       [{ ...options, nodeVersionSource: 'package.json' }, false],
-      [{ ...options, githubToken: undefined }, false]
+      [{ ...options, token: undefined }, false]
     ]
     each(inputs, ({ title }, [value, expected]) => {
       void it(title, () => {

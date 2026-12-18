@@ -51,7 +51,7 @@
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub トークン](#-github-%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3)
-  - [`--github-token`](#--github-token)
+  - [`--token`](#--token)
 - [🤖 GitHub Actions で実行する](#-github-actions-%E3%81%A7%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B)
   - [GitHub Actions のトークンを使う](#github-actions-%E3%81%AE%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E4%BD%BF%E3%81%86)
   - [GitHub App のトークンを使う](#github-app-%E3%81%AE%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E4%BD%BF%E3%81%86)
@@ -80,7 +80,7 @@
 次のコマンドで npm-update-package を実行できます。
 
 ```sh
-npx npm-update-package --github-token <github-token>
+npx npm-update-package --token <github-token>
 ```
 
 バージョンを指定して実行することもできます。
@@ -122,7 +122,7 @@ npx npm-update-package@4 --github-token <github-token>
 | YAML | `.yaml`、`.yml` |
 | TOML | `.toml` |
 
-各キーと指定できる値は [設定項目](#-設定項目) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。[GitHub トークン](#--github-token) は `--github-token` で渡します。
+各キーと指定できる値は [設定項目](#-設定項目) を参照してください。明示した CLI 引数、設定ファイル、既定値の順で優先し、配列は項目ごと上書きします。[GitHub トークン](#--token) は `--token` で渡します。
 
 ### 設定例
 
@@ -260,7 +260,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --additional-labels bot dependencies
 ```
 
@@ -282,7 +282,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
+  --token "$GITHUB_TOKEN" \
   --align-node-types
 ```
 
@@ -324,7 +324,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --align-types false
 ```
 
@@ -352,7 +352,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --assignees alice bob
 ```
 
@@ -381,7 +381,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --assignees alice bob \
   --assignees-sample-size 1
 ```
@@ -423,7 +423,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --dependency-types dependencies devDependencies
 ```
 
@@ -452,7 +452,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --draft-pr true
 ```
 
@@ -481,7 +481,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --fetch-interval 2000
 ```
 
@@ -510,7 +510,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --fetch-release-notes false
 ```
 
@@ -538,7 +538,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --git-user-email alice@example.com
 ```
 
@@ -566,7 +566,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --git-user-name alice
 ```
 
@@ -594,7 +594,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --ignore-deps @types/jest jest
 ```
 
@@ -635,7 +635,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --log-level debug
 ```
 
@@ -667,7 +667,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
+  --token "$GITHUB_TOKEN" \
   --align-node-types \
   --node-version-source nvmrc
 ```
@@ -711,7 +711,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --outdated-pr-strategy create
 ```
 
@@ -770,7 +770,7 @@ npx npm-update-package \
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"5.4.5"}]'
 ```
 
@@ -855,7 +855,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --pr-body-github-host "github.example"
 ```
 
@@ -883,7 +883,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
 ```
 
@@ -911,7 +911,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --reviewers alice bob
 ```
 
@@ -940,7 +940,7 @@ CLI での指定例です。
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --reviewers alice bob \
   --reviewers-sample-size 1
 ```
@@ -973,9 +973,9 @@ npm-update-package の実行には GitHub トークンが必要です。
 - 個人アクセストークンは個人アカウントに依存します。
 - 個人アクセストークンを使うと、トークンを発行したユーザーがプルリクエストの作成者になります。
 
-### `--github-token`
+### `--token`
 
-トークンは CLI 引数 `--github-token <github-token>` で渡します。
+トークンは CLI 引数 `--token <github-token>` で渡します。
 
 |項目|値|
 |---|---|
@@ -1000,7 +1000,7 @@ jobs:
       - uses: actions/setup-node@v2
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:
@@ -1030,7 +1030,7 @@ jobs:
           private_key: ${{ secrets.PRIVATE_KEY }}
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:
@@ -1056,7 +1056,7 @@ jobs:
       - uses: actions/setup-node@v2
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:

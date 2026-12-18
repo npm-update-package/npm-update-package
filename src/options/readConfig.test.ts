@@ -91,8 +91,8 @@ await it('rejects invalid JSON and reports invalid options without their values'
   await writeFile(file, '1')
   await assert.rejects(readConfig(project), /Expected a configuration object/)
 
-  await writeFile(file, '{"githubToken":"do-not-print"}')
-  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: githubToken.` })
+  await writeFile(file, '{"token":"do-not-print"}')
+  await assert.rejects(readConfig(project), { message: `Failed to load configuration from ${file}. Unknown configuration options: token.` })
 
   await writeFile(file, '{"logLevel":null}')
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)

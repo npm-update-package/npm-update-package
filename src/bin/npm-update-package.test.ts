@@ -23,19 +23,29 @@ await describe('npm-update-package CLI', async () => {
     const { stdout } = await execa(process.execPath, [...cliArgs, '--help'])
 
     assert.match(stdout, /Usage: npm-update-package/)
-    assert.match(stdout, /--github-token/)
+    assert.match(stdout, /--token/)
   })
 
   await it('exits with code 1 if the required token is absent', async () => {
     const result = await execa(process.execPath, cliArgs, { reject: false })
 
     assert.equal(result.exitCode, 1)
-    assert.match(result.stderr, /Failed to parse command-line options/)
+    assert.match(result.stderr, /The --token option is required/)
+  })
+
+  await it('rejects the old token flag without printing its value', async () => {
+    const result = await execa(process.execPath, [
+      ...cliArgs, '--github-token', 'test-token-to-redact'
+    ], { reject: false })
+
+    assert.equal(result.exitCode, 1)
+    assert.match(result.stderr, /unknown option '--github-token'/)
+    assert.doesNotMatch(result.stdout + result.stderr, /test-token-to-redact/)
   })
 
   await it('rejects the removed package manager option', async () => {
     const result = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token', '--package-manager', 'npm'
+      ...cliArgs, '--token', 'test-token', '--package-manager', 'npm'
     ], { reject: false })
 
     assert.equal(result.exitCode, 1)
@@ -51,7 +61,7 @@ await describe('npm-update-package CLI', async () => {
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ name: 'test-project', version: '1.0.0' }))
 
     const result = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token'
+      ...cliArgs, '--token', 'test-token'
     ], { cwd: project, reject: false })
 
     assert.equal(result.exitCode, 1)
@@ -65,7 +75,7 @@ await describe('npm-update-package CLI', async () => {
     await writeFile(path.join(directory, 'package-lock.json'), '{}')
 
     const { stdout } = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token'
+      ...cliArgs, '--token', 'test-token'
     ], { cwd: directory })
 
     assert.match(stdout, /Start npm-update-package/)

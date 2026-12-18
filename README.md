@@ -51,7 +51,7 @@
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub token](#-github-token)
-  - [`--github-token`](#--github-token)
+  - [`--token`](#--token)
 - [🤖 How to run on GitHub Actions](#-how-to-run-on-github-actions)
   - [Use token of GitHub Actions](#use-token-of-github-actions)
   - [Use token of GitHub App](#use-token-of-github-app)
@@ -80,7 +80,7 @@
 The simplest use of npm-update-package is just run the following command:
 
 ```sh
-npx npm-update-package --github-token <github-token>
+npx npm-update-package --token <github-token>
 ```
 
 Alternatively, you can use a specific version as follows:
@@ -122,7 +122,7 @@ Place an `npm-update-package.config` file next to the `package.json` that you wa
 | YAML | `.yaml`, `.yml` |
 | TOML | `.toml` |
 
-See [Configuration options](#-configuration-options) for each key and its accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the [GitHub token](#--github-token) with `--github-token`.
+See [Configuration options](#-configuration-options) for each key and its accepted values. The CLI uses explicitly supplied arguments first, then values from the file, then its defaults. An explicit CLI array replaces the array from the file. Pass the [GitHub token](#--token) with `--token`.
 
 ### Configuration examples
 
@@ -260,7 +260,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --additional-labels bot dependencies
 ```
 
@@ -282,7 +282,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
+  --token "$GITHUB_TOKEN" \
   --align-node-types
 ```
 
@@ -324,7 +324,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --align-types false
 ```
 
@@ -352,7 +352,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --assignees alice bob
 ```
 
@@ -381,7 +381,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --assignees alice bob \
   --assignees-sample-size 1
 ```
@@ -424,7 +424,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --dependency-types dependencies devDependencies
 ```
 
@@ -453,7 +453,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --draft-pr true
 ```
 
@@ -482,7 +482,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --fetch-interval 2000
 ```
 
@@ -511,7 +511,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --fetch-release-notes false
 ```
 
@@ -539,7 +539,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --git-user-email alice@example.com
 ```
 
@@ -567,7 +567,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --git-user-name alice
 ```
 
@@ -595,7 +595,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --ignore-deps @types/jest jest
 ```
 
@@ -636,7 +636,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --log-level debug
 ```
 
@@ -668,7 +668,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token "$GITHUB_TOKEN" \
+  --token "$GITHUB_TOKEN" \
   --align-node-types \
   --node-version-source nvmrc
 ```
@@ -712,7 +712,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --outdated-pr-strategy create
 ```
 
@@ -771,7 +771,7 @@ The `--package-rules` flag is optional. If supplied, pass a JSON array of rules.
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --package-rules='[{"matchPackageNames":["typescript"],"allowedVersions":"5.4.5"}]'
 ```
 
@@ -856,7 +856,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --pr-body-github-host "github.example"
 ```
 
@@ -884,7 +884,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
 ```
 
@@ -912,7 +912,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --reviewers alice bob
 ```
 
@@ -941,7 +941,7 @@ Example using the CLI
 
 ```sh
 npx npm-update-package \
-  --github-token <github-token> \
+  --token <github-token> \
   --reviewers alice bob \
   --reviewers-sample-size 1
 ```
@@ -973,9 +973,9 @@ We recommend using GitHub App for the following reasons.
 - Personal access token relies on personal account.
 - When you use the Personal access token, the author of pull requests will be the user who issued the token.
 
-### `--github-token`
+### `--token`
 
-Pass the token with `--github-token <github-token>`.
+Pass the token with `--token <github-token>`.
 
 |Name|Value|
 |---|---|
@@ -1000,7 +1000,7 @@ jobs:
       - uses: actions/setup-node@v2
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:
@@ -1030,7 +1030,7 @@ jobs:
           private_key: ${{ secrets.PRIVATE_KEY }}
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:
@@ -1056,7 +1056,7 @@ jobs:
       - uses: actions/setup-node@v2
       - run: |
           npx npm-update-package \
-            --github-token $GITHUB_TOKEN \
+            --token $GITHUB_TOKEN \
             --git-user-name $GIT_USER_NAME \
             --git-user-email $GIT_USER_EMAIL
         env:

@@ -39,7 +39,7 @@ const options: Options = {
   draftPr: false,
   fetchInterval: 0,
   fetchReleaseNotes: false,
-  githubToken: '',
+  token: '',
   ignoreDeps: ['ignored-package'],
   logLevel: LogLevel.Off,
   nodeVersionSource: 'engines',
