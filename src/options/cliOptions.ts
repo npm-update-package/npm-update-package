@@ -12,6 +12,13 @@ export const cliOptions: CLIOption[] = [
     required: false
   },
   {
+    name: 'align-node-types',
+    description: 'Match @types/node to the Node.js version in .nvmrc, .node-version or volta.node',
+    type: OptionType.Boolean,
+    required: false,
+    default: false
+  },
+  {
     name: 'align-types',
     description: 'Match the major and minor versions of packages and their @types dependencies',
     type: OptionType.Boolean,

@@ -27,6 +27,7 @@
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
   - [`additionalLabels`](#additionallabels)
+  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -257,6 +258,27 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-node-types"></a>
+
+### `alignNodeTypes`
+
+プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して、CLI の `--align-node-types` または次の設定で有効にできます。
+
+```json
+{
+  "alignNodeTypes": true
+}
+```
+
+`.nvmrc`、`.node-version`、`package.json` の `volta.node` の順で最初に見つかった指定を使います。`engines.node` は参照しません。
+
+|Node.js の指定|`@types/node` の更新範囲|
+|---|---|
+|`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
+|`22`|`^22.0.0`|
+
+`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。Node.js の指定がなければ通常どおり更新します。`lts/*` など解釈できない指定がある場合は、警告を出して `@types/node` の更新だけをスキップします。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
 
 <a name="--align-types"></a>
 

@@ -9,6 +9,7 @@ import { ensureLabel } from './github/label/creator/ensureLabel.js'
 import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
 import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
 import { logger } from './logger/logger.js'
+import { alignNodeTypes } from './npm-check-updates/alignNodeTypes.js'
 import { applyPackageGroup } from './npm-check-updates/applyPackageGroup.js'
 import { applyUpdate } from './npm-check-updates/applyUpdate.js'
 import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
@@ -24,7 +25,8 @@ import {
 import { Npm } from './package-manager/npm/Npm.js'
 import { formatResults } from './terminal/formatResults.js'
 
-export const main = async (options: Options): Promise<void> => {
+export const main = async (input: Options): Promise<void> => {
+  const options = input.alignNodeTypes ? await alignNodeTypes(input) : input
   logger.debug(`options=${JSON.stringify({
     ...options,
     githubToken: options.githubToken === '' ? '' : '***'

@@ -27,6 +27,7 @@
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
   - [`additionalLabels`](#additionallabels)
+  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -257,6 +258,27 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-node-types"></a>
+
+### `alignNodeTypes`
+
+Limit `@types/node` updates to the Node.js version specified by the project. Enable this independently of `alignTypes` with `--align-node-types` or the following configuration. The default is `false`.
+
+```json
+{
+  "alignNodeTypes": true
+}
+```
+
+The updater uses the first available setting in this order: `.nvmrc`, `.node-version`, then `volta.node` in `package.json`. It ignores `engines.node`.
+
+|Node.js version|Allowed versions of `@types/node`|
+|---|---|
+|`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
+|`22`|`^22.0.0`|
+
+An explicit matching `packageRules.allowedVersions` takes precedence. Without a Node.js setting, updates proceed as usual. An unsupported value such as `lts/*` triggers a warning and skips only `@types/node`. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
 
 <a name="--align-types"></a>
 

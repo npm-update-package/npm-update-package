@@ -28,6 +28,7 @@ import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
 const options: Options = {
+  alignNodeTypes: false,
   alignTypes: true,
   dependencyTypes: [
     DependencyType.Dependencies,

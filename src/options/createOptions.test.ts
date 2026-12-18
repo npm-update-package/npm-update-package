@@ -64,6 +64,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
+    alignNodeTypes: false,
     alignTypes: true,
     additionalLabels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
@@ -102,9 +103,10 @@ await it('uses explicit CLI values before config values and defaults', async (co
 
   const options = await createOptions(cliOptions, [
     'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
-    '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
+    '--align-node-types', '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
   ], cwd)
 
+  assert.equal(options.alignNodeTypes, true)
   assert.equal(options.alignTypes, false)
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.ignorePackages, ['from-cli'])
