@@ -11,6 +11,7 @@ export const PackageRule = intersection([
   partial({
     alignTypes: boolean,
     allowedVersions: refinement(string, isAllowedVersions),
+    fetchReleaseNotes: boolean,
     groupName: refinement(string, value => value.trim().length > 0)
   })
 ])

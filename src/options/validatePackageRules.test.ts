@@ -4,6 +4,7 @@ import { validatePackageRules } from './validatePackageRules.js'
 
 it('validates package rules and preserves their order', () => {
   const rules = [
+    { matchPackageNames: ['@types/*'], fetchReleaseNotes: false },
     { matchPackageNames: ['express'], alignTypes: false },
     { matchPackageNames: ['*'], allowedVersions: '<6' },
     { matchPackageNames: ['jest', '@jest/types'], groupName: 'Jest' },
@@ -27,7 +28,7 @@ it('rejects invalid name and version patterns', () => {
     assert.throws(() => validatePackageRules([{ matchPackageNames: names, allowedVersions: '1.2.3' }]), /matchPackageNames must contain/)
   }
 
-  assert.throws(() => validatePackageRules([{ matchPackageNames: ['typescript'] }]), /must specify alignTypes, allowedVersions or groupName/)
+  assert.throws(() => validatePackageRules([{ matchPackageNames: ['typescript'] }]), /must specify alignTypes, allowedVersions, fetchReleaseNotes or groupName/)
   for (const allowedVersions of [' ', 'latest']) {
     assert.throws(() => validatePackageRules([{ matchPackageNames: ['@types/node'], allowedVersions }]), /allowedVersions for @types\/node/)
   }
@@ -36,6 +37,15 @@ it('rejects invalid name and version patterns', () => {
 it('rejects non-boolean alignment settings', () => {
   for (const alignTypes of ['false', 0, undefined]) {
     assert.throws(() => validatePackageRules([{ matchPackageNames: ['express'], alignTypes }]), /Invalid packageRules\[0\].alignTypes/)
+  }
+})
+
+it('rejects non-boolean release note settings', () => {
+  for (const fetchReleaseNotes of ['false', 0, undefined]) {
+    assert.throws(
+      () => validatePackageRules([{ matchPackageNames: ['express'], fetchReleaseNotes }]),
+      /Invalid packageRules\[0\].fetchReleaseNotes/
+    )
   }
 })
 

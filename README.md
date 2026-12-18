@@ -43,6 +43,7 @@
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.fetchReleaseNotes`](#packagerulesfetchreleasenotes)
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
@@ -647,7 +648,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-Control type alignment, version constraints, and pull request grouping for specific packages.
+Control type alignment, version constraints, release notes, and pull request grouping for specific packages.
 
 |Item|Value|
 |---|---|
@@ -655,13 +656,14 @@ Control type alignment, version constraints, and pull request grouping for speci
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowedVersions`, or `groupName`.
+Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowedVersions`, `fetchReleaseNotes`, or `groupName`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether the runtime and type packages share a major and minor version.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
+|[`fetchReleaseNotes`](#packagerulesfetchreleasenotes)|boolean|Controls whether to fetch release notes for each matching package.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
 
 When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
@@ -751,6 +753,20 @@ To select versions independently and keep both updates in one pull request, list
 |SemVer range|`"^22.0.0"`|Compatible updates within major version `22`.|
 |Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
 |Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
+
+#### `packageRules.fetchReleaseNotes`
+
+For each package, the last matching rule that sets `fetchReleaseNotes` takes precedence. Otherwise the package inherits the top-level [`fetchReleaseNotes`](#fetchreleasenotes) setting. You can disable fetching globally and set it to `true` for selected packages. Only packages with GitHub repositories are eligible.
+
+This example skips release notes for `@types/*`. When a pull request updates both `express` and `@types/express`, the updater still fetches release notes for `express` and shows the old and new versions and diff links for both packages.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/*"], "fetchReleaseNotes": false }
+  ]
+}
+```
 
 #### `packageRules.groupName`
 

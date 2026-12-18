@@ -43,6 +43,7 @@
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.fetchReleaseNotes`](#packagerulesfetchreleasenotes)
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
@@ -646,7 +647,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-パッケージごとに型定義との同期、更新先のバージョン制限、プルリクエストのグループ化を設定できます。
+パッケージごとに型定義との同期、更新先のバージョン制限、リリースノートの取得、プルリクエストのグループ化を設定できます。
 
 |項目|値|
 |---|---|
@@ -654,13 +655,14 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには `matchPackageNames` と、`alignTypes`、`allowedVersions`、`groupName` のうち少なくとも1つが必要です。
+各ルールには `matchPackageNames` と、`alignTypes`、`allowedVersions`、`fetchReleaseNotes`、`groupName` のうち少なくとも1つが必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|本体と型定義のメジャー・マイナーを揃えるかどうかを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
+|[`fetchReleaseNotes`](#packagerulesfetchreleasenotes)|boolean|リリースノートを取得するかどうかを指定します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
 
 同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
@@ -750,6 +752,20 @@ npx npm-update-package \
 |SemVer の範囲|`"^22.0.0"`|メジャーバージョン `22` の互換更新。|
 |正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
 |否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
+
+#### `packageRules.fetchReleaseNotes`
+
+パッケージごとに、一致するルールのうち最後に `fetchReleaseNotes` を指定したルールの値を使います。指定がなければトップレベルの [`fetchReleaseNotes`](#fetchreleasenotes) を引き継ぎます。全体で無効にして、特定のパッケージだけ `true` にすることもできます。取得対象は GitHub にリポジトリがあるパッケージに限ります。
+
+次の例では、`@types/*` のリリースノートの取得を省きます。`express` と `@types/express` を同じプルリクエストで更新する場合も、`express` のリリースノートは引き続き取得し、両方の更新前後のバージョンと差分リンクを表示します。
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/*"], "fetchReleaseNotes": false }
+  ]
+}
+```
 
 #### `packageRules.groupName`
 

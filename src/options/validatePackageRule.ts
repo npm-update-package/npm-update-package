@@ -1,6 +1,20 @@
 import { PackageRule, type PackageRuleConfig } from './PackageRules.js'
 
 /**
+ * Checks a boolean package setting without coercing strings or numbers.
+ * @param value - The raw setting.
+ * @param field - The indexed configuration path.
+ * @returns The validated boolean.
+ * @throws The setting is not a boolean.
+ */
+const validateBoolean = (value: unknown, field: string) => {
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`Invalid ${field}. Expected a boolean.`)
+  }
+  return value
+}
+
+/**
  * Validates one package rule and identifies invalid fields by rule position.
  * @param rule - The raw rule from the configuration or CLI argument.
  * @param index - The zero-based position of the rule in its array.
@@ -24,16 +38,16 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
   }
   const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
   if ('alignTypes' in rule) {
-    if (!actionFields.props.alignTypes.is(rule.alignTypes)) {
-      throw new Error(`Invalid ${position}.alignTypes. Expected a boolean.`)
-    }
-    config.alignTypes = rule.alignTypes
+    config.alignTypes = validateBoolean(rule.alignTypes, `${position}.alignTypes`)
   }
   if ('allowedVersions' in rule) {
     if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
       throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
     }
     config.allowedVersions = rule.allowedVersions
+  }
+  if ('fetchReleaseNotes' in rule) {
+    config.fetchReleaseNotes = validateBoolean(rule.fetchReleaseNotes, `${position}.fetchReleaseNotes`)
   }
   if ('groupName' in rule) {
     if (!actionFields.props.groupName.is(rule.groupName)) {
@@ -42,7 +56,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     config.groupName = rule.groupName
   }
   if (Object.keys(actionFields.props).every(key => !Object.hasOwn(config, key))) {
-    throw new Error(`${position} must specify alignTypes, allowedVersions or groupName.`)
+    throw new Error(`${position} must specify alignTypes, allowedVersions, fetchReleaseNotes or groupName.`)
   }
   return config
 }
