@@ -719,18 +719,19 @@ Packages with available updates and the same `groupName` share one commit and pu
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
-This example groups Jest with related packages and gives `jest` its own version constraint.
+This example limits `jest` to version 30 and groups its updates with `@jest/types`.
 
 ```json
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest", "@jest/types"],
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30",
       "groupName": "Jest"
     },
     {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30"
+      "matchPackageNames": ["@jest/types"],
+      "groupName": "Jest"
     }
   ]
 }

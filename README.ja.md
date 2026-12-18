@@ -718,18 +718,19 @@ npx npm-update-package \
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
 
-次の例では、Jest と関連パッケージの更新を同じ PR にまとめます。`jest` のバージョン制限は別のルールで指定しています。
+次の例では、`jest` の更新先をバージョン 30 系に制限し、`@jest/types` の更新と同じ PR にまとめます。
 
 ```json
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest", "@jest/types"],
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30",
       "groupName": "Jest"
     },
     {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30"
+      "matchPackageNames": ["@jest/types"],
+      "groupName": "Jest"
     }
   ]
 }
