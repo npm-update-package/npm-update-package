@@ -598,21 +598,6 @@ npx npm-update-package \
   --ignore-deps @types/jest jest
 ```
 
-**Renovate での同等の設定**
-
-Renovate では、次のパッケージルールでも上記と同じ2つのパッケージを除外できます。npm-update-package は `packageRules.enabled` に対応していないため、上記の `ignoreDeps` を使ってください。
-
-```json
-{
-  "packageRules": [
-    {
-      "matchPackageNames": ["@types/jest", "jest"],
-      "enabled": false
-    }
-  ]
-}
-```
-
 <a name="--log-level"></a>
 
 ### `logLevel`
