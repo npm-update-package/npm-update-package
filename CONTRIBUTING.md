@@ -4,11 +4,15 @@
 
 ## Development
 
-Use the Node.js version pinned in `.nvmrc`.
+Use the Node.js version pinned in `.nvmrc`. The commands below install the npm version pinned in `package.json` (`packageManager`) in a temporary directory and put it first on the current shell’s PATH, just as CI does.
 
 Install dependencies from the lockfile, then run lint, tests, and build.
 
 ```sh
+npm_prefix="$(mktemp -d)"
+npm install --global --prefix "$npm_prefix" "$(node -p 'require("./package.json").packageManager')"
+export PATH="$npm_prefix/bin:$PATH"
+npm --version
 npm ci
 npm run release:check
 ```
@@ -94,6 +98,10 @@ Update `master` after the pull request is merged. Install the locked dependencie
 ```sh
 git switch master
 git pull --ff-only
+npm_prefix="$(mktemp -d)"
+npm install --global --prefix "$npm_prefix" "$(node -p 'require("./package.json").packageManager')"
+export PATH="$npm_prefix/bin:$PATH"
+npm --version
 npm ci
 npm run release:check
 npm publish

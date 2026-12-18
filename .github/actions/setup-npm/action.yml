@@ -1,0 +1,14 @@
+name: Set up npm
+description: Install the npm version pinned in package.json and restore dependencies
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        npm_prefix="$(mktemp -d)"
+        npm install --global --prefix "$npm_prefix" "$(node -p 'require("./package.json").packageManager')"
+        echo "$npm_prefix/bin" >> "$GITHUB_PATH"
+    - shell: bash
+      run: |
+        npm --version
+        npm ci
