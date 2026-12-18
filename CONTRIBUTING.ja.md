@@ -4,11 +4,15 @@
 
 ## 開発方法
 
-開発には `.nvmrc` で指定された Node.js を使用します。
+開発には `.nvmrc` で指定された Node.js を使用します。以下のコマンドは、`package.json` の `packageManager` で指定した npm を一時ディレクトリにインストールし、現在のシェルで CI と同じバージョンを使用します。
 
 ロックファイルに従って依存関係をインストールし、lint、テスト、ビルドを実行します。
 
 ```sh
+npm_prefix="$(mktemp -d)"
+npm install --global --prefix "$npm_prefix" "$(node -p 'require("./package.json").packageManager')"
+export PATH="$npm_prefix/bin:$PATH"
+npm --version
 npm ci
 npm run release:check
 ```
@@ -94,6 +98,10 @@ git push --set-upstream origin release
 ```sh
 git switch master
 git pull --ff-only
+npm_prefix="$(mktemp -d)"
+npm install --global --prefix "$npm_prefix" "$(node -p 'require("./package.json").packageManager')"
+export PATH="$npm_prefix/bin:$PATH"
+npm --version
 npm ci
 npm run release:check
 npm publish
