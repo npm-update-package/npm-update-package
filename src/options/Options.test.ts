@@ -33,7 +33,7 @@ await describe('isOptions', async () => {
       nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
       prBodyGithubHost: 'github.test',
-      ignorePackages: ['@npm-update-package/example'],
+      ignoreDeps: ['@npm-update-package/example'],
       prBodyNotes: 'test prBodyNotes',
       reviewers: ['npm-update-package-bot']
     }

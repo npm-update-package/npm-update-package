@@ -98,8 +98,8 @@ export const cliOptions: CLIOption[] = [
     required: true
   },
   {
-    name: 'ignore-packages',
-    description: 'Package names to ignore',
+    name: 'ignore-deps',
+    description: 'Dependency names, globs, or regular expressions to ignore',
     type: OptionType.StringArray,
     required: false
   },

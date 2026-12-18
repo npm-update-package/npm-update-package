@@ -12,17 +12,17 @@ import type { PackageVersionRule } from './PackageVersionRule.js'
  * @param pkg - The project manifest before the update.
  * @param dependencyTypes - The dependency sections to inspect, in lookup order.
  * @param rules - The compiled rules in configuration order.
- * @param ignorePackages - Dependency names or patterns to skip before registry lookup.
+ * @param ignoreDeps - Dependency names or patterns to skip before registry lookup.
  * @returns The constrained dependencies to look up in the registry, with duplicate names combined.
  */
 export const collectConstrainedPackages = (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],
   rules: readonly PackageVersionRule[],
-  ignorePackages: readonly string[] | undefined
+  ignoreDeps: readonly string[] | undefined
 ): ConstrainedPackage[] => {
   const packageNames = new Set(dependencyTypes.flatMap(type => Object.keys(pkg[type] ?? {})))
-  const ignored = (ignorePackages ?? []).map(pattern => compileIgnoredPackagePattern(pattern))
+  const ignored = (ignoreDeps ?? []).map(pattern => compileIgnoredPackagePattern(pattern))
   const constrainedPackages: ConstrainedPackage[] = []
   for (const name of packageNames) {
     const rule = findPackageVersionRule(rules, name)

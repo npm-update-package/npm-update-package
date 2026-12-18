@@ -37,7 +37,7 @@
   - [`fetchReleaseNotes`](#fetchreleasenotes)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
-  - [`ignorePackages`](#ignorepackages)
+  - [`ignoreDeps`](#ignoredeps)
   - [`logLevel`](#loglevel)
   - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
@@ -136,7 +136,7 @@ import type { Config } from 'npm-update-package'
 const config: Config = {
   logLevel: 'info',
   // Keep the example package at its current version.
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 
 export default config
@@ -150,7 +150,7 @@ import type { Config } from 'npm-update-package'
 const config: Config = {
   logLevel: 'info',
   // Keep the example package at its current version.
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 
 export = config
@@ -164,7 +164,7 @@ The `.js` filename uses this syntax when `package.json` has `"type": "module"`.
 export default {
   logLevel: 'info',
   // Keep the example package at its current version.
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 ```
 
@@ -176,7 +176,7 @@ In a CommonJS project, you can also save this example as `npm-update-package.con
 module.exports = {
   logLevel: 'info',
   // Keep the example package at its current version.
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 ```
 
@@ -185,7 +185,7 @@ module.exports = {
 ```json
 {
   "logLevel": "info",
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignoreDeps": ["@npm-update-package/example"]
 }
 ```
 
@@ -195,7 +195,7 @@ module.exports = {
 {
   "logLevel": "info",
   // Keep the example package at its current version.
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignoreDeps": ["@npm-update-package/example"]
 }
 ```
 
@@ -205,7 +205,7 @@ module.exports = {
 {
   logLevel: 'info',
   // Keep the example package at its current version.
-  ignorePackages: ['@npm-update-package/example'],
+  ignoreDeps: ['@npm-update-package/example'],
 }
 ```
 
@@ -214,7 +214,7 @@ module.exports = {
 ```yaml
 logLevel: info
 # Keep the example package at its current version.
-ignorePackages:
+ignoreDeps:
   - '@npm-update-package/example'
 ```
 
@@ -223,7 +223,7 @@ ignorePackages:
 ```toml
 logLevel = "info"
 # Keep the example package at its current version.
-ignorePackages = ["@npm-update-package/example"]
+ignoreDeps = ["@npm-update-package/example"]
 ```
 
 <a name="options"></a>
@@ -571,15 +571,15 @@ npx npm-update-package \
   --git-user-name alice
 ```
 
-<a name="--ignore-packages"></a>
+<a name="--ignore-deps"></a>
 
-### `ignorePackages`
+### `ignoreDeps`
 
-Package names to ignore.
+Exclude dependencies from updates. [Renovate’s `ignoreDeps`](https://docs.renovatebot.com/configuration-options/#ignoredeps) accepts only exact package names. npm-update-package also accepts globs such as `@types/*` and regular expressions such as `/^jest-/`.
 
 |Name|Value|
 |---|---|
-|CLI flag|`--ignore-packages`|
+|CLI flag|`--ignore-deps`|
 |type|string[]|
 |required|❌|
 
@@ -587,7 +587,7 @@ Example using the configuration file
 
 ```json
 {
-  "ignorePackages": ["@types/jest", "jest"]
+  "ignoreDeps": ["@types/jest", "jest"]
 }
 ```
 
@@ -596,7 +596,22 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token <github-token> \
-  --ignore-packages @types/jest jest
+  --ignore-deps @types/jest jest
+```
+
+**Equivalent Renovate configuration**
+
+In Renovate, the following package rule excludes the same two packages. npm-update-package does not support `packageRules.enabled`, so use `ignoreDeps` as shown above.
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["@types/jest", "jest"],
+      "enabled": false
+    }
+  ]
+}
 ```
 
 <a name="--log-level"></a>
@@ -741,7 +756,7 @@ When several rules match a package, the last rule that sets `allowedVersions` su
 
 The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
 
-Packages in `ignorePackages` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
+Packages in `ignoreDeps` are skipped, as are packages with no eligible update. Updates that would lower the locked version are skipped. The generated lockfile uses the selected version and `package.json` keeps the usual range format.
 
 Here is an example configuration file.
 
@@ -789,7 +804,7 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 
 #### `packageRules.alignTypes`
 
-The last rule that sets `alignTypes` and matches either name controls the entire pair, including scoped pairs such as `@scope/foo` and `@types/scope__foo`. Otherwise the pair inherits the top-level [`alignTypes`](#aligntypes) setting. You can disable alignment globally and set it to `true` for selected pairs. Dependency section selection and `ignorePackages` still apply.
+The last rule that sets `alignTypes` and matches either name controls the entire pair, including scoped pairs such as `@scope/foo` and `@types/scope__foo`. Otherwise the pair inherits the top-level [`alignTypes`](#aligntypes) setting. You can disable alignment globally and set it to `true` for selected pairs. Dependency section selection and `ignoreDeps` still apply.
 
 This rule matches only `express`, but it disables alignment for both `express` and `@types/express`. The updater selects each version independently and opens separate pull requests when both packages have updates.
 

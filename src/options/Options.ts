@@ -63,7 +63,7 @@ const optionalOptions = {
   assigneesSampleSize: validNumber,
   gitUserEmail: string,
   gitUserName: string,
-  ignorePackages: array(string),
+  ignoreDeps: array(string),
   packageRules: PackageRules,
   prBodyNotes: string,
   reviewers: array(string),

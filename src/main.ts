@@ -115,7 +115,7 @@ export const main = async (input: Options): Promise<void> => {
 
   logger.info(formatResults(results))
 
-  if (options.ignorePackages !== undefined) {
-    logger.info(`Ignored ${options.ignorePackages.length} packages: ${options.ignorePackages.join(',')}`)
+  if (options.ignoreDeps !== undefined) {
+    logger.info(`Ignored ${options.ignoreDeps.length} packages: ${options.ignoreDeps.join(',')}`)
   }
 }

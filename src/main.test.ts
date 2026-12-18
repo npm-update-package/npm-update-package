@@ -200,7 +200,7 @@ await describe('main', async () => {
 
     await main({
       ...options,
-      ignorePackages: ['ignored-package'],
+      ignoreDeps: ['ignored-package'],
       packageRules: [{ matchPackageNames: [created.name], allowedVersions: '<3' }]
     })
 

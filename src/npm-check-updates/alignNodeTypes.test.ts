@@ -81,10 +81,10 @@ await describe('alignNodeTypes', async () => {
     await writeFile(path.join(project, '.node-version'), '22')
     await writeFile(path.join(project, '.nvmrc'), 'lts/*')
     const selected = { ...options, nodeVersionSource: 'nvmrc' } as const
-    const result = await alignNodeTypes({ ...selected, ignorePackages: ['other'] })
-    assert.deepEqual(result.ignorePackages, ['other', '@types/node'])
+    const result = await alignNodeTypes({ ...selected, ignoreDeps: ['other'] })
+    assert.deepEqual(result.ignoreDeps, ['other', '@types/node'])
     assert.equal(warn.mock.callCount(), 1)
-    const ignored = { ...selected, ignorePackages: ['@types/*'] }
+    const ignored = { ...selected, ignoreDeps: ['@types/*'] }
     assert.equal(await alignNodeTypes(ignored), ignored)
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ ...pkg, devDependencies: {} }))
     assert.equal(await alignNodeTypes(selected), selected)

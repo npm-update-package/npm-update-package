@@ -43,7 +43,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'alice',
     '--github-token',
     'TEST_TOKEN',
-    '--ignore-packages',
+    '--ignore-deps',
     '@types/jest',
     'jest',
     '--log-level',
@@ -79,7 +79,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     gitUserEmail: 'alice@example.com',
     gitUserName: 'alice',
     githubToken: 'TEST_TOKEN',
-    ignorePackages: ['@types/jest', 'jest'],
+    ignoreDeps: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
     nodeVersionSource: 'engines',
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
@@ -98,20 +98,20 @@ await it('uses explicit CLI values before config values and defaults', async (co
     alignNodeTypes: true,
     alignTypes: true,
     draftPr: true,
-    ignorePackages: ['from-config'],
+    ignoreDeps: ['from-config'],
     logLevel: 'debug',
     reviewers: ['from-config']
   }))
 
   const options = await createOptions(cliOptions, [
     'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
-    '--align-node-types', 'false', '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
+    '--align-node-types', 'false', '--align-types', 'false', '--draft-pr', 'false', '--ignore-deps', 'from-cli'
   ], cwd)
 
   assert.equal(options.alignNodeTypes, false)
   assert.equal(options.alignTypes, false)
   assert.equal(options.draftPr, false)
-  assert.deepEqual(options.ignorePackages, ['from-cli'])
+  assert.deepEqual(options.ignoreDeps, ['from-cli'])
   assert.equal(options.logLevel, LogLevel.Debug)
   assert.deepEqual(options.reviewers, ['from-config'])
   assert.equal(options.fetchInterval, 1000)

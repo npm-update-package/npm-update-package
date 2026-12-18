@@ -61,7 +61,7 @@ flowchart TD
 
 ### 除外パターンの照合
 
-`ignorePackages` の照合は npm-check-updates の挙動に合わせます。npm-check-updates は除外用の glob に `picomatch` を使っています。パッケージルールを使う更新確認でも、同じ glob とスコープ付きパッケージ名の照合を行い、除外対象を npm レジストリへの問い合わせ前に取り除きます。[除外パターンの照合処理](src/npm-check-updates/compileIgnoredPackagePattern.ts)
+`ignoreDeps` の照合は npm-check-updates の挙動に合わせます。npm-check-updates は除外用の glob に `picomatch` を使っています。パッケージルールを使う更新確認でも、同じ glob とスコープ付きパッケージ名の照合を行い、除外対象を npm レジストリへの問い合わせ前に取り除きます。[除外パターンの照合処理](src/npm-check-updates/compileIgnoredPackagePattern.ts)
 
 ## 新しいバージョンをリリースする
 
