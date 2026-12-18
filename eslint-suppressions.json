@@ -1,9 +1,4 @@
 {
-  "npm-update-package.config.ts": {
-    "sonarjs/todo-tag": {
-      "count": 1
-    }
-  },
   "src/git/parseGitRepository.test.ts": {
     "no-void": {
       "count": 2
