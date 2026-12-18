@@ -62,7 +62,7 @@
 
 ## ✅ Requirements
 
-- Node.js 22, 24, or 26 (tested in CI)
+- Node.js 22 (22.12.0 or later), 24, or 26 (tested in CI)
 - npm
 - `package-lock.json` in the working directory
 - Git

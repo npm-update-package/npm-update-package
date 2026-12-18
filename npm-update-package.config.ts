@@ -13,23 +13,15 @@ const config: Config = {
       allowedVersions: `~${nodeVersion.major}.${nodeVersion.minor}.0`
     },
     {
-      // Version 21 raises the Node.js 22 minimum to 22.12.0.
-      // TODO [engine:node@>=22.12.0]: Review the npm-check-updates cap against all supported Node.js versions.
+      // Update detection tests fail with npm-check-updates 21 and 22.
       matchPackageNames: ['npm-check-updates'],
       allowedVersions: '^20.0.0'
     },
     {
-      // Version 15 raises the Node.js minimum to 22.12.0.
-      // TODO [engine:node@>=22.12.0]: Allow Commander 15 after verifying the upgrade.
-      matchPackageNames: ['commander'],
-      allowedVersions: '<15'
-    },
-    {
-      // jsdom 27.1 raises the Node.js 22 minimum to 22.12.0.
-      // Keep both the runtime and its types below the affected major.
-      // TODO [engine:node@>=22.12.0]: Review the jsdom and @types/jsdom caps together.
+      // jsdom 29 requires Node.js 22.13.0 or later on the 22.x line.
+      // TODO [engine:node@>=22.13.0]: Review the jsdom and @types/jsdom caps together.
       matchPackageNames: ['jsdom', '@types/jsdom'],
-      allowedVersions: '<27',
+      allowedVersions: '<29',
       groupName: 'jsdom'
     },
     {
