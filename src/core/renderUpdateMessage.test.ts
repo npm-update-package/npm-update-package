@@ -15,17 +15,16 @@ await describe('renderUpdateMessage', async () => {
     dependencyType: DependencyType.Dependencies
   }
 
-  await it('uses the package name when only the type definitions change', () => {
-    const types = {
-      name: '@types/react',
+  await it('uses the package name for a single update even within a group', () => {
+    const patch = {
+      ...react,
       currentVersion: parseSemVer('19.2.1'),
       newVersion: parseSemVer('19.2.2'),
-      level: SemVerLevel.Patch,
-      dependencyType: DependencyType.DevDependencies,
-      typeAlignment: { groupName: 'React', unchangedPackage: { name: 'react', version: '19.2.0' } }
+      level: SemVerLevel.Patch
     }
-    assert.equal(renderUpdateMessage({ name: 'React', packages: [types] }),
-      'Update dependency @types/react to v19.2.2')
+    const expected = 'Update dependency react to v19.2.2'
+    assert.equal(renderUpdateMessage(patch), expected)
+    assert.equal(renderUpdateMessage({ name: 'React', packages: [patch] }), expected)
   })
 
   await it('shows the common target and normalizes whitespace in the group name', () => {
