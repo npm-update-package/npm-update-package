@@ -718,7 +718,7 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 
 The last rule that sets `alignTypes` and matches either name controls the entire pair, including scoped pairs such as `@scope/foo` and `@types/scope__foo`. Otherwise the pair inherits the top-level [`alignTypes`](#aligntypes) setting. You can disable alignment globally and set it to `true` for selected pairs. Dependency section selection and `ignorePackages` still apply.
 
-This example updates `express` and `@types/express` independently without grouping them automatically. Each package keeps its own `allowedVersions` and `groupName` settings.
+This rule matches only `express`, but it disables alignment for both `express` and `@types/express`. The updater selects each version independently and opens separate pull requests when both packages have updates.
 
 ```json
 {

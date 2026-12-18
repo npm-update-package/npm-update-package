@@ -717,7 +717,7 @@ npx npm-update-package \
 
 本体と型定義のどちらかに一致するルールのうち、最後に `alignTypes` を指定したルールの値をペア全体に適用します。`@scope/foo` と `@types/scope__foo` も同様です。指定がなければトップレベルの [`alignTypes`](#aligntypes) を引き継ぎます。全体で無効にして、特定のペアだけ `true` で有効にすることもできます。更新対象の依存の種類と `ignorePackages` の指定は引き続き適用されます。
 
-次の例では `express` と `@types/express` の更新先を個別に選び、自動ではグループ化しません。それぞれの `allowedVersions` と `groupName` は有効です。
+次の例では、`express` だけを指定して、`@types/express` との同期を無効にします。更新先のバージョンはパッケージごとに選び、両方に更新がある場合は別々のプルリクエストを作成します。
 
 ```json
 {
