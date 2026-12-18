@@ -4,11 +4,13 @@
 
 ## Development
 
-Use the Node.js version pinned in `.nvmrc`.
+Use the Node.js version pinned in `.nvmrc`. Run `corepack enable npm` once per Node.js installation to route `npm` and `npx` through Corepack. In this repository, Corepack uses the npm version pinned in the `packageManager` field of `package.json`.
 
 Install dependencies from the lockfile, then run lint, tests, and build.
 
 ```sh
+corepack enable npm
+npm --version
 npm ci
 npm run release:check
 ```
@@ -94,6 +96,8 @@ Update `master` after the pull request is merged. Install the locked dependencie
 ```sh
 git switch master
 git pull --ff-only
+corepack enable npm
+npm --version
 npm ci
 npm run release:check
 npm publish
