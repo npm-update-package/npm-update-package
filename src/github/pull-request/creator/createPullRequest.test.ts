@@ -88,6 +88,7 @@ await describe('createPullRequest', async () => {
       assert.match(body, /This PR updates these packages:/)
       assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), packages.map(({ name }) => name))
       if (isGrouped) {
+        assert.equal(extractPullRequestMetadata(body)?.groupName, 'Related dependencies')
         assert.match(body, /## related-package\n\n### Package diffs/)
       }
       assert.deepEqual(attributes, {

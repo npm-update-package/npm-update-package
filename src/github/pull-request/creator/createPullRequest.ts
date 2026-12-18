@@ -44,8 +44,8 @@ export const createPullRequest = async (
     : renderUpdateTemplate(options.prTitle, params.outdatedPackage)
   logger.debug(`title=${title}`)
 
-  const [first, ...rest] = 'group' in params ? params.group.packages : [params.outdatedPackage]
-  const body = await createPullRequestBody(first, options, packageManager, ...rest)
+  const update = 'group' in params ? params.group : params.outdatedPackage
+  const body = await createPullRequestBody(update, options, packageManager)
   logger.debug(`body=${body}`)
 
   const repository = { owner: gitRepo.owner, repo: gitRepo.name }

@@ -4,9 +4,16 @@ import type { PullRequestMetadata } from './PullRequestMetadata.js'
 
 const pkg = createRequirePackageJSON(import.meta.url)('../../../../package.json')
 
-export const createPullRequestMetadata = (outdatedPackages: OutdatedPackage[]): PullRequestMetadata => {
+/**
+ * Builds the metadata used to recognize dependency update pull requests.
+ * @param outdatedPackages - All dependencies updated in the pull request.
+ * @param groupName - The original name of a named update group.
+ * @returns The metadata written to the pull request body.
+ */
+export const createPullRequestMetadata = (outdatedPackages: readonly OutdatedPackage[], groupName?: string): PullRequestMetadata => {
   return {
     version: pkg.version,
+    ...(groupName !== undefined && { groupName }),
     packages: outdatedPackages.map(({
       name,
       currentVersion,
