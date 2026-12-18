@@ -101,8 +101,6 @@ npx npm-update-package@4 --github-token <github-token>
 | React グループで 19.1.0 から 19.2.0 と 19.2.1 へ更新 | `Update React` |
 | React グループで 18.x から 19.2.0 と 20.0.0 へ更新 | `Update React` |
 
-**旧バージョンからの移行** — 既定の文面から `chore(deps):` と更新区分を外し、文面のカスタマイズ機能を廃止しました。設定ファイルから `prTitle` と `commitMessage` を、実行コマンドから `--pr-title` と `--commit-message` およびそれぞれの値を削除してください。残っていると実行時にエラーになります。タイトルやコミットメッセージを判定に使う CI や自動化ルールも確認してください。
-
 ## 📄 設定ファイル
 
 更新対象の `package.json` と同じディレクトリに `npm-update-package.config` で始まるファイルを1つ置き、そのディレクトリで CLI を実行します。次のファイル形式に対応しています。

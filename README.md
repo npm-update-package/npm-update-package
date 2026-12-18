@@ -101,8 +101,6 @@ Multiple updates use the group name. If every update is a major upgrade to the s
 | React group from 19.1.0 to 19.2.0 and 19.2.1 | `Update React` |
 | React group from 18.x to 19.2.0 and 20.0.0 | `Update React` |
 
-**Migration from earlier versions** — Messages no longer include the `chore(deps):` prefix or update level. Custom templates are no longer supported. Remove `prTitle` and `commitMessage` from your configuration file and remove `--pr-title` and `--commit-message` along with their values from your commands. Leaving these options in place causes an error. Check any CI or automation rules that match titles or commit messages.
-
 ## 📄 Configuration file
 
 Place an `npm-update-package.config` file next to the `package.json` that you want to update and run the CLI from that directory. Use one configuration file in any of the following formats.
