@@ -1,4 +1,4 @@
-import { array, intersection, partial, refinement, string, type, type TypeOf } from 'io-ts'
+import { array, boolean, intersection, partial, refinement, string, type, type TypeOf } from 'io-ts'
 import { isAllowedVersions } from './isAllowedVersions.js'
 import { isPackageNamePatterns } from './isPackageNamePatterns.js'
 
@@ -9,6 +9,7 @@ const PackageNamePatterns = refinement(array(string), isPackageNamePatterns)
 export const PackageRule = intersection([
   type({ matchPackageNames: PackageNamePatterns }),
   partial({
+    alignTypes: boolean,
     allowedVersions: refinement(string, isAllowedVersions),
     groupName: refinement(string, value => value.trim().length > 0)
   })

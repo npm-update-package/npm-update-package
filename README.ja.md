@@ -26,6 +26,7 @@
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
   - [`additionalLabels`](#additionallabels)
+  - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`commitMessage`](#commitmessage)
@@ -42,6 +43,7 @@
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
+    - [`packageRules.alignTypes`](#packagerulesaligntypes)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -241,6 +243,24 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-types"></a>
+
+### `alignTypes`
+
+直接依存に指定した npm パッケージと、その DefinitelyTyped 型定義のメジャー・マイナーを揃えます。たとえば、`foo` と `@types/foo`、`@scope/foo` と `@types/scope__foo` が対象です。両方が更新対象に含まれ、SemVer で宣言されている場合に適用します。
+
+|項目|値|
+|---|---|
+|CLI 引数|`--align-types`|
+|型|boolean|
+|既定値|`true`|
+
+両方が使用できる最新のメジャー・マイナーを選び、パッチはそれぞれ選びます。新しい系列に対応する型定義がまだない場合は、その系列への更新を見送ります。片方の更新で一致を保てる場合は、そのパッケージのみ更新します。既存のバージョン制限と公開条件も適用します。
+
+既定のグループ名には本体のパッケージ名を使います。片方に `groupName` があればその名前を使います。両方に異なるグループ名を明示した場合は、そのペアをスキップして理由をログに出します。
+
+全体で無効にするには設定ファイルに `"alignTypes": false` を指定するか、CLI で `--align-types false` を渡します。個別に除外するには [`packageRules.alignTypes`](#packagerulesaligntypes) を使います。
 
 <a name="--assignees"></a>
 
@@ -645,15 +665,16 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには `matchPackageNames` と、`allowedVersions` または `groupName` の少なくとも一方が必要です。
+各ルールには `matchPackageNames` と、`allowedVersions`、`groupName`、`alignTypes` のうち少なくとも1つが必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
+|[`alignTypes`](#packagerulesaligntypes)|真偽値|一致した型定義パッケージのバージョンを本体と揃えるかを指定します。|
 
-同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
+同じパッケージに複数のルールが一致した場合は、設定項目ごとに最後に指定したルールの値を使います。
 
 現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
 
@@ -718,6 +739,18 @@ npx npm-update-package \
 同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
+
+#### `packageRules.alignTypes`
+
+`@types/foo` のような型定義パッケージに一致するルールで `alignTypes: false` を指定すると、そのペアの更新先を個別に選べます。トップレベルの [`alignTypes`](#aligntypes) が有効なら、後続のルールで `true` に戻せます。
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/foo"], "alignTypes": false }
+  ]
+}
+```
 
 <a name="--pr-body-github-host"></a>
 

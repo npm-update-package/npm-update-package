@@ -68,6 +68,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
+    alignTypes: true,
     additionalLabels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
     assigneesSampleSize: 1,
@@ -98,6 +99,7 @@ await it('uses explicit CLI values before config values and defaults', async (co
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({
+    alignTypes: true,
     draftPr: true,
     ignorePackages: ['from-config'],
     logLevel: 'debug',
@@ -106,9 +108,10 @@ await it('uses explicit CLI values before config values and defaults', async (co
 
   const options = await createOptions(cliOptions, [
     'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
-    '--draft-pr', 'false', '--ignore-packages', 'from-cli'
+    '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
   ], cwd)
 
+  assert.equal(options.alignTypes, false)
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.ignorePackages, ['from-cli'])
   assert.equal(options.logLevel, LogLevel.Debug)

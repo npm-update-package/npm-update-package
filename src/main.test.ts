@@ -26,6 +26,7 @@ import { SemVerLevel } from './semver/SemVerLevel.js'
 import type { runCommand } from './terminal/runCommand.js'
 
 const options: Options = {
+  alignTypes: true,
   commitMessage: 'Update {{{packageName}}}',
   dependencyTypes: [DependencyType.Dependencies],
   draftPr: false,

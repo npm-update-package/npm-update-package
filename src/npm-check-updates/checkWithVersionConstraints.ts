@@ -9,15 +9,20 @@ import { runWithVersions } from './runWithVersions.js'
 /**
  * Checks dependencies with package rules and combines the results with ordinary updates.
  * @param parameters - The manifest, selected dependency sections, ignored names, run options, and compiled rules.
+ * @param excludedPackages - Packages handled by type alignment.
  * @returns The ordinary update candidates followed by the candidates selected under package rules.
  */
-export const checkWithVersionConstraints = async (parameters: CheckWithVersionConstraintsOptions): Promise<OutdatedPackage[]> => {
+export const checkWithVersionConstraints = async (
+  parameters: CheckWithVersionConstraintsOptions,
+  excludedPackages: ReadonlySet<string>
+): Promise<OutdatedPackage[]> => {
   const { pkg, dependencyTypes, ignorePackages, options, rules } = parameters
   const constrainedPackages = collectConstrainedPackages(pkg, dependencyTypes, rules, ignorePackages)
+    .filter(({ name }) => !excludedPackages.has(name))
 
   const unconstrained = await runNpmCheckUpdates(pkg, dependencyTypes, {
     ...options,
-    filter: name => findPackageVersionRule(rules, name) === undefined
+    filter: name => !excludedPackages.has(name) && findPackageVersionRule(rules, name) === undefined
   })
   if (constrainedPackages.length === 0) {
     return unconstrained

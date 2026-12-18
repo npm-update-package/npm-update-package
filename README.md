@@ -26,6 +26,7 @@
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
   - [`additionalLabels`](#additionallabels)
+  - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`commitMessage`](#commitmessage)
@@ -42,6 +43,7 @@
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
+    - [`packageRules.alignTypes`](#packagerulesaligntypes)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -241,6 +243,24 @@ npx npm-update-package \
   --github-token <github-token> \
   --additional-labels bot dependencies
 ```
+
+<a name="--align-types"></a>
+
+### `alignTypes`
+
+Keep the major and minor versions of directly declared npm dependencies and their DefinitelyTyped packages aligned. For example, `foo` pairs with `@types/foo`, and `@scope/foo` pairs with `@types/scope__foo`. Both packages must be selected for updates and use SemVer declarations.
+
+|Name|Value|
+|---|---|
+|CLI flag|`--align-types`|
+|Type|boolean|
+|Default|`true`|
+
+The updater selects the newest major and minor that both packages can use and picks patch versions independently. It waits for a matching release before proposing an update to a new minor series. If the pair can stay aligned by updating only one package, the pull request changes only that package. The existing version constraints and release eligibility checks still apply.
+
+Paired updates use the runtime package name as their pull request group by default. A `groupName` set for either package overrides that name. If both packages have different explicit group names, the updater skips the pair and logs the conflict.
+
+Set `"alignTypes": false` in the configuration file or pass `--align-types false` to disable alignment. Use [`packageRules.alignTypes`](#packagerulesaligntypes) to exclude a specific pair.
 
 <a name="--assignees"></a>
 
@@ -646,15 +666,16 @@ Restrict update versions for specific packages or group their updates into one p
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires `matchPackageNames` and at least one of `allowedVersions` or `groupName`.
+Each rule requires `matchPackageNames` and at least one of `allowedVersions`, `groupName`, or `alignTypes`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
+|[`alignTypes`](#packagerulesaligntypes)|Boolean|Controls version alignment for matched type definition packages.|
 
-When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
+When several rules match a package, each setting uses the last rule that sets it.
 
 The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
 
@@ -719,6 +740,18 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
+
+#### `packageRules.alignTypes`
+
+Match the type definition package, such as `@types/foo`, and set `alignTypes` to `false` to let the pair update independently. A later rule can set it back to `true` when the top-level [`alignTypes`](#aligntypes) option is enabled.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/foo"], "alignTypes": false }
+  ]
+}
+```
 
 <a name="--pr-body-github-host"></a>
 

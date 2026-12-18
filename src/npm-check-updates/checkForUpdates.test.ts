@@ -28,6 +28,7 @@ import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 
 const options: Options = {
+  alignTypes: true,
   commitMessage: 'Update {{{packageName}}}',
   dependencyTypes: [
     DependencyType.Dependencies,

@@ -19,6 +19,7 @@ import { PackageRules } from './PackageRules.js'
 const validNumber = refinement(number, value => !Number.isNaN(value))
 
 const defaultedOptions = {
+  alignTypes: boolean,
   commitMessage: string,
   dependencyTypes: array(union([
     literal(DependencyType.Dependencies),
