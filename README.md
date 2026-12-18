@@ -365,6 +365,8 @@ Dependency types to be updated.
 |required|❌|
 |default|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
 
+If you set `dependencyTypes` to `[]` in the configuration file, npm-update-package checks and updates only `dependencies`, `devDependencies`, and `optionalDependencies`. Omit the option to use all five default sections.
+
 Allowed values:
 
 |Value|Description|
