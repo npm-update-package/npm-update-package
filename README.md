@@ -666,22 +666,23 @@ Here is an example configuration file.
 {
   "packageRules": [
     {
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30",
+      "groupName": "Jest"
+    },
+    {
       "matchPackageNames": ["typescript"],
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@types/*"],
-      "allowedVersions": "<24"
-    },
-    {
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "^22.0.0"
+      "matchPackageNames": ["@jest/types"],
+      "groupName": "Jest"
     }
   ]
 }
 ```
 
-In this example, `@types/node` matches the last two rules, so `^22.0.0` applies. Other packages in the `@types` scope use `<24`.
+The `jest` rule sets both keys, limiting updates to version 30 and adding them to the Jest group. The `typescript` rule only limits versions. The `@jest/types` rule only assigns a group.
 
 The `--package-rules` flag is optional. If supplied, pass a JSON array of rules. CLI rules are appended after the configuration file rules. For example, this flag changes the TypeScript constraint from the file to an exact version for one run.
 
@@ -719,19 +720,18 @@ Packages with available updates and the same `groupName` share one commit and pu
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
-This example limits `jest` to version 30 and groups its updates with `@jest/types`.
+This example groups Jest with related packages and gives `jest` its own version constraint.
 
 ```json
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30",
+      "matchPackageNames": ["jest", "@jest/types"],
       "groupName": "Jest"
     },
     {
-      "matchPackageNames": ["@jest/types"],
-      "groupName": "Jest"
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30"
     }
   ]
 }

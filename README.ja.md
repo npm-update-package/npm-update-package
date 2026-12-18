@@ -665,22 +665,23 @@ npx npm-update-package \
 {
   "packageRules": [
     {
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30",
+      "groupName": "Jest"
+    },
+    {
       "matchPackageNames": ["typescript"],
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@types/*"],
-      "allowedVersions": "<24"
-    },
-    {
-      "matchPackageNames": ["@types/node"],
-      "allowedVersions": "^22.0.0"
+      "matchPackageNames": ["@jest/types"],
+      "groupName": "Jest"
     }
   ]
 }
 ```
 
-この例では、`@types/node` は後ろの2つのルールに一致するため、最後の `^22.0.0` が適用されます。それ以外の `@types` スコープのパッケージには `<24` が適用されます。
+`jest` には両方を指定し、更新先をバージョン 30 系に制限して Jest グループに入れます。`typescript` にはバージョン制限だけを、`@jest/types` にはグループ名だけを指定しています。
 
 `--package-rules` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。次の指定では、この実行に限り TypeScript の制限を単一バージョンに変更します。
 
@@ -718,19 +719,18 @@ npx npm-update-package \
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
 
-次の例では、`jest` の更新先をバージョン 30 系に制限し、`@jest/types` の更新と同じ PR にまとめます。
+次の例では、Jest と関連パッケージの更新を同じ PR にまとめます。`jest` のバージョン制限は別のルールで指定しています。
 
 ```json
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30",
+      "matchPackageNames": ["jest", "@jest/types"],
       "groupName": "Jest"
     },
     {
-      "matchPackageNames": ["@jest/types"],
-      "groupName": "Jest"
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30"
     }
   ]
 }
