@@ -88,6 +88,10 @@ Alternatively, you can use a specific version as follows:
 npx npm-update-package@4 --github-token <github-token>
 ```
 
+If the latest release is too recent for npm's `min-release-age` setting, npm-update-package selects the highest eligible update. If no update qualifies, the dependency stays unchanged.
+
+For example, with `min-release-age=7` in `.npmrc` and `1.0.0` installed, npm-update-package selects `1.0.1` (published 15 days ago) and writes it to `package.json` even if `1.1.0` was published yesterday.
+
 ### PR titles and commit messages
 
 A single update uses the package name, even in a group. Major updates show the target major number. Other updates show the full version.
@@ -392,6 +396,8 @@ Dependency types to be updated.
 |type|string[]|
 |required|❌|
 |default|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
+
+If you set `dependencyTypes` to `[]` in the configuration file, npm-update-package checks and updates only `dependencies`, `devDependencies`, and `optionalDependencies`. Omit the option to use all five default sections.
 
 Allowed values:
 

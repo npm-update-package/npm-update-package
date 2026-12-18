@@ -6,6 +6,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
 import nock from 'nock'
+import { mockNpmCheckUpdates } from '../../test/mockNpmCheckUpdates.js'
 import { groupOutdatedPackages } from '../core/groupOutdatedPackages.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { cliOptions } from '../options/cliOptions.js'
@@ -42,10 +43,7 @@ const options = await createOptions(cliOptions, [
   '--ignore-packages', 'ignored-package', '--log-level', 'off'
 ], project)
 
-// Load the real run in the test project before mocking it for the update functions.
-const { run: runNcu } = await import('npm-check-updates')
-const run = mock.fn<typeof runNcu>(async () => { throw new Error('unexpected call to npm-check-updates') })
-mock.module('npm-check-updates', { namedExports: { run } })
+const { run, runNcu } = await mockNpmCheckUpdates()
 const runCommandMock = mock.fn<typeof runCommand>()
 mock.module('execa', {
   namedExports: {
@@ -198,10 +196,7 @@ await describe('checking and applying package rules', async () => {
       await writeFile(manifestPath, originalManifest)
     })
     nock.disableNetConnect()
-    nock(registry).get('/unruled-package').reply(200, {
-      'dist-tags': { latest: '1.1.0' },
-      versions: { '1.1.0': { version: '1.1.0' } }
-    })
+    nock(registry).get('/unruled-package/latest').reply(200, { version: '1.1.0' })
     run.mock.mockImplementation(async runOptions => await runNcu({
       ...runOptions,
       registry: runOptions?.registry ?? registry,

@@ -35,7 +35,7 @@
     "lodash": "4.17.23",
     "log4js": "6.9.1",
     "minimatch": "11.0.10",
-    "npm-check-updates": "21.0.3",
+    "npm-check-updates": "23.1.1",
     "parse-github-url": "1.0.4",
     "picomatch": "4.0.7",
     "re2js": "2.11.0",

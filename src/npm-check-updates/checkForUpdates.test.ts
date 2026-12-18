@@ -12,10 +12,10 @@ import {
   after,
   beforeEach,
   describe,
-  it,
-  mock
+  it
 } from 'node:test'
 import nock from 'nock'
+import { mockNpmCheckUpdates } from '../../test/mockNpmCheckUpdates.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { createPullRequestMetadata } from '../github/pull-request/metadata/createPullRequestMetadata.js'
 import { LogLevel } from '../logger/LogLevel.js'
@@ -75,10 +75,7 @@ await writeFile(path.join(project, 'package-lock.json'), '{}')
 await writeFile(path.join(project, '.npmrc'), 'min-release-age=7\n')
 process.chdir(project)
 
-// Load the real run in the test project before mocking it for the update functions.
-const { run: runNcu } = await import('npm-check-updates')
-const run = mock.fn<typeof runNcu>(async () => { throw new Error('unexpected call to npm-check-updates') })
-mock.module('npm-check-updates', { namedExports: { run } })
+const { run, runNcu } = await mockNpmCheckUpdates()
 const { applyUpdate } = await import('./applyUpdate.js')
 const { checkForUpdates } = await import('./checkForUpdates.js')
 
@@ -192,10 +189,7 @@ await describe('checking and applying dependency updates', async () => {
       await writeFile(manifestPath, originalManifest)
     })
     nock.disableNetConnect()
-    nock(registry).persist().get('/peer-package').reply(200, {
-      'dist-tags': { latest: '1.1.0' },
-      versions: { '1.1.0': { version: '1.1.0' } }
-    })
+    nock(registry).persist().get('/peer-package/latest').reply(200, { version: '1.1.0' })
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
     const peerOptions = { ...options, dependencyTypes: [DependencyType.PeerDependencies] }
@@ -231,10 +225,7 @@ await describe('checking and applying dependency updates', async () => {
       await writeFile(manifestPath, originalManifest)
     })
     nock.disableNetConnect()
-    nock(registry).persist().get('/eslint').reply(200, {
-      'dist-tags': { latest: '8.26.0' },
-      versions: { '8.26.0': { version: '8.26.0' } }
-    })
+    nock(registry).persist().get('/eslint/latest').reply(200, { version: '8.26.0' })
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
     const expectedCandidate: OutdatedPackage = {
@@ -252,7 +243,7 @@ await describe('checking and applying dependency updates', async () => {
     assert.deepEqual(updated.peerDependencies, { eslint: '^8.26.0' })
   })
 
-  await it('uses npm-check-updates defaults for an empty dependency selection and keeps candidates without range minima', async (context) => {
+  await it('checks and updates default sections for an empty selection and keeps candidates without range minima', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
@@ -263,7 +254,9 @@ await describe('checking and applying dependency updates', async () => {
         'local-package': 'file:../local-package',
         'empty-range-package': '>2.0.0 <1.0.0'
       },
-      devDependencies: { 'local-package': '^1.0.0' }
+      devDependencies: { 'local-package': '^1.0.0' },
+      optionalDependencies: { 'optional-package': '1.0.0' },
+      peerDependencies: { 'optional-package': '^1.0.0' }
     }))
     context.after(async () => {
       nock.cleanAll()
@@ -271,15 +264,13 @@ await describe('checking and applying dependency updates', async () => {
       await writeFile(manifestPath, originalManifest)
     })
     nock.disableNetConnect()
-    const packument = {
-      'dist-tags': { latest: '3.0.0' },
-      versions: { '3.0.0': { version: '3.0.0' } }
+    for (const name of ['local-package', 'empty-range-package', 'optional-package']) {
+      nock(registry).persist().get(`/${name}/latest`).reply(200, { version: '3.0.0' })
     }
-    nock(registry).get('/local-package').reply(200, packument)
-    nock(registry).get('/empty-range-package').reply(200, packument)
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
-    assert.deepEqual(await checkForUpdates({ ...options, dependencyTypes: [] }), [
+    const candidates = await checkForUpdates({ ...options, dependencyTypes: [] })
+    assert.deepEqual(candidates, [
       {
         name: 'local-package',
         currentVersion: parseSemVer('1.0.0'),
@@ -293,8 +284,21 @@ await describe('checking and applying dependency updates', async () => {
         newVersion: parseSemVer('3.0.0'),
         level: SemVerLevel.Major,
         dependencyType: DependencyType.Dependencies
+      },
+      {
+        name: 'optional-package',
+        currentVersion: parseSemVer('1.0.0'),
+        newVersion: parseSemVer('3.0.0'),
+        level: SemVerLevel.Major,
+        dependencyType: DependencyType.OptionalDependencies
       }
     ])
+    const optional = candidates.find(candidate => candidate.name === 'optional-package')
+    assert.ok(optional !== undefined)
+    assert.deepEqual(await applyUpdate(optional, []), [optional])
+    const updated = await readPackageJson(manifestPath)
+    assert.deepEqual(updated.optionalDependencies, { 'optional-package': '3.0.0' })
+    assert.deepEqual(updated.peerDependencies, { 'optional-package': '^1.0.0' })
   })
 
   await it('continues to exclude deprecated releases and preserves the packageManager field', async (context) => {
@@ -314,6 +318,7 @@ await describe('checking and applying dependency updates', async () => {
       await writeFile(manifestPath, originalManifest)
     })
     nock.disableNetConnect()
+    nock(registry).persist().get('/npm/latest').reply(200, { version: '11.0.0', deprecated: 'Deprecated release' })
     nock(registry).persist().get('/npm').reply(200, {
       'dist-tags': { latest: '11.0.0' },
       versions: {
@@ -344,6 +349,7 @@ await describe('checking and applying dependency updates', async () => {
       version: '1.0.0',
       dependencies: {
         'recent-package': '1.0.0',
+        'blocked-package': '1.0.0',
         'mature-package': '1.0.0'
       }
     }
@@ -357,7 +363,12 @@ await describe('checking and applying dependency updates', async () => {
     const day = 24 * 60 * 60 * 1000
     const now = Date.now()
     const scope = nock(registry).persist()
-    for (const [name, daysAgo] of [['recent-package', 1], ['mature-package', 8]] as const) {
+    const releases = [
+      { name: 'recent-package', patchDays: 15, minorDays: 1 },
+      { name: 'blocked-package', patchDays: 3, minorDays: 1 },
+      { name: 'mature-package', patchDays: 15, minorDays: 8 }
+    ]
+    for (const { name, patchDays, minorDays } of releases) {
       scope.get(`/${name}`).reply(200, {
         'dist-tags': { latest: '1.1.0' },
         versions: {
@@ -367,8 +378,8 @@ await describe('checking and applying dependency updates', async () => {
         },
         time: {
           '1.0.0': new Date(now - 30 * day).toISOString(),
-          '1.0.1': new Date(now - 15 * day).toISOString(),
-          '1.1.0': new Date(now - daysAgo * day).toISOString()
+          '1.0.1': new Date(now - patchDays * day).toISOString(),
+          '1.1.0': new Date(now - minorDays * day).toISOString()
         }
       })
     }
@@ -376,16 +387,20 @@ await describe('checking and applying dependency updates', async () => {
 
     const updates = await checkForUpdates(options)
     assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
+      ['recent-package', '1.0.1'],
       ['mature-package', '1.1.0']
     ])
-    const [update] = updates
-    assert.ok(update !== undefined)
-    assert.deepEqual(await applyUpdate({ ...update, name: 'recent-package' }, options.dependencyTypes), [])
-    assert.deepEqual(await applyUpdate(update, options.dependencyTypes), [update])
+    const latest = updates.find(update => update.name === 'mature-package')
+    assert.ok(latest !== undefined)
+    assert.deepEqual(await applyUpdate({ ...latest, name: 'blocked-package' }, options.dependencyTypes), [])
+    for (const update of updates) {
+      assert.deepEqual(await applyUpdate(update, options.dependencyTypes), [update])
+    }
     assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
       ...manifest,
       dependencies: {
         ...manifest.dependencies,
+        'recent-package': '1.0.1',
         'mature-package': '1.1.0'
       }
     })

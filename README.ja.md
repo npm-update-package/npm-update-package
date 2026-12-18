@@ -88,6 +88,10 @@ npx npm-update-package --github-token <github-token>
 npx npm-update-package@4 --github-token <github-token>
 ```
 
+最新版が npm の `min-release-age` で指定した日数を満たさない場合は、条件を満たす更新候補のうち最も新しいバージョンを選びます。条件を満たす更新候補がなければ、その依存関係の更新を見送ります。
+
+たとえば、`.npmrc` に `min-release-age=7` を設定し、現在のバージョンが `1.0.0` の場合、昨日公開された `1.1.0` は対象外です。15日前に公開された `1.0.1` を更新候補に選び、`package.json` に書き込みます。
+
 ### PR タイトルとコミットメッセージ
 
 更新が1件なら、グループ内でもパッケージ名を表示します。メジャー更新では更新先のメジャー番号を、それ以外では完全なバージョンを表示します。
@@ -392,6 +396,8 @@ npx npm-update-package \
 |型|string[]|
 |必須|❌|
 |既定値|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
+
+設定ファイルで `dependencyTypes` に `[]` を指定すると、更新の検出と書き込みの対象は `dependencies`、`devDependencies`、`optionalDependencies` の3種類になります。既定の5種類すべてを対象にする場合は、この設定を省略します。
 
 指定できる値は次のとおりです。
 
