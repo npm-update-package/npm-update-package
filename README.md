@@ -716,7 +716,7 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 
 #### `packageRules.groupName`
 
-Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. Branch names use the group name and a hash of the selected updates, such as `npm-update-package/groups/grouped-npm-dependencies/<hash>`.
+Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. The default branch name is based on the group name, such as `npm-update-package/groups/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
