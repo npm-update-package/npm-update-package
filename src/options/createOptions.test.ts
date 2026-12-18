@@ -64,7 +64,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
-    alignNodeTypes: true,
+    alignNodeTypes: false,
     alignTypes: true,
     additionalLabels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
@@ -95,6 +95,7 @@ await it('uses explicit CLI values before config values and defaults', async (co
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({
+    alignNodeTypes: true,
     alignTypes: true,
     draftPr: true,
     ignorePackages: ['from-config'],
@@ -117,10 +118,10 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.equal(options.githubToken, 'TEST_TOKEN')
 })
 
-await it('allows the config to disable Node type alignment and the CLI to re-enable it', async context => {
+await it('keeps Node type alignment disabled until explicitly enabled even when a source is set', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
-  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"alignNodeTypes":false,"nodeVersionSource":"volta"}')
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"nodeVersionSource":"volta"}')
   const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
   const configured = await createOptions(cliOptions, argv, cwd)
   const overridden = await createOptions(cliOptions, [...argv, '--align-node-types', '--node-version-source', 'node-version'], cwd)

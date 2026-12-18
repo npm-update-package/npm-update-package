@@ -268,13 +268,13 @@ npx npm-update-package \
 
 ### `alignNodeTypes`
 
-プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `true` です。`alignTypes` とは独立して設定できます。以下の例では無効にしています。
+プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して設定できます。以下の例では有効にしています。
 
 設定ファイルでの指定例です。
 
 ```json
 {
-  "alignNodeTypes": false
+  "alignNodeTypes": true
 }
 ```
 
@@ -283,10 +283,10 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
-  --align-node-types false
+  --align-node-types
 ```
 
-既定では `package.json` の `engines.node` が許容する最低バージョンに合わせます。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
+有効にすると、既定では `package.json` の `engines.node` が許容する最低バージョンに合わせます。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
 
 |Node.js の指定|`@types/node` の更新範囲|
 |---|---|
@@ -658,6 +658,7 @@ npx npm-update-package \
 
 ```json
 {
+  "alignNodeTypes": true,
   "nodeVersionSource": "nvmrc"
 }
 ```
@@ -667,6 +668,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
+  --align-node-types \
   --node-version-source nvmrc
 ```
 

@@ -268,13 +268,13 @@ npx npm-update-package \
 
 ### `alignNodeTypes`
 
-Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `true` and works independently of `alignTypes`. The examples below show how to disable it.
+Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `false` and works independently of `alignTypes`. The examples below show how to enable it.
 
 Example using the configuration file
 
 ```json
 {
-  "alignNodeTypes": false
+  "alignNodeTypes": true
 }
 ```
 
@@ -283,10 +283,10 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
-  --align-node-types false
+  --align-node-types
 ```
 
-By default, the updater uses the lowest Node.js version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
+When enabled, the updater defaults to the lowest Node.js version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
 
 |Node.js version|Allowed versions of `@types/node`|
 |---|---|
@@ -659,6 +659,7 @@ Example using the configuration file
 
 ```json
 {
+  "alignNodeTypes": true,
   "nodeVersionSource": "nvmrc"
 }
 ```
@@ -668,6 +669,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
+  --align-node-types \
   --node-version-source nvmrc
 ```
 

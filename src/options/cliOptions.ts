@@ -17,7 +17,7 @@ export const cliOptions: CLIOption[] = [
     description: 'Match @types/node to the Node.js version selected by --node-version-source',
     type: OptionType.Boolean,
     required: false,
-    default: true
+    default: false
   },
   {
     name: 'align-types',
