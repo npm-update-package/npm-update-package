@@ -13,9 +13,9 @@ const config: Config = {
       allowedVersions: `~${nodeVersion.major}.${nodeVersion.minor}.0`
     },
     {
-      // Stay on 21.x until release age handling is verified with 22.x (#2486).
+      // Stay on 22.x until update detection is verified with 23.x (#2487).
       matchPackageNames: ['npm-check-updates'],
-      allowedVersions: '^21.0.0'
+      allowedVersions: '^22.0.0'
     }
   ]
 }
