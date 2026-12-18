@@ -575,7 +575,7 @@ npx npm-update-package \
 
 ### `ignoreDeps`
 
-Exclude dependencies from updates. [Renovate’s `ignoreDeps`](https://docs.renovatebot.com/configuration-options/#ignoredeps) accepts only exact package names. npm-update-package also accepts globs such as `@types/*` and regular expressions such as `/^jest-/`.
+Specify exact package names, globs such as `@types/*`, or regular expressions such as `/^jest-/` to exclude dependencies from updates.
 
 |Name|Value|
 |---|---|

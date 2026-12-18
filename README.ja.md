@@ -574,7 +574,7 @@ npx npm-update-package \
 
 ### `ignoreDeps`
 
-更新対象から除外する依存パッケージを指定します。[Renovate の `ignoreDeps`](https://docs.renovatebot.com/configuration-options/#ignoredeps) はパッケージ名の完全一致のみを扱います。npm-update-package では glob（`@types/*`）や正規表現（`/^jest-/`）も指定できます。
+更新対象から除外する依存パッケージを、パッケージ名の完全一致、glob（`@types/*`）、正規表現（`/^jest-/`）で指定します。
 
 |項目|値|
 |---|---|
