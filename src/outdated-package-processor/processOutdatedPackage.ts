@@ -1,9 +1,11 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { createBranchName } from '../git/createBranchName.js'
+import { selectUpdateBranchName } from '../git/selectUpdateBranchName.js'
 import type { Branch, PullRequest } from '../github/GitHub.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { findSupersededPullRequests } from '../github/pull-request/finder/findSupersededPullRequests.js'
+import { hasMatchingUpdatePullRequest } from '../github/pull-request/finder/hasMatchingUpdatePullRequest.js'
 import { logger } from '../logger/logger.js'
 import {
   createDependencyPullRequest,
@@ -22,19 +24,22 @@ export interface ProcessOutdatedPackageDependencies extends CreateDependencyPull
  * @param outdatedPackage - The dependency update to process.
  * @param strategy - How to handle open pull requests for the dependency.
  * @param dependencies - The operations used to find, create, and close dependency pull requests.
+ * @param createdBranches - The update branches created earlier in the same run.
  * @returns The outcome for the dependency update.
  */
 export const processOutdatedPackage = async (
   outdatedPackage: OutdatedPackage,
   strategy: OutdatedPullRequestStrategy,
-  dependencies: ProcessOutdatedPackageDependencies
+  dependencies: ProcessOutdatedPackageDependencies,
+  createdBranches = new Set<string>()
 ): Promise<OutdatedPackageResult> => {
   const { branches, pullRequests, closePullRequests } = dependencies
-  const branchName = createBranchName(outdatedPackage)
+  const occupied = new Set([...branches.map(({ name }) => name), ...createdBranches])
+  const branchName = selectUpdateBranchName(occupied, createBranchName(outdatedPackage), createBranchName(outdatedPackage, true))
   logger.trace(`branchName=${branchName}`)
 
-  if (branches.some(({ name }) => name === branchName)) {
-    logger.info(`Skip ${outdatedPackage.name} because ${branchName} branch already exists on remote.`)
+  if (branchName === undefined || hasMatchingUpdatePullRequest(pullRequests, [outdatedPackage])) {
+    logger.info(`Skip ${outdatedPackage.name} because its update is already tracked or its branch is occupied.`)
     return { status: 'skipped', outdatedPackage }
   }
 
@@ -54,5 +59,9 @@ export const processOutdatedPackage = async (
       await closePullRequests(matchingPullRequests)
     }
     : undefined
-  return await createDependencyPullRequest(dependencies, outdatedPackage, branchName, afterCreate)
+  const result = await createDependencyPullRequest(dependencies, outdatedPackage, branchName, afterCreate)
+  if (result.status === 'created') {
+    createdBranches.add(branchName)
+  }
+  return result
 }
