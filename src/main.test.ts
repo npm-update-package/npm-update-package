@@ -220,9 +220,14 @@ await describe('main', async () => {
     }]])
     assert.deepEqual(info.mock.calls.slice(-2).map(call => call.arguments), [
       [`Processed 3 packages:
-- 1 packages: created (created-package)
-- 1 packages: skipped: (skipped-package)
-- 1 packages: failed: (failed-package)`],
+
+Package          Current  Target  Status
+---------------  -------  ------  -------
+skipped-package  1.0.0    2.0.0   skipped
+failed-package   1.0.0    2.0.0   failed
+created-package  1.0.0    2.0.0   created
+
+Created: 1, Skipped: 1, Failed: 1`],
       ['Ignored 1 packages: ignored-package']
     ])
   })
@@ -295,8 +300,17 @@ await describe('main', async () => {
         { matchPackageNames: packages, groupName: 'Related dependencies' }
       ]
     }
+    const info = mock.method(logger, 'info')
     await main(groupOptions)
 
+    assert.deepEqual(info.mock.calls.at(-1)?.arguments, [`Processed 2 packages:
+
+Package          Current  Target  Status
+---------------  -------  ------  -------
+skipped-package  1.0.0    2.0.0   created
+created-package  1.0.0    2.0.0   created
+
+Created: 2, Skipped: 0, Failed: 0`])
     assert.equal(create.mock.callCount(), 1)
     const request = create.mock.calls[0]?.arguments[0]
     assert.ok(request)
