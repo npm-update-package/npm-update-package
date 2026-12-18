@@ -14,7 +14,9 @@ import { cliOptions } from './cliOptions.js'
 import { createOptions } from './createOptions.js'
 import type { Options } from './Options.js'
 
-await it('createOptions parses explicit CLI values', async () => {
+await it('createOptions parses explicit CLI values', async (context) => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   const argv = [
     'node',
     'npm-update-package',
@@ -63,7 +65,7 @@ await it('createOptions parses explicit CLI values', async () => {
     '1'
   ]
 
-  const actual = await createOptions(cliOptions, argv)
+  const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
     additionalLabels: ['bot', 'dependencies'],
