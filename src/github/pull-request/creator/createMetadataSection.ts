@@ -2,8 +2,14 @@ import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import { toJSON } from '../../../json/toJSON.js'
 import { createPullRequestMetadata } from '../metadata/createPullRequestMetadata.js'
 
-export const createMetadataSection = (outdatedPackage: OutdatedPackage): string => {
-  const metadata = createPullRequestMetadata([outdatedPackage])
+/**
+ * Encodes the updates used to identify existing pull requests.
+ * @param first - The first dependency update.
+ * @param rest - The other updates included in the pull request.
+ * @returns The Markdown metadata section.
+ */
+export const createMetadataSection = (first: OutdatedPackage, ...rest: OutdatedPackage[]): string => {
+  const metadata = createPullRequestMetadata([first, ...rest])
   const json = toJSON(metadata, {
     pretty: true
   })

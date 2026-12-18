@@ -6,6 +6,8 @@ import {
   type TestContext
 } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import type { PackageUpdateGroup } from '../core/PackageUpdateGroup.js'
+import { createGroupBranchName } from '../git/createGroupBranchName.js'
 import type {
   Branch,
   CreatedPullRequest,
@@ -16,6 +18,7 @@ import { DependencyType } from '../package-json/DependencyType.js'
 import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import type { runCommand } from '../terminal/runCommand.js'
+import { processOutdatedGroup } from './processOutdatedGroup.js'
 import { processOutdatedPackage, type ProcessOutdatedPackageDependencies } from './processOutdatedPackage.js'
 import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
@@ -158,4 +161,71 @@ await it('Skip leaves an existing outdated pull request alone', async (context) 
 
   assert.deepEqual(await processOutdatedPackage(outdatedPackage, OutdatedPullRequestStrategy.Skip, dependencies), { status: 'skipped', outdatedPackage })
   assert.deepEqual(events, [])
+})
+
+const group: PackageUpdateGroup = {
+  name: 'Related dependencies',
+  packages: [outdatedPackage, { ...outdatedPackage, name: 'related' }]
+}
+
+await it('cleans up a group if updating it fails and reports every member as failed', async context => {
+  const { dependencies, events } = setup(context)
+  const error = new Error('group installation failed')
+  const groupBranch = createGroupBranchName(group)
+  const results = await processOutdatedGroup(group, OutdatedPullRequestStrategy.Create, dependencies, async () => { throw error })
+  assert.deepEqual(results, group.packages.map(outdatedPackage => ({ status: 'failed', outdatedPackage, error })))
+  assert.deepEqual(events, [
+    `git checkout -b ${groupBranch}`,
+    'git checkout package.json package-lock.json',
+    'git checkout -',
+    `git branch -D ${groupBranch}`
+  ])
+})
+
+await it('skips a group if a matching branch or an open update already exists', async context => {
+  const { dependencies, events, update } = setup(context)
+  const [first, second] = group.packages
+  assert.ok(second)
+  const groupBranch = createGroupBranchName({ ...group, packages: [second, first] })
+  assert.equal(groupBranch, createGroupBranchName(group))
+  dependencies.branches.push({ name: groupBranch } as Branch)
+  const skipped = group.packages.map(outdatedPackage => ({ status: 'skipped', outdatedPackage }))
+  assert.deepEqual(await processOutdatedGroup(group, OutdatedPullRequestStrategy.Create, dependencies, async () => {
+    await update(first)
+  }), skipped)
+  dependencies.branches.pop()
+  dependencies.pullRequests.push(existingPullRequest)
+  assert.deepEqual(await processOutdatedGroup(group, OutdatedPullRequestStrategy.Skip, dependencies, async () => {
+    await update(first)
+  }), skipped)
+  assert.deepEqual(events, [])
+})
+
+await it('replaces open updates only when all their packages are covered', async context => {
+  const { dependencies, close } = setup(context)
+  const [first, second] = group.packages
+  assert.ok(second)
+  const fullGroup = {
+    ...existingPullRequest,
+    number: 2,
+    body: createMetadataSection(first, second)
+  }
+  const otherGroup = {
+    ...existingPullRequest,
+    number: 3,
+    body: createMetadataSection(first, { ...second, name: 'other-package' })
+  }
+  dependencies.pullRequests.push(existingPullRequest, fullGroup, otherGroup, {
+    ...existingPullRequest, number: 4, labels: []
+  }, {
+    // eslint-disable-next-line unicorn/no-null -- GitHub uses null for an empty pull request body.
+    ...existingPullRequest, number: 5, body: null
+  }, {
+    ...existingPullRequest, number: 6, body: 'No metadata'
+  })
+  await processOutdatedGroup(group, OutdatedPullRequestStrategy.Recreate, dependencies, async () => {})
+  assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest, fullGroup]]])
+  close.mock.resetCalls()
+  await processOutdatedPackage(first, OutdatedPullRequestStrategy.Recreate, dependencies)
+  assert.deepEqual(close.mock.calls.map(call => call.arguments), [[[existingPullRequest]]])
 })

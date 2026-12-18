@@ -41,6 +41,7 @@
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -636,7 +637,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-パッケージごとに更新先のバージョンを制限します。
+パッケージごとに更新先のバージョンを制限したり、複数の更新を同じプルリクエストにまとめたりできます。
 
 |項目|値|
 |---|---|
@@ -644,14 +645,15 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには、次の2つのキーが必要です。
+各ルールには `matchPackageNames` と、`allowedVersions` または `groupName` の少なくとも一方が必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
+|[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
 
-ルールは配列の順に評価され、同じパッケージに複数のルールが一致した場合は、最後に一致したルールの制限を適用します。
+同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
 
 現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
 
@@ -709,6 +711,29 @@ npx npm-update-package \
 |SemVer の範囲|`"^22.0.0"`|メジャーバージョン `22` の互換更新。|
 |正規表現|`"/^5[.]4[.]/"`|`5.4.` で始まるバージョン。|
 |否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
+
+#### `packageRules.groupName`
+
+同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。
+
+`outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
+
+次の例では、Jest と関連パッケージの更新を同じ PR にまとめます。`jest` のバージョン制限は別のルールで指定しています。
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["jest", "@jest/types"],
+      "groupName": "Jest"
+    },
+    {
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30"
+    }
+  ]
+}
+```
 
 <a name="--pr-body-github-host"></a>
 

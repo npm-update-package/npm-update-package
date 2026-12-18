@@ -1,4 +1,5 @@
-import { processOutdatedPackages } from './core/processOutdatedPackages.js'
+import { groupOutdatedPackages } from './core/groupOutdatedPackages.js'
+import { processPackageUpdates } from './core/processPackageUpdates.js'
 import { updatePackage } from './core/updatePackage.js'
 import { Git } from './git/Git.js'
 import { parseGitRepository } from './git/parseGitRepository.js'
@@ -8,11 +9,14 @@ import { ensureLabel } from './github/label/creator/ensureLabel.js'
 import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
 import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
 import { logger } from './logger/logger.js'
+import { applyPackageGroup } from './npm-check-updates/applyPackageGroup.js'
 import { applyUpdate } from './npm-check-updates/applyUpdate.js'
 import { checkForUpdates } from './npm-check-updates/checkForUpdates.js'
 import { compilePackageVersionRules } from './npm-check-updates/compilePackageVersionRules.js'
 import { findPackageVersionRule } from './npm-check-updates/findPackageVersionRule.js'
+import { compilePackageGroupRules } from './options/compilePackageGroupRules.js'
 import type { Options } from './options/Options.js'
+import { processOutdatedGroup } from './outdated-package-processor/processOutdatedGroup.js'
 import {
   processOutdatedPackage,
   type ProcessOutdatedPackageDependencies
@@ -25,7 +29,8 @@ export const main = async (options: Options): Promise<void> => {
     githubToken: options.githubToken === '' ? '' : '***'
   })}`)
 
-  const packageRules = compilePackageVersionRules(options.packageRules ?? [])
+  const configuredRules = options.packageRules ?? []
+  const packageRules = compilePackageVersionRules(configuredRules)
   const outdatedPackages = await checkForUpdates(options, packageRules)
   logger.debug(`outdatedPackages=${JSON.stringify(outdatedPackages)}`)
 
@@ -95,9 +100,13 @@ export const main = async (options: Options): Promise<void> => {
     }
   }
   await initializeGitConfig(git, options)
-  const results = await processOutdatedPackages(
-    outdatedPackages,
-    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies)
+  const groups = compilePackageGroupRules(configuredRules)
+  const results = await processPackageUpdates(
+    groupOutdatedPackages(outdatedPackages, groups),
+    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies),
+    async group => await processOutdatedGroup(group, options.outdatedPrStrategy, dependencies, async () => {
+      await applyPackageGroup(group, options.dependencyTypes, packageManager.packageFile, packageManager.lockFile)
+    })
   )
   logger.debug(`results=${JSON.stringify(results)}`)
 

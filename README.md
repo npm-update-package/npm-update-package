@@ -41,6 +41,7 @@
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
+    - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`prTitle`](#prtitle)
@@ -637,7 +638,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-Restrict update versions for specific packages.
+Restrict update versions for specific packages or group their updates into one pull request.
 
 |Item|Value|
 |---|---|
@@ -645,14 +646,15 @@ Restrict update versions for specific packages.
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires both keys.
+Each rule requires `matchPackageNames` and at least one of `allowedVersions` or `groupName`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
+|[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
 
-Rules are evaluated in array order. When several rules match a package, the last one supplies the version constraint.
+When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
 
 The updater selects the highest stable version that is newer than the current version and satisfies `allowedVersions`. It skips releases marked as deprecated in npm. If npm has a positive `min-release-age` configured, it also skips releases that are too recent.
 
@@ -710,6 +712,29 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 |SemVer range|`"^22.0.0"`|Compatible updates within major version `22`.|
 |Regular expression|`"/^5[.]4[.]/"`|Versions starting with `5.4.`.|
 |Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
+
+#### `packageRules.groupName`
+
+Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`.
+
+With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
+
+This example groups Jest with related packages and gives `jest` its own version constraint.
+
+```json
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["jest", "@jest/types"],
+      "groupName": "Jest"
+    },
+    {
+      "matchPackageNames": ["jest"],
+      "allowedVersions": "^30"
+    }
+  ]
+}
+```
 
 <a name="--pr-body-github-host"></a>
 

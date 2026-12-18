@@ -1,5 +1,7 @@
 import sampleSize from 'lodash/sampleSize.js'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
+import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
+import { renderGroupUpdateMessage } from '../../../core/renderGroupUpdateMessage.js'
 import { renderUpdateTemplate } from '../../../core/renderUpdateTemplate.js'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import { logger } from '../../../logger/logger.js'
@@ -9,10 +11,9 @@ import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
 import { createPullRequestBody } from './createPullRequestBody.js'
 
 /** Identifies the dependency update and branch for a new pull request. */
-export interface CreatePullRequestParams {
-  outdatedPackage: OutdatedPackage
-  branchName: string
-}
+export type CreatePullRequestParams = { branchName: string } & (
+  { outdatedPackage: OutdatedPackage } | { group: PackageUpdateGroup }
+)
 
 interface CreatePullRequestDependencies {
   options: Pick<
@@ -37,11 +38,14 @@ export const createPullRequest = async (
   params: CreatePullRequestParams
 ): Promise<CreatedPullRequest> => {
   const { options, github, gitRepo, baseBranch, packageManager } = dependencies
-  const { outdatedPackage, branchName } = params
-  const title = renderUpdateTemplate(options.prTitle, outdatedPackage)
+  const { branchName } = params
+  const title = 'group' in params
+    ? renderGroupUpdateMessage(params.group.name)
+    : renderUpdateTemplate(options.prTitle, params.outdatedPackage)
   logger.debug(`title=${title}`)
 
-  const body = await createPullRequestBody(outdatedPackage, options, packageManager)
+  const [first, ...rest] = 'group' in params ? params.group.packages : [params.outdatedPackage]
+  const body = await createPullRequestBody(first, options, packageManager, ...rest)
   logger.debug(`body=${body}`)
 
   const repository = { owner: gitRepo.owner, repo: gitRepo.name }
