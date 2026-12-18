@@ -106,7 +106,7 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
         `git checkout -b ${branchName}`,
         'update package',
         'git add package.json package-lock.json',
-        'git commit --message chore(deps): major update example to v2.0.0',
+        'git commit --message Update dependency example to v2',
         `git push origin ${branchName}`,
         'create pull request',
         ...(strategy === OutdatedPullRequestStrategy.Recreate ? ['close outdated pull requests'] : []),

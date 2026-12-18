@@ -88,16 +88,20 @@ npx npm-update-package@4 --github-token <github-token>
 
 ### PR titles and commit messages
 
-The PR title and commit message use the same text. A single update shows the update level (`major`, `minor`, or `patch`), package name, and target version, even in a group. Multiple updates show the group name and include a version only when all targets match exactly.
+PR titles and commit messages use the same Renovate-style wording. A single update uses the package name, even in a group. Major updates show the target major number. Other updates show the full version.
 
-| Packages and target versions | PR title and commit message |
+Multiple updates use the group name. If every update is a major upgrade to the same major, the message shows that major number. Otherwise, it includes a version only when all targets match exactly.
+
+| Updates | PR title and commit message |
 | --- | --- |
-| Only `@types/react` changes from 19.2.1 to 19.2.2 | `chore(deps): patch update @types/react to v19.2.2` |
-| All updates in the React group target 19.2.0 | `chore(deps): update React to v19.2.0` |
-| The React group targets 19.2.0 and 19.2.1 | `chore(deps): update React` |
-| The React group targets 19.2.0 and 20.0.0 | `chore(deps): update React` |
+| Only `@types/react` from 19.2.1 to 19.2.2 | `Update dependency @types/react to v19.2.2` |
+| Only `react` from 18.3.1 to 19.2.0 | `Update dependency react to v19` |
+| React group from 18.x to 19.2.0 and 19.2.1 | `Update React to v19` |
+| React group from 19.1.0 to 19.2.0 for all packages | `Update React to v19.2.0` |
+| React group from 19.1.0 to 19.2.0 and 19.2.1 | `Update React` |
+| React group from 18.x to 19.2.0 and 20.0.0 | `Update React` |
 
-**Migration from earlier versions** — Custom templates are no longer supported. Remove `prTitle` and `commitMessage` from your configuration file and remove `--pr-title` and `--commit-message` along with their values from your commands. Leaving these options in place causes an error. Check any CI or automation rules that match titles or commit messages.
+**Migration from earlier versions** — Messages no longer include the `chore(deps):` prefix or update level. Custom templates are no longer supported. Remove `prTitle` and `commitMessage` from your configuration file and remove `--pr-title` and `--commit-message` along with their values from your commands. Leaving these options in place causes an error. Check any CI or automation rules that match titles or commit messages.
 
 ## 📄 Configuration file
 

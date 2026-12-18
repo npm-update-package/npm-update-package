@@ -212,7 +212,7 @@ await describe('main', async () => {
       ...repository,
       baseBranch: 'main',
       headBranch: createdBranch,
-      title: `chore(deps): major update ${created.name} to v2.0.0`,
+      title: `Update dependency ${created.name} to v2`,
       draft: false
     })
     assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), [created.name])
@@ -315,7 +315,7 @@ Created: 2, Skipped: 0, Failed: 0`])
     assert.equal(create.mock.callCount(), 1)
     const request = create.mock.calls[0]?.arguments[0]
     assert.ok(request)
-    assert.equal(request.title, 'chore(deps): update Related dependencies to v2.0.0')
+    assert.equal(request.title, 'Update Related dependencies to v2')
     assert.equal(request.headBranch, 'npm-update-package/related-dependencies')
     assert.deepEqual(extractPullRequestMetadata(request.body)?.packages.map(({ name }) => name), packages.toReversed())
     for (const name of packages) {
