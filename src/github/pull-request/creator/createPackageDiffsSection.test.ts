@@ -32,7 +32,6 @@ await describe('createPackageDiffsSection', async () => {
           expected: `## Package diffs
 
 - [npmfs](https://npmfs.com/compare/@npm-update-package/example/1.0.0/2.0.0)
-- [Package Diff](https://diff.intrinsic.com/@npm-update-package/example/1.0.0/2.0.0)
 - [Renovate Bot Package Diff](https://renovatebot.com/diffs/npm/@npm-update-package/example/1.0.0/2.0.0)`
         },
         // Repository exists
@@ -42,7 +41,6 @@ await describe('createPackageDiffsSection', async () => {
 
 - [GitHub](https://github.test/npm-update-package/example/compare/v1.0.0...v2.0.0)
 - [npmfs](https://npmfs.com/compare/@npm-update-package/example/1.0.0/2.0.0)
-- [Package Diff](https://diff.intrinsic.com/@npm-update-package/example/1.0.0/2.0.0)
 - [Renovate Bot Package Diff](https://renovatebot.com/diffs/npm/@npm-update-package/example/1.0.0/2.0.0)`
         }
       ]

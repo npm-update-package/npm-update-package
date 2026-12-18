@@ -28,7 +28,6 @@ export const createPackageDiffsSection = (params: PackageDiffsSectionParams): st
 
   links.push(
     `- [npmfs](https://npmfs.com/compare/${packageName}/${currentVersion}/${newVersion})`,
-    `- [Package Diff](https://diff.intrinsic.com/${packageName}/${currentVersion}/${newVersion})`,
     `- [Renovate Bot Package Diff](https://renovatebot.com/diffs/npm/${packageName}/${currentVersion}/${newVersion})`
   )
   return `## Package diffs
