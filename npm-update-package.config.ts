@@ -1,14 +1,18 @@
+import { readFileSync } from 'node:fs'
+import { SemVer } from 'semver'
 import type { Config } from './src/options/Options.js'
+
+const nodeVersion = new SemVer(readFileSync(new URL('.nvmrc', import.meta.url), 'utf8').trim())
 
 const config: Config = {
   gitUserName: 'npm-update-package[bot]',
   gitUserEmail: '97396142+npm-update-package[bot]@users.noreply.github.com',
   packageRules: [
     {
-      // Use the types for the oldest supported Node.js major.
-      // TODO [engine:node@>=24.0.0]: Move @types/node to the new minimum supported major.
+      // Match the major and minor of the Node.js version used by the update workflow.
+      // TODO [engine:node@>=24.0.0]: Check that .nvmrc tracks the new minimum supported major.
       matchPackageNames: ['@types/node'],
-      allowedVersions: '^22.0.0'
+      allowedVersions: `~${nodeVersion.major}.${nodeVersion.minor}.0`
     },
     {
       // Version 21 raises the Node.js 22 minimum to 22.12.0.
