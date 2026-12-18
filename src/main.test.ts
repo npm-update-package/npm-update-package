@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
-import type { run as runNcu } from 'npm-check-updates'
+import { mockNpmCheckUpdates } from '../test/mockNpmCheckUpdates.js'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
 import {
   GitHub,
@@ -66,9 +66,7 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
 }))
 process.chdir(project)
 
-// Replace the library export before main loads the update check.
-const run = mock.fn<typeof runNcu>(async () => { throw new Error('unexpected update check') })
-mock.module('npm-check-updates', { namedExports: { run } })
+const { run } = await mockNpmCheckUpdates()
 const runCommandMock = mock.fn<typeof runCommand>()
 mock.module('execa', {
   namedExports: {

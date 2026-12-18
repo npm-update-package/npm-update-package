@@ -11,11 +11,6 @@ const config: Config = {
     {
       matchPackageNames: ['@types/node'],
       allowedVersions: `~${nodeVersion.major}.${nodeVersion.minor}.0`
-    },
-    {
-      // Stay on 22.x until update detection is verified with 23.x (#2487).
-      matchPackageNames: ['npm-check-updates'],
-      allowedVersions: '^22.0.0'
     }
   ]
 }

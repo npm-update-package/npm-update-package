@@ -21,7 +21,7 @@ await describe('createDepOptionValue', async () => {
     assert.equal(createDepOptionValue([DependencyType.DevDependencies]), 'dev')
   })
 
-  await it('returns an empty string for an empty list', () => {
-    assert.equal(createDepOptionValue([]), '')
+  await it('uses the default lookup sections for an empty list', () => {
+    assert.equal(createDepOptionValue([]), 'prod,dev,optional')
   })
 })
