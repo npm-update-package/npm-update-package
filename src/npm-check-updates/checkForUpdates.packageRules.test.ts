@@ -1,7 +1,6 @@
 import { ExecaError } from 'execa'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
@@ -43,11 +42,10 @@ const options = await createOptions(cliOptions, [
   '--ignore-packages', 'ignored-package', '--log-level', 'off'
 ], project)
 
-// Replace the CommonJS export before loading the update functions.
-const require = createRequire(import.meta.url)
-const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
-const runNcu = ncu.run
-const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected call to npm-check-updates') })
+// Load the real run in the test project before mocking it for the update functions.
+const { run: runNcu } = await import('npm-check-updates')
+const run = mock.fn<typeof runNcu>(async () => { throw new Error('unexpected call to npm-check-updates') })
+mock.module('npm-check-updates', { namedExports: { run } })
 const runCommandMock = mock.fn<typeof runCommand>()
 mock.module('execa', {
   namedExports: {
