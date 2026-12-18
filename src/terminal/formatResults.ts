@@ -6,28 +6,28 @@ import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
  * @returns A plain-text table and package counts by status.
  */
 export const formatResults = (results: readonly OutdatedPackageResult[]): string => {
-  const headers = ['Package', 'Current', 'Target', 'Status']
-  const widths = headers.map(header => header.length)
+  const headers = ['Package', 'Current', 'Target', 'Status'] as const
   const counts = { created: 0, skipped: 0, failed: 0 }
   const rows = results.map(({ outdatedPackage, status }) => {
     const { name, currentVersion, newVersion } = outdatedPackage
     counts[status]++
-    const row = [name, currentVersion.version, newVersion.version, status]
-    for (const [index, cell] of row.entries()) {
-      widths[index] = Math.max(widths[index] ?? 0, cell.length)
-    }
-    return row
+    return { Package: name, Current: currentVersion.version, Target: newVersion.version, Status: status }
   })
 
-  const formatRow = (row: string[]): string =>
-    row.map((cell, index) => cell.padEnd(widths[index] ?? 0)).join('  ').trimEnd()
+  const columns = headers.map(header => {
+    let width = header.length
+    for (const row of rows) {
+      width = Math.max(width, row[header].length)
+    }
+    return { header, width }
+  })
 
   return [
     `Processed ${results.length} ${results.length === 1 ? 'package' : 'packages'}:`,
     '',
-    formatRow(headers),
-    widths.map(width => '-'.repeat(width)).join('  '),
-    ...rows.map(row => formatRow(row)),
+    columns.map(({ header, width }) => header.padEnd(width)).join('  ').trimEnd(),
+    columns.map(({ width }) => '-'.repeat(width)).join('  '),
+    ...rows.map(row => columns.map(({ header, width }) => row[header].padEnd(width)).join('  ').trimEnd()),
     '',
     `Created: ${counts.created}, Skipped: ${counts.skipped}, Failed: ${counts.failed}`
   ].join('\n')
