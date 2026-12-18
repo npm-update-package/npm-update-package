@@ -1,11 +1,11 @@
 import { ExecaError } from 'execa'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
+import type { run as runNcu } from 'npm-check-updates'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
 import {
   GitHub,
@@ -68,9 +68,8 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
 process.chdir(project)
 
 // Replace the library export before main loads the update check.
-const require = createRequire(import.meta.url)
-const ncu = require('npm-check-updates') as typeof import('npm-check-updates')
-const run = mock.method(ncu, 'run', async () => { throw new Error('unexpected update check') })
+const run = mock.fn<typeof runNcu>(async () => { throw new Error('unexpected update check') })
+mock.module('npm-check-updates', { namedExports: { run } })
 const runCommandMock = mock.fn<typeof runCommand>()
 mock.module('execa', {
   namedExports: {
