@@ -3,7 +3,7 @@ import { it } from 'node:test'
 import { isBranchNameOccupied } from './isBranchNameOccupied.js'
 
 it('recognizes both directions of a Git branch path conflict', () => {
-  const readable = 'npm-update-package/groups/jest'
+  const readable = 'npm-update-package/jest'
   const nested = `${readable}/older-hash`
   const occupied = new Set([nested])
   assert.equal(isBranchNameOccupied(occupied, readable), true)

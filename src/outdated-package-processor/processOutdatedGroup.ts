@@ -1,9 +1,9 @@
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import type { PackageUpdateGroup } from '../core/PackageUpdateGroup.js'
 import { renderGroupUpdateMessage } from '../core/renderGroupUpdateMessage.js'
-import { isBranchNameOccupied } from '../git/isBranchNameOccupied.js'
+import { selectUpdateBranchName } from '../git/selectUpdateBranchName.js'
 import { createGroupBranchName } from '../git/createGroupBranchName.js'
-import { hasMatchingGroupPullRequest } from '../github/pull-request/finder/hasMatchingGroupPullRequest.js'
+import { hasMatchingUpdatePullRequest } from '../github/pull-request/finder/hasMatchingUpdatePullRequest.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { findSupersededPullRequests } from '../github/pull-request/finder/findSupersededPullRequests.js'
 import { logger } from '../logger/logger.js'
@@ -17,7 +17,7 @@ import type { ProcessOutdatedPackageDependencies } from './processOutdatedPackag
  * @param strategy - How to handle existing pull requests.
  * @param dependencies - The operations used to find, create, and close pull requests.
  * @param update - The operation that applies all the updates together.
- * @param createdBranches - The group branches created earlier in the same run.
+ * @param createdBranches - The update branches created earlier in the same run.
  * @returns The outcome for each package in the group.
  */
 export const processOutdatedGroup = async (
@@ -29,12 +29,9 @@ export const processOutdatedGroup = async (
 ): Promise<OutdatedPackageResult[]> => {
   const { branches, pullRequests, closePullRequests } = dependencies
   const occupied = new Set([...branches.map(({ name }) => name), ...createdBranches])
-  const baseBranchName = createGroupBranchName(group)
-  const branchName = isBranchNameOccupied(occupied, baseBranchName)
-    ? createGroupBranchName(group, true)
-    : baseBranchName
+  const branchName = selectUpdateBranchName(occupied, createGroupBranchName(group), createGroupBranchName(group, true))
   const names = group.packages.map(({ name }) => name)
-  if (hasMatchingGroupPullRequest(pullRequests, group) || isBranchNameOccupied(occupied, branchName)) {
+  if (branchName === undefined || hasMatchingUpdatePullRequest(pullRequests, group.packages, group.name)) {
     logger.info(`Skip group ${group.name} because its update is already tracked or its branch is occupied.`)
     return group.packages.map(outdatedPackage => ({ status: 'skipped', outdatedPackage }))
   }
