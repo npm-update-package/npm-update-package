@@ -17,7 +17,7 @@ export const createMetadataSection = (first: OutdatedPackage | PackageUpdateGrou
     pretty: true
   })
   return `> [!IMPORTANT]
-> Don't remove or edit this section because it will be used by npm-update-package.
+> Do not edit or remove the metadata below. \`npm-update-package\` uses it to identify this pull request.
 
 <details>
 <summary>Metadata</summary>
