@@ -14,6 +14,7 @@ await it('initOptions uses CLI defaults when only a token is given', async (cont
   const options = await initOptions()
 
   assert.equal(options.githubToken, 'test-token')
+  assert.equal(options.alignNodeTypes, true)
   assert.equal(options.alignTypes, true)
   assert.equal(options.logLevel, LogLevel.Info)
   assert.equal(options.outdatedPrStrategy, OutdatedPullRequestStrategy.Recreate)

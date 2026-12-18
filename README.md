@@ -263,13 +263,13 @@ npx npm-update-package \
 
 ### `alignNodeTypes`
 
-Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `false` and works independently of `alignTypes`.
+Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `true` and works independently of `alignTypes`. The examples below show how to disable it.
 
 Example using the configuration file
 
 ```json
 {
-  "alignNodeTypes": true
+  "alignNodeTypes": false
 }
 ```
 
@@ -278,7 +278,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --github-token "$GITHUB_TOKEN" \
-  --align-node-types
+  --align-node-types false
 ```
 
 The updater uses the first available setting in this order: `.nvmrc`, `.node-version`, then `volta.node` in `package.json`. It ignores `engines.node`.

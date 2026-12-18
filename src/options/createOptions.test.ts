@@ -64,7 +64,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
-    alignNodeTypes: false,
+    alignNodeTypes: true,
     alignTypes: true,
     additionalLabels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
@@ -103,10 +103,10 @@ await it('uses explicit CLI values before config values and defaults', async (co
 
   const options = await createOptions(cliOptions, [
     'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
-    '--align-node-types', '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
+    '--align-node-types', 'false', '--align-types', 'false', '--draft-pr', 'false', '--ignore-packages', 'from-cli'
   ], cwd)
 
-  assert.equal(options.alignNodeTypes, true)
+  assert.equal(options.alignNodeTypes, false)
   assert.equal(options.alignTypes, false)
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.ignorePackages, ['from-cli'])
@@ -114,6 +114,17 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.deepEqual(options.reviewers, ['from-config'])
   assert.equal(options.fetchInterval, 1000)
   assert.equal(options.githubToken, 'TEST_TOKEN')
+})
+
+await it('allows the config to disable Node type alignment and the CLI to re-enable it', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"alignNodeTypes":false}')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const configured = await createOptions(cliOptions, argv, cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--align-node-types'], cwd)
+  assert.equal(configured.alignNodeTypes, false)
+  assert.equal(overridden.alignNodeTypes, true)
 })
 
 await it('rejects a CLI override without a value when the option requires a string', async (context) => {
