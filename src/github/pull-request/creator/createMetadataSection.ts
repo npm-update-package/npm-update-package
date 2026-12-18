@@ -16,10 +16,11 @@ export const createMetadataSection = (first: OutdatedPackage | PackageUpdateGrou
   const json = toJSON(metadata, {
     pretty: true
   })
-  return `<details>
-<summary>Metadata</summary>
+  return `> [!IMPORTANT]
+> Do not edit or remove the metadata below. \`npm-update-package\` uses it to identify this pull request.
 
-**Don't remove or edit this section because it will be used by npm-update-package.**
+<details>
+<summary>Metadata</summary>
 
 <div id="npm-update-package-metadata">
 

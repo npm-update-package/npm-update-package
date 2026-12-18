@@ -24,10 +24,11 @@ await describe('createMetadataSection', async () => {
 
     const actual = createMetadataSection(outdatedPackage)
 
-    assert.strictEqual(actual, `<details>
-<summary>Metadata</summary>
+    assert.strictEqual(actual, `> [!IMPORTANT]
+> Do not edit or remove the metadata below. \`npm-update-package\` uses it to identify this pull request.
 
-**Don't remove or edit this section because it will be used by npm-update-package.**
+<details>
+<summary>Metadata</summary>
 
 <div id="npm-update-package-metadata">
 
