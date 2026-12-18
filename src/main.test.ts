@@ -192,7 +192,7 @@ await describe('main', async () => {
       ['git', 'config', 'user.name', options.gitUserName],
       ['git', 'config', 'user.email', options.gitUserEmail]
     ])
-    const createdBranch = `npm-update-package/${created.name}-v2.0.0`
+    const createdBranch = `npm-update-package/${created.name}-2.0.0`
     assert.deepEqual(commands.filter(([command]) => command === 'npm'), [
       ['npm', 'config', 'get', 'min-release-age'],
       ['npm', 'info', created.name, 'versions', '--json'],

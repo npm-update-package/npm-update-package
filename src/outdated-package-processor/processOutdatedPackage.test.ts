@@ -39,7 +39,7 @@ const outdatedPackage: OutdatedPackage = {
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }
-const branchName = 'npm-update-package/example-v2.0.0'
+const branchName = 'npm-update-package/example-2.0.0'
 const existingPullRequest = {
   number: 1,
   labels: [{ name: 'npm-update-package' }],
