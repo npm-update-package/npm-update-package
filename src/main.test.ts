@@ -225,4 +225,96 @@ await describe('main', async () => {
       ['Ignored 1 packages: ignored-package']
     ])
   })
+  await it('combines independent version and group rules in a single update pull request', async ({ mock }) => {
+    const packages = ['created-package', 'skipped-package']
+    const versions = { 'created-package': '2.0.0', 'skipped-package': '2.0.0' }
+    let shouldOmitGroupMember = false
+    run.mock.mockImplementation(async (runOptions) => {
+      if (runOptions?.registryType !== 'json') {
+        const filter = runOptions?.filter
+        assert.equal(typeof filter, 'function')
+        if (typeof filter === 'function') {
+          assert.equal(filter('created-package', []), false)
+          assert.equal(filter('skipped-package', []), true)
+        }
+        return { 'skipped-package': '2.0.0' }
+      }
+      assert.ok(runOptions.registry)
+      const targets: unknown = JSON.parse(await readFile(runOptions.registry, 'utf8'))
+      if (runOptions.upgrade === true) {
+        assert.deepEqual(targets, versions)
+        return shouldOmitGroupMember ? { 'created-package': '2.0.0' } : versions
+      }
+      assert.deepEqual(targets, { 'created-package': '2.0.0' })
+      return { 'created-package': '2.0.0' }
+    })
+    runCommandMock.mock.mockImplementation(async (command, ...args) => {
+      switch (`${command} ${args[0]}`) {
+        case 'git remote':
+          return 'https://github.com/example/project.git'
+        case 'npm config':
+          return '0'
+        case 'npm info':
+          return '["2.0.0","3.0.0"]'
+        case 'npm view':
+          assert.equal(args[3], 'created-package@2.0.0')
+          return '{"version":"2.0.0"}'
+        case 'npm install':
+          if (args.includes('--package-lock-only')) {
+            assert.deepEqual(args.slice(-2), ['skipped-package@2.0.0', 'created-package@2.0.0'])
+            const resolutions = Object.fromEntries(packages.map(name => [`node_modules/${name}`, { version: '2.0.0' }]))
+            await writeFile(path.join(project, 'package-lock.json'), JSON.stringify({ packages: resolutions }))
+          }
+          return ''
+        default:
+          assert.equal(command, 'git')
+          return ''
+      }
+    })
+    for (const name of packages) {
+      const installed = path.join(project, 'node_modules', name)
+      await mkdir(installed, { recursive: true })
+      await writeFile(path.join(installed, 'package.json'), JSON.stringify({ name, version: '2.0.0' }))
+    }
+    mock.method(GitHub.prototype, 'fetchRepository', async () => ({ default_branch: 'main' } as Repository))
+    mock.method(GitHub.prototype, 'fetchBranches', async () => [])
+    mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
+    mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
+    mock.method(GitHub.prototype, 'addLabels', async () => {})
+    const create = mock.method(GitHub.prototype, 'createPullRequest', async () => ({
+      number: 1,
+      html_url: 'https://github.com/example/project/pull/1'
+    } as CreatedPullRequest))
+
+    const groupOptions = {
+      ...options,
+      packageRules: [
+        { matchPackageNames: ['created-package'], allowedVersions: '<3' },
+        { matchPackageNames: packages, groupName: 'Earlier name' },
+        { matchPackageNames: packages, groupName: 'Related dependencies' }
+      ]
+    }
+    await main(groupOptions)
+
+    assert.equal(create.mock.callCount(), 1)
+    const request = create.mock.calls[0]?.arguments[0]
+    assert.ok(request)
+    assert.equal(request.title, 'chore(deps): update Related dependencies')
+    assert.equal(request.headBranch, 'npm-update-package/related-dependencies')
+    assert.deepEqual(extractPullRequestMetadata(request.body)?.packages.map(({ name }) => name), packages.toReversed())
+    for (const name of packages) {
+      assert.ok(request.body.includes(`## ${name}`))
+    }
+    const commands = runCommandMock.mock.calls.map(({ arguments: args }) => args)
+    assert.equal(commands.filter(([command, verb]) => command === 'git' && verb === 'commit').length, 1)
+    assert.equal(commands.filter(([command, verb]) => command === 'git' && verb === 'push').length, 1)
+
+    shouldOmitGroupMember = true
+    runCommandMock.mock.resetCalls()
+    await main(groupOptions)
+    assert.equal(create.mock.callCount(), 1)
+    const retryCommands = runCommandMock.mock.calls.map(({ arguments: args }) => args)
+    assert.ok(retryCommands.every(([command, verb]) => command !== 'npm' || verb !== 'install'))
+    assert.ok(retryCommands.every(([command, verb]) => command !== 'git' || verb !== 'push'))
+  })
 })

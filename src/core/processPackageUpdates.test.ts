@@ -8,11 +8,11 @@ import { parseSemVer } from '../semver/parseSemVer.js'
 import { SemVerLevel } from '../semver/SemVerLevel.js'
 import type { OutdatedPackage } from './OutdatedPackage.js'
 import type { OutdatedPackageResult } from './OutdatedPackageResult.js'
-import { processOutdatedPackages } from './processOutdatedPackages.js'
+import { processPackageUpdates } from './processPackageUpdates.js'
 
-await describe('processOutdatedPackages', async () => {
+await describe('processPackageUpdates', async () => {
   await it('processes each dependency update in order', async ({ mock }) => {
-    const processMock = mock.fn<Parameters<typeof processOutdatedPackages>[1]>()
+    const processMock = mock.fn<Parameters<typeof processPackageUpdates>[1]>()
     const packageToBeCreated: OutdatedPackage = {
       name: '@npm-update-package/example-1',
       currentVersion: parseSemVer('1.0.0'),
@@ -47,7 +47,7 @@ await describe('processOutdatedPackages', async () => {
       outdatedPackage: packageToBeFailed,
       error: new Error('Failed to update package')
     }
-    const processMockImplementation: Parameters<typeof processOutdatedPackages>[1] = async (outdatedPackage) => {
+    const processMockImplementation: Parameters<typeof processPackageUpdates>[1] = async (outdatedPackage) => {
       switch (outdatedPackage.name) {
         case packageToBeCreated.name:
           return createdResult
@@ -61,11 +61,11 @@ await describe('processOutdatedPackages', async () => {
     }
     processMock.mock.mockImplementation(processMockImplementation)
 
-    const actual = await processOutdatedPackages([
+    const actual = await processPackageUpdates([
       packageToBeCreated,
       packageToBeSkipped,
       packageToBeFailed
-    ], processMock)
+    ], processMock, async () => { throw new Error('unexpected group') })
 
     assert.deepStrictEqual(actual, [
       createdResult,
