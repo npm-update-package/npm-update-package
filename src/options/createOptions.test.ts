@@ -28,8 +28,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'bob',
     '--assignees-sample-size',
     '1',
-    '--commit-message',
-    'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',
     '--dependency-types',
     'dependencies',
     'devDependencies',
@@ -56,8 +54,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'github.example',
     '--pr-body-notes',
     '**:warning: Please see diff and release notes before merging.**',
-    '--pr-title',
-    'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',
     '--reviewers',
     'alice',
     'bob',
@@ -72,7 +68,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     additionalLabels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
     assigneesSampleSize: 1,
-    commitMessage: 'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',
     dependencyTypes: [
       DependencyType.Dependencies,
       DependencyType.DevDependencies
@@ -88,7 +83,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     outdatedPrStrategy: OutdatedPullRequestStrategy.Create,
     prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
-    prTitle: 'chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}',
     reviewers: ['alice', 'bob'],
     reviewersSampleSize: 1
   }
@@ -123,10 +117,10 @@ await it('uses explicit CLI values before config values and defaults', async (co
 await it('rejects a CLI override without a value when the option requires a string', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
-  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"commitMessage":"From config"}')
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"prBodyGithubHost":"github.test"}')
 
   await assert.rejects(createOptions(cliOptions, [
-    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--commit-message'
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--pr-body-github-host'
   ], cwd), { message: 'Failed to parse command-line options.' })
 })
 

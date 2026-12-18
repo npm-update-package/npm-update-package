@@ -63,7 +63,6 @@ await describe('createPullRequest', async () => {
         fetchInterval: 0,
         fetchReleaseNotes: false,
         prBodyGithubHost: 'github.com',
-        prTitle: 'Update {{{packageName}}} to v{{{newVersion}}}',
         reviewers,
         ...(size !== undefined && { assigneesSampleSize: size, reviewersSampleSize: size })
       }
@@ -95,7 +94,7 @@ await describe('createPullRequest', async () => {
         ...repository,
         baseBranch: 'main',
         headBranch: branchName,
-        title: isGrouped ? 'chore(deps): update Related dependencies' : 'Update @npm-update-package/example to v2.0.0',
+        title: isGrouped ? 'chore(deps): update Related dependencies to v2.0.0' : 'chore(deps): major update @npm-update-package/example to v2.0.0',
         draft: true
       })
       assert.deepEqual(github.addLabels.mock.calls[0]?.arguments, [{

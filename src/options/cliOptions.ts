@@ -31,13 +31,6 @@ export const cliOptions: CLIOption[] = [
     required: false
   },
   {
-    name: 'commit-message',
-    description: 'Commit message template',
-    type: OptionType.String,
-    required: false,
-    default: 'chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}'
-  },
-  {
     name: 'dependency-types',
     description: 'Dependency types to be updated',
     type: OptionType.StringArray,
@@ -148,13 +141,6 @@ export const cliOptions: CLIOption[] = [
     description: 'Additional notes for Pull request body',
     type: OptionType.String,
     required: false
-  },
-  {
-    name: 'pr-title',
-    description: 'Pull request title template',
-    type: OptionType.String,
-    required: false,
-    default: 'chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}'
   },
   {
     name: 'reviewers',
