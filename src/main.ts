@@ -22,6 +22,7 @@ import {
   type ProcessOutdatedPackageDependencies
 } from './outdated-package-processor/processOutdatedPackage.js'
 import { Npm } from './package-manager/npm/Npm.js'
+import { formatResults } from './terminal/formatResults.js'
 
 export const main = async (options: Options): Promise<void> => {
   logger.debug(`options=${JSON.stringify({
@@ -111,30 +112,7 @@ export const main = async (options: Options): Promise<void> => {
   )
   logger.debug(`results=${JSON.stringify(results)}`)
 
-  const succeededResults = results.filter(({ status }) => status !== 'failed')
-  logger.debug(`succeededResults=${JSON.stringify(succeededResults)}`)
-
-  const createdPackages = succeededResults
-    .filter(({ status }) => status === 'created')
-    .map(({ outdatedPackage }) => outdatedPackage)
-  logger.debug(`createdPackages=${JSON.stringify(createdPackages)}`)
-
-  const skippedPackages = succeededResults
-    .filter(({ status }) => status === 'skipped')
-    .map(({ outdatedPackage }) => outdatedPackage)
-  logger.debug(`skippedPackages=${JSON.stringify(skippedPackages)}`)
-
-  const failedResults = results.filter(({ status }) => status === 'failed')
-  logger.debug(`failedResults=${JSON.stringify(failedResults)}`)
-
-  const failedPackages = failedResults.map(({ outdatedPackage }) => outdatedPackage)
-  logger.debug(`failedPackages=${JSON.stringify(failedPackages)}`)
-
-  // TODO: Show as table
-  logger.info(`Processed ${results.length} packages:
-- ${createdPackages.length} packages: created (${createdPackages.map(({ name }) => name).join(',')})
-- ${skippedPackages.length} packages: skipped: (${skippedPackages.map(({ name }) => name).join(',')})
-- ${failedPackages.length} packages: failed: (${failedPackages.map(({ name }) => name).join(',')})`)
+  logger.info(formatResults(results))
 
   if (options.ignorePackages !== undefined) {
     logger.info(`Ignored ${options.ignorePackages.length} packages: ${options.ignorePackages.join(',')}`)
