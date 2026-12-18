@@ -9,8 +9,6 @@ const config: Config = {
   gitUserEmail: '97396142+npm-update-package[bot]@users.noreply.github.com',
   packageRules: [
     {
-      // Match the major and minor of the Node.js version used by the update workflow.
-      // TODO [engine:node@>=24.0.0]: Check that .nvmrc tracks the new minimum supported major.
       matchPackageNames: ['@types/node'],
       allowedVersions: `~${nodeVersion.major}.${nodeVersion.minor}.0`
     },
