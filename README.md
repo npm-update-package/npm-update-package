@@ -94,7 +94,7 @@ Multiple updates use the group name. If every update is a major upgrade to the s
 
 | Updates | PR title and commit message |
 | --- | --- |
-| Only `@types/react` from 19.2.1 to 19.2.2 | `Update dependency @types/react to v19.2.2` |
+| Only `react` from 19.2.1 to 19.2.2 | `Update dependency react to v19.2.2` |
 | Only `react` from 18.3.1 to 19.2.0 | `Update dependency react to v19` |
 | React group from 18.x to 19.2.0 and 19.2.1 | `Update React to v19` |
 | React group from 19.1.0 to 19.2.0 for all packages | `Update React to v19.2.0` |

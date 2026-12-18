@@ -94,7 +94,7 @@ npx npm-update-package@4 --github-token <github-token>
 
 | 更新内容 | PR タイトルとコミットメッセージ |
 | --- | --- |
-| `@types/react` のみ 19.2.1 → 19.2.2 | `Update dependency @types/react to v19.2.2` |
+| `react` のみ 19.2.1 → 19.2.2 | `Update dependency react to v19.2.2` |
 | `react` のみ 18.3.1 → 19.2.0 | `Update dependency react to v19` |
 | React グループで 18.x から 19.2.0 と 19.2.1 へ更新 | `Update React to v19` |
 | React グループの全件を 19.1.0 から 19.2.0 へ更新 | `Update React to v19.2.0` |
