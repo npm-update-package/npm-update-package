@@ -665,7 +665,7 @@ npx npm-update-package \
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest"],
+      "matchPackageNames": ["jest", "@jest/types"],
       "allowedVersions": "^30",
       "groupName": "Jest"
     },
@@ -674,14 +674,14 @@ npx npm-update-package \
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@jest/types"],
-      "groupName": "Jest"
+      "matchPackageNames": ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser"],
+      "groupName": "TypeScript ESLint"
     }
   ]
 }
 ```
 
-`jest` には両方を指定し、更新先をバージョン 30 系に制限して Jest グループに入れます。`typescript` にはバージョン制限だけを、`@jest/types` にはグループ名だけを指定しています。
+最初のルールは Jest と型定義をまとめ、両方の更新先を 30 系に制限します。TypeScript はバージョン制限だけを指定し、TypeScript ESLint は更新のグループ化だけを指定しています。
 
 `--package-rules` は省略できます。指定する場合は、ルールの JSON 配列を渡してください。CLI のルールは設定ファイルのルールの後ろに追加されます。次の指定では、この実行に限り TypeScript の制限を単一バージョンに変更します。
 
@@ -718,23 +718,6 @@ npx npm-update-package \
 同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/groups/grouped-npm-dependencies/<hash>` のように、グループ名と更新内容のハッシュで構成します。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
-
-次の例では、Jest と関連パッケージの更新を同じ PR にまとめます。`jest` のバージョン制限は別のルールで指定しています。
-
-```json
-{
-  "packageRules": [
-    {
-      "matchPackageNames": ["jest", "@jest/types"],
-      "groupName": "Jest"
-    },
-    {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30"
-    }
-  ]
-}
-```
 
 <a name="--pr-body-github-host"></a>
 

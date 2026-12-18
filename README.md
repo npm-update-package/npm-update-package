@@ -666,7 +666,7 @@ Here is an example configuration file.
 {
   "packageRules": [
     {
-      "matchPackageNames": ["jest"],
+      "matchPackageNames": ["jest", "@jest/types"],
       "allowedVersions": "^30",
       "groupName": "Jest"
     },
@@ -675,14 +675,14 @@ Here is an example configuration file.
       "allowedVersions": ">=5.4.0 <5.5.0"
     },
     {
-      "matchPackageNames": ["@jest/types"],
-      "groupName": "Jest"
+      "matchPackageNames": ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser"],
+      "groupName": "TypeScript ESLint"
     }
   ]
 }
 ```
 
-The `jest` rule sets both keys, limiting updates to version 30 and adding them to the Jest group. The `typescript` rule only limits versions. The `@jest/types` rule only assigns a group.
+The first rule groups Jest and its types and limits both to version 30. The TypeScript rule only limits versions. The TypeScript ESLint rule only groups updates.
 
 The `--package-rules` flag is optional. If supplied, pass a JSON array of rules. CLI rules are appended after the configuration file rules. For example, this flag changes the TypeScript constraint from the file to an exact version for one run.
 
@@ -719,23 +719,6 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. Branch names use the group name and a hash of the selected updates, such as `npm-update-package/groups/grouped-npm-dependencies/<hash>`.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
-
-This example groups Jest with related packages and gives `jest` its own version constraint.
-
-```json
-{
-  "packageRules": [
-    {
-      "matchPackageNames": ["jest", "@jest/types"],
-      "groupName": "Jest"
-    },
-    {
-      "matchPackageNames": ["jest"],
-      "allowedVersions": "^30"
-    }
-  ]
-}
-```
 
 <a name="--pr-body-github-host"></a>
 
