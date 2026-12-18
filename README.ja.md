@@ -714,7 +714,7 @@ npx npm-update-package \
 
 #### `packageRules.groupName`
 
-同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。
+同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/groups/grouped-npm-dependencies-<hash>` のように、グループ名と更新内容のハッシュで構成します。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
 
