@@ -14,7 +14,7 @@ export interface CheckWithVersionConstraintsOptions {
   dependencyTypes: readonly DependencyType[]
 
   /** Names to skip before looking up constrained versions. */
-  ignorePackages: readonly string[] | undefined
+  ignoreDeps: readonly string[] | undefined
 
   /** The options passed to npm-check-updates. */
   options: RunOptions

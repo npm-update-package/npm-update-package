@@ -40,7 +40,7 @@ const options: Options = {
   fetchInterval: 0,
   fetchReleaseNotes: false,
   githubToken: '',
-  ignorePackages: ['ignored-package'],
+  ignoreDeps: ['ignored-package'],
   logLevel: LogLevel.Off,
   nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,

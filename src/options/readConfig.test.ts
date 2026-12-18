@@ -107,9 +107,9 @@ await it('rejects malformed JSONC instead of applying a partial config', async (
 await it('allows trailing commas in JSONC objects and arrays', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.jsonc`)
-  await writeFile(file, '{"ignorePackages":["example",],}')
+  await writeFile(file, '{"ignoreDeps":["example",],}')
 
-  assert.deepEqual(await readConfig(project), { ignorePackages: ['example'] })
+  assert.deepEqual(await readConfig(project), { ignoreDeps: ['example'] })
 })
 
 await it('ignores c12 metadata in JSONC while preserving comment-like text in strings', async (context) => {

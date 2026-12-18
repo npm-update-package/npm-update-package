@@ -20,7 +20,7 @@ import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
  * @throws The manifest is invalid, the lockfile is inaccessible, or the update check fails.
  */
 export const checkForUpdates = async (
-  options: Pick<Options, 'alignTypes' | 'dependencyTypes' | 'ignorePackages' | 'packageRules'>,
+  options: Pick<Options, 'alignTypes' | 'dependencyTypes' | 'ignoreDeps' | 'packageRules'>,
   rules: readonly PackageVersionRule[] = []
 ): Promise<OutdatedPackage[]> => {
   const pkg = await readPackageJson('./package.json')
@@ -28,24 +28,24 @@ export const checkForUpdates = async (
     throw new Error('A readable and writable package-lock.json is required.')
   }
 
-  const { dependencyTypes, ignorePackages } = options
+  const { dependencyTypes, ignoreDeps } = options
   const dep = createDepOptionValue(dependencyTypes)
   logger.trace(`dep=${dep}`)
   const checkOptions: RunOptions = {
     jsonUpgraded: true,
     dep,
-    ...(ignorePackages !== undefined && { reject: ignorePackages })
+    ...(ignoreDeps !== undefined && { reject: ignoreDeps })
   }
   const selectedTypes = getSelectedDependencyTypes(dependencyTypes)
   const { alignTypes, packageRules = [] } = options
   const pairs = alignTypes || packageRules.some(rule => rule.alignTypes === true)
-    ? findTypePackagePairs(pkg, selectedTypes, ignorePackages, packageRules, alignTypes)
+    ? findTypePackagePairs(pkg, selectedTypes, ignoreDeps, packageRules, alignTypes)
     : []
   if (rules.length === 0 && pairs.length === 0) {
     return await runNpmCheckUpdates(pkg, selectedTypes, checkOptions)
   }
 
-  const parameters = { pkg, dependencyTypes: selectedTypes, ignorePackages, options: checkOptions, rules }
+  const parameters = { pkg, dependencyTypes: selectedTypes, ignoreDeps, options: checkOptions, rules }
   const alignedNames = new Set(pairs.flatMap(({ runtime, types }) => [runtime, types]))
   const ordinary = await checkWithVersionConstraints(parameters, alignedNames)
   const aligned = pairs.length === 0 ? [] : await checkTypePackageUpdates(pairs, parameters)

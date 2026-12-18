@@ -19,7 +19,7 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
   const hasVersionRule = rules.some(rule =>
     rule.allowedVersions !== undefined && compilePackageNamePatterns(rule.matchPackageNames)(name)
   )
-  const ignored = options.ignorePackages?.some(pattern => compileIgnoredPackagePattern(pattern)(name))
+  const ignored = options.ignoreDeps?.some(pattern => compileIgnoredPackagePattern(pattern)(name))
   if (hasVersionRule || ignored === true) {
     return options
   }
@@ -36,7 +36,7 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
   const allowedVersions = getNodeTypesRange(version, options.nodeVersionSource)
   if (allowedVersions === undefined) {
     logger.warn(`Unsupported Node.js version in ${options.nodeVersionSource}. Skipping @types/node.`)
-    return { ...options, ignorePackages: [...(options.ignorePackages ?? []), name] }
+    return { ...options, ignoreDeps: [...(options.ignoreDeps ?? []), name] }
   }
   return { ...options, packageRules: [...rules, { matchPackageNames: [name], allowedVersions }] }
 }

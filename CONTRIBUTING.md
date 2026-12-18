@@ -61,7 +61,7 @@ When evaluating a replacement, check which patterns it accepts and which inputs 
 
 ### Ignore patterns
 
-For `ignorePackages`, npm-check-updates defines how ignore patterns match and uses `picomatch` for globs. The package-rule update check uses the same glob and scoped-name matching to exclude ignored packages before querying the npm registry. [Ignore matcher](src/npm-check-updates/compileIgnoredPackagePattern.ts)
+For `ignoreDeps`, npm-check-updates defines how ignore patterns match and uses `picomatch` for globs. The package-rule update check uses the same glob and scoped-name matching to exclude ignored packages before querying the npm registry. [Ignore matcher](src/npm-check-updates/compileIgnoredPackagePattern.ts)
 
 ## Releasing a new version
 

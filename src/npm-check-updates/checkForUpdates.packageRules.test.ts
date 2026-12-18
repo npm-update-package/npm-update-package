@@ -40,7 +40,7 @@ await writeFile(path.join(project, 'package-lock.json'), '{}')
 process.chdir(project)
 const options = await createOptions(cliOptions, [
   'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
-  '--ignore-packages', 'ignored-package', '--log-level', 'off'
+  '--ignore-deps', 'ignored-package', '--log-level', 'off'
 ], project)
 
 const { run, runNcu } = await mockNpmCheckUpdates()
@@ -235,7 +235,7 @@ await describe('checking and applying package rules', async () => {
       { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
     ])
 
-    const candidates = await checkForUpdates({ ...options, ignorePackages: ['ignored-*'] }, rules)
+    const candidates = await checkForUpdates({ ...options, ignoreDeps: ['ignored-*'] }, rules)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['unruled-package', '1.1.0'],
       ['ruled-package', '1.2.0']
@@ -261,7 +261,7 @@ await describe('checking and applying package rules', async () => {
     run.mock.mockImplementation(async () => ({}))
     const rules = compilePackageVersionRules([{ matchPackageNames: ['absent-package', 'local-package', '@private/*'], allowedVersions: '1.2.3' }])
 
-    assert.deepEqual(await checkForUpdates({ ...options, ignorePackages: ['@private_*'] }, rules), [])
+    assert.deepEqual(await checkForUpdates({ ...options, ignoreDeps: ['@private_*'] }, rules), [])
   })
 
   await it('does not replace a newer lockfile resolution with a lower allowed version', async (context) => {

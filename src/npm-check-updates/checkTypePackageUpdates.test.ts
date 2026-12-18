@@ -53,7 +53,7 @@ const parameters = {
     devDependencies: { [types.name]: '1.0.0' }
   },
   dependencyTypes: [DependencyType.Dependencies, DependencyType.DevDependencies],
-  ignorePackages: undefined,
+  ignoreDeps: undefined,
   options: {},
   rules: []
 }

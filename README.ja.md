@@ -37,7 +37,7 @@
   - [`fetchReleaseNotes`](#fetchreleasenotes)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
-  - [`ignorePackages`](#ignorepackages)
+  - [`ignoreDeps`](#ignoredeps)
   - [`logLevel`](#loglevel)
   - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
@@ -136,7 +136,7 @@ import type { Config } from 'npm-update-package'
 const config: Config = {
   logLevel: 'info',
   // サンプルパッケージは現在のバージョンを維持します。
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 
 export default config
@@ -150,7 +150,7 @@ import type { Config } from 'npm-update-package'
 const config: Config = {
   logLevel: 'info',
   // サンプルパッケージは現在のバージョンを維持します。
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 
 export = config
@@ -164,7 +164,7 @@ export = config
 export default {
   logLevel: 'info',
   // サンプルパッケージは現在のバージョンを維持します。
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 ```
 
@@ -176,7 +176,7 @@ CommonJS プロジェクトでは、この例を `npm-update-package.config.js` 
 module.exports = {
   logLevel: 'info',
   // サンプルパッケージは現在のバージョンを維持します。
-  ignorePackages: ['@npm-update-package/example']
+  ignoreDeps: ['@npm-update-package/example']
 }
 ```
 
@@ -185,7 +185,7 @@ module.exports = {
 ```json
 {
   "logLevel": "info",
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignoreDeps": ["@npm-update-package/example"]
 }
 ```
 
@@ -195,7 +195,7 @@ module.exports = {
 {
   "logLevel": "info",
   // サンプルパッケージは現在のバージョンを維持します。
-  "ignorePackages": ["@npm-update-package/example"]
+  "ignoreDeps": ["@npm-update-package/example"]
 }
 ```
 
@@ -205,7 +205,7 @@ module.exports = {
 {
   logLevel: 'info',
   // サンプルパッケージは現在のバージョンを維持します。
-  ignorePackages: ['@npm-update-package/example'],
+  ignoreDeps: ['@npm-update-package/example'],
 }
 ```
 
@@ -214,7 +214,7 @@ module.exports = {
 ```yaml
 logLevel: info
 # サンプルパッケージは現在のバージョンを維持します。
-ignorePackages:
+ignoreDeps:
   - '@npm-update-package/example'
 ```
 
@@ -223,7 +223,7 @@ ignorePackages:
 ```toml
 logLevel = "info"
 # サンプルパッケージは現在のバージョンを維持します。
-ignorePackages = ["@npm-update-package/example"]
+ignoreDeps = ["@npm-update-package/example"]
 ```
 
 <a name="オプション"></a>
@@ -570,15 +570,15 @@ npx npm-update-package \
   --git-user-name alice
 ```
 
-<a name="--ignore-packages"></a>
+<a name="--ignore-deps"></a>
 
-### `ignorePackages`
+### `ignoreDeps`
 
-更新対象から除外するパッケージ名です。
+更新対象から除外する依存パッケージを、パッケージ名の完全一致、glob（`@types/*`）、正規表現（`/^jest-/`）で指定します。
 
 |項目|値|
 |---|---|
-|CLI 引数|`--ignore-packages`|
+|CLI 引数|`--ignore-deps`|
 |型|string[]|
 |必須|❌|
 
@@ -586,7 +586,7 @@ npx npm-update-package \
 
 ```json
 {
-  "ignorePackages": ["@types/jest", "jest"]
+  "ignoreDeps": ["@types/jest", "jest"]
 }
 ```
 
@@ -595,7 +595,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --github-token <github-token> \
-  --ignore-packages @types/jest jest
+  --ignore-deps @types/jest jest
 ```
 
 <a name="--log-level"></a>
@@ -740,7 +740,7 @@ npx npm-update-package \
 
 現在より新しく、`allowedVersions` を満たす安定版のうち、最も新しいバージョンを選びます。npm で非推奨とされているバージョンは候補から除外します。npm の `min-release-age` に正の値が設定されている場合は、公開から指定された期間が経過していないバージョンも候補から除外します。
 
-`ignorePackages` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
+`ignoreDeps` の対象や、条件を満たす更新先がないパッケージはスキップします。ロックファイルに記録済みのバージョンを下げる更新はスキップします。`package.json` は通常の範囲表記で更新し、ロックファイルには選んだバージョンを記録します。
 
 設定ファイルでの指定例です。
 
@@ -788,7 +788,7 @@ npx npm-update-package \
 
 #### `packageRules.alignTypes`
 
-本体と型定義のどちらかに一致するルールのうち、最後に `alignTypes` を指定したルールの値をペア全体に適用します。`@scope/foo` と `@types/scope__foo` も同様です。指定がなければトップレベルの [`alignTypes`](#aligntypes) を引き継ぎます。全体で無効にして、特定のペアだけ `true` で有効にすることもできます。更新対象の依存の種類と `ignorePackages` の指定は引き続き適用されます。
+本体と型定義のどちらかに一致するルールのうち、最後に `alignTypes` を指定したルールの値をペア全体に適用します。`@scope/foo` と `@types/scope__foo` も同様です。指定がなければトップレベルの [`alignTypes`](#aligntypes) を引き継ぎます。全体で無効にして、特定のペアだけ `true` で有効にすることもできます。更新対象の依存の種類と `ignoreDeps` の指定は引き続き適用されます。
 
 次の例では、`express` だけを指定して、`@types/express` との同期を無効にします。更新先のバージョンはパッケージごとに選び、両方に更新がある場合は別々のプルリクエストを作成します。
 
