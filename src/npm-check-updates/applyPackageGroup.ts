@@ -33,5 +33,11 @@ export const applyPackageGroup = async (
 
   const [first, ...rest] = group.packages
   const remainingVersions = rest.map(({ name, newVersion }) => ({ name, version: newVersion.version }))
-  await installLockedVersion(packageFile, lockFile, { name: first.name, version: first.newVersion.version }, ...remainingVersions)
+  const unchangedPackages = group.packages.flatMap(({ typeAlignment }) =>
+    typeAlignment?.unchangedPackage === undefined ? [] : [typeAlignment.unchangedPackage]
+  )
+  await installLockedVersion(
+    packageFile, lockFile, { name: first.name, version: first.newVersion.version },
+    ...remainingVersions, ...unchangedPackages
+  )
 }

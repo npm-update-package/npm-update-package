@@ -15,15 +15,16 @@ export const groupOutdatedPackages = (
   const groups = new Map<string, PackageUpdateGroup>()
   const updates: Array<OutdatedPackage | PackageUpdateGroup> = []
   for (const outdatedPackage of packages) {
-    const rule = rules.findLast(({ matchesName }) => matchesName(outdatedPackage.name))
-    if (rule === undefined) {
+    const groupName = outdatedPackage.typeAlignment?.groupName ??
+      rules.findLast(({ matchesName }) => matchesName(outdatedPackage.name))?.groupName
+    if (groupName === undefined) {
       updates.push(outdatedPackage)
       continue
     }
-    const group = groups.get(rule.groupName)
+    const group = groups.get(groupName)
     if (group === undefined) {
-      const newGroup: PackageUpdateGroup = { name: rule.groupName, packages: [outdatedPackage] }
-      groups.set(rule.groupName, newGroup)
+      const newGroup: PackageUpdateGroup = { name: groupName, packages: [outdatedPackage] }
+      groups.set(groupName, newGroup)
       updates.push(newGroup)
     } else {
       group.packages.push(outdatedPackage)
