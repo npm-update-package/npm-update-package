@@ -18,10 +18,10 @@ const group: PackageUpdateGroup = {
 }
 
 it('uses a readable and Git-safe group name in the branch', () => {
-  assert.match(createGroupBranchName(group), /^npm-update-package\/groups\/grouped-npm-dependencies-[a-f0-9]{24}$/)
-  assert.match(createGroupBranchName({ ...group, name: ' Ｊｅｓｔ/@型定義.. ' }), /\/jest-型定義-[a-f0-9]{24}$/)
-  assert.match(createGroupBranchName({ ...group, name: '🧪' }), /\/group-[a-f0-9]{24}$/)
-  assert.match(createGroupBranchName({ ...group, name: '長'.repeat(60) }), /\/長{48}-[a-f0-9]{24}$/u)
+  assert.match(createGroupBranchName(group), /^npm-update-package\/groups\/grouped-npm-dependencies\/[a-f0-9]{24}$/)
+  assert.match(createGroupBranchName({ ...group, name: ' Ｊｅｓｔ/@型定義.. ' }), /\/jest-型定義\/[a-f0-9]{24}$/)
+  assert.match(createGroupBranchName({ ...group, name: '🧪' }), /\/group\/[a-f0-9]{24}$/)
+  assert.match(createGroupBranchName({ ...group, name: '長'.repeat(60) }), /\/長{48}\/[a-f0-9]{24}$/u)
 })
 
 it('distinguishes later update targets and names that share a slug', () => {
