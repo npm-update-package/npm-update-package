@@ -259,7 +259,21 @@ The updater selects the newest major and minor that both packages can use and pi
 
 Paired updates use the runtime package name as their pull request group by default. A `groupName` set for either package overrides that name. If both packages have different explicit group names, the updater skips the pair and logs the conflict.
 
-Set `"alignTypes": false` in the configuration file or pass `--align-types false` to disable alignment.
+Example using the configuration file
+
+```json
+{
+  "alignTypes": false
+}
+```
+
+Example using the CLI
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --align-types false
+```
 
 <a name="--assignees"></a>
 

@@ -259,7 +259,21 @@ npx npm-update-package \
 
 既定のグループ名には本体のパッケージ名を使います。片方に `groupName` があればその名前を使います。両方に異なるグループ名を明示した場合は、そのペアをスキップして理由をログに出します。
 
-全体で無効にするには設定ファイルに `"alignTypes": false` を指定するか、CLI で `--align-types false` を渡します。
+設定ファイルでの指定例です。
+
+```json
+{
+  "alignTypes": false
+}
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --github-token <github-token> \
+  --align-types false
+```
 
 <a name="--assignees"></a>
 
