@@ -10,7 +10,7 @@ import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 export const createBranchName = (outdatedPackage: OutdatedPackage, shouldIncludeHash = false): string => {
   const { name, newVersion } = outdatedPackage
   const packageName = name.replace(/^@/, '').replaceAll('/', '-')
-  const branch = `npm-update-package/${packageName}-v${newVersion.version}`
+  const branch = `npm-update-package/${packageName}-${newVersion.version}`
   if (!shouldIncludeHash) {
     return branch
   }
