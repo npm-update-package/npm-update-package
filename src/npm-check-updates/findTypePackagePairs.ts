@@ -1,3 +1,4 @@
+import { compileBooleanPackageRules } from '../options/compileBooleanPackageRules.js'
 import { compilePackageGroupRules } from '../options/compilePackageGroupRules.js'
 import type { PackageRuleConfig } from '../options/PackageRules.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
@@ -13,13 +14,15 @@ import type { TypePackagePair } from './TypePackagePair.js'
  * @param dependencyTypes - Dependency sections selected for updates.
  * @param ignoredPackages - Package names or patterns excluded from updates.
  * @param rules - Package rules in configuration order.
+ * @param shouldAlignByDefault - The default alignment setting for pairs without an override.
  * @returns Selected pairs with their group names, or an undefined group for conflicting explicit rules.
  */
 export const findTypePackagePairs = (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],
   ignoredPackages: readonly string[] | undefined,
-  rules: readonly PackageRuleConfig[]
+  rules: readonly PackageRuleConfig[],
+  shouldAlignByDefault: boolean
 ): TypePackagePair[] => {
   const names = new Set(dependencyTypes.flatMap(type => Object.keys(pkg[type] ?? {})))
   const ignored = (ignoredPackages ?? []).map(pattern => compileIgnoredPackagePattern(pattern))
@@ -27,6 +30,7 @@ export const findTypePackagePairs = (
     ignored.every(matches => !matches(name)) &&
     getMinimumVersion(findDependencyDeclaration(pkg, name, dependencyTypes)?.version) !== undefined
   ))
+  const shouldAlign = compileBooleanPackageRules(rules, rule => rule.alignTypes, shouldAlignByDefault)
   const grouper = compilePackageGroupRules(rules)
   const reservedGroups = new Set(grouper.map(({ groupName }) => groupName))
   const pairs = new Map<string, TypePackagePair[]>()
@@ -56,5 +60,9 @@ export const findTypePackagePairs = (
     pairs.set(types, candidates)
   }
 
-  return pairs.values().filter(candidates => candidates.length === 1).toArray().flat()
+  return pairs.values()
+    .filter(candidates => candidates.length === 1)
+    .toArray()
+    .flat()
+    .filter(({ runtime, types }) => shouldAlign(runtime, types))
 }

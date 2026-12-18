@@ -10,6 +10,7 @@ import nock from 'nock'
 import { groupOutdatedPackages } from '../core/groupOutdatedPackages.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { cliOptions } from '../options/cliOptions.js'
+import { compilePackageGroupRules } from '../options/compilePackageGroupRules.js'
 import { createOptions } from '../options/createOptions.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
@@ -64,7 +65,7 @@ await describe('checking and applying package rules', async () => {
     runCommandMock.mock.mockImplementation(async () => { throw new Error('unexpected npm command') })
   })
 
-  await it('selects the newest common minor and preserves the other resolution for a patch-only update', async context => {
+  await it('selects the newest common minor, respects pair overrides and preserves the other resolution for a patch-only update', async context => {
     const runtime = '@example/library'
     const types = '@types/example__library'
     const manifestPath = path.join(project, 'package.json')
@@ -117,6 +118,31 @@ await describe('checking and applying package rules', async () => {
     ])
     assert.deepEqual(groupOutdatedPackages(candidates, []), [{ name: 'library updates', packages: candidates }])
 
+    const optedIn = await checkForUpdates({
+      ...alignedOptions,
+      alignTypes: false,
+      packageRules: [
+        { matchPackageNames: [runtime], alignTypes: false },
+        { matchPackageNames: ['@types/*'], alignTypes: true },
+        ...packageRules
+      ]
+    }, rules)
+    assert.deepEqual(optedIn, candidates)
+
+    const independentRules = [
+      ...packageRules,
+      { matchPackageNames: [runtime], alignTypes: false, allowedVersions: '<1.5.0' }
+    ]
+    const independent = await checkForUpdates(
+      { ...options, packageRules: independentRules }, compilePackageVersionRules(independentRules)
+    )
+    assert.deepEqual(independent.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment]), [
+      [runtime, '1.4.0', undefined], [types, '1.2.1', undefined]
+    ])
+    assert.deepEqual(groupOutdatedPackages(independent, compilePackageGroupRules(independentRules)), [
+      { name: 'library updates', packages: [independent[0]] }, independent[1]
+    ])
+
     typeVersions = ['1.1.9', '1.4.0']
     const patches = await checkForUpdates(alignedOptions, rules)
     assert.deepEqual(patches.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment]), [
@@ -139,6 +165,16 @@ await describe('checking and applying package rules', async () => {
     const globallyDisabled = await checkForUpdates({ ...options, alignTypes: false })
     assert.deepEqual(globallyDisabled.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['library', '2.0.0'], ['@types/library', '1.1.0']
+    ])
+    const packageRules = [
+      { matchPackageNames: ['library'], alignTypes: true },
+      { matchPackageNames: ['@types/library'], alignTypes: false },
+      { matchPackageNames: ['library', '@types/library'], groupName: 'shared' }
+    ]
+    const updates = await checkForUpdates({ ...options, packageRules })
+    assert.deepEqual(updates, globallyDisabled)
+    assert.deepEqual(groupOutdatedPackages(updates, compilePackageGroupRules(packageRules)), [
+      { name: 'shared', packages: updates }
     ])
     assert.equal(runCommandMock.mock.callCount(), 0)
   })

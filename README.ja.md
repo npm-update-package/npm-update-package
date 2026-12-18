@@ -41,6 +41,7 @@
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
@@ -645,7 +646,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-パッケージごとに更新先のバージョンを制限したり、複数の更新を同じプルリクエストにまとめたりできます。
+パッケージごとに型定義との同期、更新先のバージョン制限、プルリクエストのグループ化を設定できます。
 
 |項目|値|
 |---|---|
@@ -653,11 +654,12 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには `matchPackageNames` と、`allowedVersions` または `groupName` の少なくとも一方が必要です。
+各ルールには `matchPackageNames` と、`alignTypes`、`allowedVersions`、`groupName` のうち少なくとも1つが必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
+|[`alignTypes`](#packagerulesaligntypes)|boolean|本体と型定義のメジャー・マイナーを揃えるかどうかを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
 
@@ -710,6 +712,20 @@ npx npm-update-package \
 |全パッケージ|`["*"]`|すべてのパッケージ。`*` は単独で指定します。|
 
 名前と glob は大文字と小文字を区別しません。正規表現は RE2 構文で、大文字と小文字を区別する場合は `/pattern/`、区別しない場合は `/pattern/i` と書きます。名前、glob、正規表現の先頭に `!` を付けると、一致する名前を除外します。対象に含めるパターンのいずれかに一致し、どの除外パターンにも一致しない名前が対象です。除外パターンだけを指定した場合は、除外される名前以外のすべてのパッケージが対象になります。
+
+#### `packageRules.alignTypes`
+
+本体と型定義のどちらかに一致するルールのうち、最後に `alignTypes` を指定したルールの値をペア全体に適用します。`@scope/foo` と `@types/scope__foo` も同様です。指定がなければトップレベルの [`alignTypes`](#aligntypes) を引き継ぎます。全体で無効にして、特定のペアだけ `true` で有効にすることもできます。更新対象の依存の種類と `ignorePackages` の指定は引き続き適用されます。
+
+次の例では `express` と `@types/express` の更新先を個別に選び、自動ではグループ化しません。それぞれの `allowedVersions` と `groupName` は有効です。同じ `groupName` を指定すれば、両方の更新を同じプルリクエストにまとめられます。
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["express"], "alignTypes": false }
+  ]
+}
+```
 
 #### `packageRules.allowedVersions`
 

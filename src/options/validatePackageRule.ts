@@ -4,7 +4,7 @@ import { PackageRule, type PackageRuleConfig } from './PackageRules.js'
  * Validates one package rule and identifies invalid fields by rule position.
  * @param rule - The raw rule from the configuration or CLI argument.
  * @param index - The zero-based position of the rule in its array.
- * @returns The validated name patterns and version constraint.
+ * @returns The validated name patterns and update settings.
  * @throws The rule has an invalid shape, an unknown field, or an invalid pattern.
  */
 export const validatePackageRule = (rule: unknown, index: number): PackageRuleConfig => {
@@ -23,6 +23,12 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" by itself.`)
   }
   const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
+  if ('alignTypes' in rule) {
+    if (!actionFields.props.alignTypes.is(rule.alignTypes)) {
+      throw new Error(`Invalid ${position}.alignTypes. Expected a boolean.`)
+    }
+    config.alignTypes = rule.alignTypes
+  }
   if ('allowedVersions' in rule) {
     if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
       throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
@@ -35,8 +41,8 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     }
     config.groupName = rule.groupName
   }
-  if (config.allowedVersions === undefined && config.groupName === undefined) {
-    throw new Error(`${position} must specify allowedVersions or groupName.`)
+  if (Object.keys(actionFields.props).every(key => !Object.hasOwn(config, key))) {
+    throw new Error(`${position} must specify alignTypes, allowedVersions or groupName.`)
   }
   return config
 }
