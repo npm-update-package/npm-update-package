@@ -17,5 +17,5 @@ export const createGroupBranchName = (group: PackageUpdateGroup, shouldIncludeHa
   }
   const targets = packages.map(pkg => `${pkg.name}@${pkg.newVersion.version}`).toSorted((a, b) => a.localeCompare(b, 'en'))
   const hash = createHash('sha256').update(JSON.stringify([name, targets])).digest('hex')
-  return `${branch}--${hash.slice(0, 12)}`
+  return `${branch}--${hash.slice(0, 7)}`
 }
