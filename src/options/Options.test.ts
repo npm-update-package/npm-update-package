@@ -15,7 +15,6 @@ await describe('isOptions', async () => {
     const options: Options = {
       alignTypes: true,
       additionalLabels: ['bot', 'dependencies'],
-      commitMessage: 'test commitMessage',
       dependencyTypes: [
         DependencyType.Dependencies,
         DependencyType.DevDependencies,
@@ -32,7 +31,6 @@ await describe('isOptions', async () => {
       logLevel: LogLevel.Info,
       outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
       prBodyGithubHost: 'github.test',
-      prTitle: 'test prTitle',
       ignorePackages: ['@npm-update-package/example'],
       prBodyNotes: 'test prBodyNotes',
       reviewers: ['npm-update-package-bot']

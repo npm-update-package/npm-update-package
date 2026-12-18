@@ -1,6 +1,5 @@
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import type { PackageUpdateGroup } from '../core/PackageUpdateGroup.js'
-import { renderGroupUpdateMessage } from '../core/renderGroupUpdateMessage.js'
 import { selectUpdateBranchName } from '../git/selectUpdateBranchName.js'
 import { createGroupBranchName } from '../git/createGroupBranchName.js'
 import { hasMatchingUpdatePullRequest } from '../github/pull-request/finder/hasMatchingUpdatePullRequest.js'
@@ -44,7 +43,7 @@ export const processOutdatedGroup = async (
   const afterCreate = strategy === OutdatedPullRequestStrategy.Recreate
     ? async () => { await closePullRequests(findSupersededPullRequests(pullRequests, names)) }
     : undefined
-  const result = await createUpdatePullRequest(dependencies, { group, branchName }, renderGroupUpdateMessage(group.name), update, afterCreate)
+  const result = await createUpdatePullRequest(dependencies, { group, branchName }, update, afterCreate)
   if (result.status === 'created') {
     createdBranches.add(branchName)
   }

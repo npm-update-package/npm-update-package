@@ -29,7 +29,6 @@ import { SemVerLevel } from '../semver/SemVerLevel.js'
 
 const options: Options = {
   alignTypes: true,
-  commitMessage: 'Update {{{packageName}}}',
   dependencyTypes: [
     DependencyType.Dependencies,
     DependencyType.DevDependencies,
@@ -44,8 +43,7 @@ const options: Options = {
   ignorePackages: ['ignored-package'],
   logLevel: LogLevel.Off,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  prBodyGithubHost: 'github.com',
-  prTitle: 'Update {{{packageName}}}'
+  prBodyGithubHost: 'github.com'
 }
 const outdatedPackage: OutdatedPackage = {
   name: 'production-package',

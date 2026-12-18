@@ -74,7 +74,6 @@ const setup = ({ mock }: TestContext) => {
     packageManager: new Npm(),
     branches: [] as Branch[],
     pullRequests: [] as PullRequest[],
-    commitMessageTemplate: 'Update {{{packageName}}} to {{{newVersion}}}',
     updateDependency: update,
     createPullRequest: create,
     closePullRequests: close
@@ -107,7 +106,7 @@ for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
         `git checkout -b ${branchName}`,
         'update package',
         'git add package.json package-lock.json',
-        'git commit --message Update example to 2.0.0',
+        'git commit --message Update dependency example to v2',
         `git push origin ${branchName}`,
         'create pull request',
         ...(strategy === OutdatedPullRequestStrategy.Recreate ? ['close outdated pull requests'] : []),

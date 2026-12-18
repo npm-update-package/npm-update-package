@@ -20,7 +20,6 @@ const validNumber = refinement(number, value => !Number.isNaN(value))
 
 const defaultedOptions = {
   alignTypes: boolean,
-  commitMessage: string,
   dependencyTypes: array(union([
     literal(DependencyType.Dependencies),
     literal(DependencyType.DevDependencies),
@@ -45,8 +44,7 @@ const defaultedOptions = {
     literal(OutdatedPullRequestStrategy.Recreate),
     literal(OutdatedPullRequestStrategy.Skip)
   ]),
-  prBodyGithubHost: string,
-  prTitle: string
+  prBodyGithubHost: string
 }
 
 const optionalOptions = {

@@ -88,7 +88,6 @@ export const main = async (options: Options): Promise<void> => {
       params
     ),
     branches,
-    commitMessageTemplate: options.commitMessage,
     pullRequests,
     closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
     updateDependency: async outdatedPackage => {

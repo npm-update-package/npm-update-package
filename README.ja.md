@@ -22,6 +22,7 @@
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
+  - [PR タイトルとコミットメッセージ](#pr-%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB%E3%81%A8%E3%82%B3%E3%83%9F%E3%83%83%E3%83%88%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8)
 - [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
@@ -29,7 +30,6 @@
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
-  - [`commitMessage`](#commitmessage)
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
   - [`fetchInterval`](#fetchinterval)
@@ -45,7 +45,6 @@
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
-  - [`prTitle`](#prtitle)
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub トークン](#-github-%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3)
@@ -86,6 +85,21 @@ npx npm-update-package --github-token <github-token>
 ```sh
 npx npm-update-package@4 --github-token <github-token>
 ```
+
+### PR タイトルとコミットメッセージ
+
+更新が1件なら、グループ内でもパッケージ名を表示します。メジャー更新では更新先のメジャー番号を、それ以外では完全なバージョンを表示します。
+
+複数件ならグループ名を使います。全件が同じメジャーへのメジャー更新ならメジャー番号を、それ以外は更新先が完全に一致するときだけバージョンを表示します。
+
+| 更新内容 | PR タイトルとコミットメッセージ |
+| --- | --- |
+| `react` のみ 19.2.1 → 19.2.2 | `Update dependency react to v19.2.2` |
+| `react` のみ 18.3.1 → 19.2.0 | `Update dependency react to v19` |
+| React グループで 18.x から 19.2.0 と 19.2.1 へ更新 | `Update React to v19` |
+| React グループの全件を 19.1.0 から 19.2.0 へ更新 | `Update React to v19.2.0` |
+| React グループで 19.1.0 から 19.2.0 と 19.2.1 へ更新 | `Update React` |
+| React グループで 18.x から 19.2.0 と 20.0.0 へ更新 | `Update React` |
 
 ## 📄 設定ファイル
 
@@ -331,45 +345,6 @@ npx npm-update-package \
   --github-token <github-token> \
   --assignees alice bob \
   --assignees-sample-size 1
-```
-
-<a name="--commit-message"></a>
-
-### `commitMessage`
-
-コミットメッセージのテンプレートです。
-
-|項目|値|
-|---|---|
-|CLI 引数|`--commit-message`|
-|型|string|
-|必須|❌|
-|既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
-
-使用できる変数は次のとおりです。
-
-|変数|説明|
-|---|---|
-|`currentVersion`|現在のパッケージバージョン|
-|`newVersion`|更新先のパッケージバージョン|
-|`packageName`|パッケージ名|
-|`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
-|`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --commit-message "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
 <a name="--dependency-types"></a>
@@ -748,7 +723,7 @@ npx npm-update-package \
 
 #### `packageRules.groupName`
 
-同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。グループのタイトルとコミットメッセージには `chore(deps): update <groupName>` を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
+同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。更新が1件でもグループのブランチ名を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`recreate` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
 
@@ -807,45 +782,6 @@ CLI での指定例です。
 npx npm-update-package \
   --github-token <github-token> \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
-```
-
-<a name="--pr-title"></a>
-
-### `prTitle`
-
-プルリクエストのタイトルのテンプレートです。
-
-|項目|値|
-|---|---|
-|CLI 引数|`--pr-title`|
-|型|string|
-|必須|❌|
-|既定値|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
-
-使用できる変数は次のとおりです。
-
-|変数|説明|
-|---|---|
-|`currentVersion`|現在のパッケージバージョン|
-|`newVersion`|更新先のパッケージバージョン|
-|`packageName`|パッケージ名|
-|`level`|セマンティックバージョニングの更新区分（`major` / `minor` / `patch`）|
-|`dependencyType`|依存関係の種類（`dependencies` / `devDependencies` / `peerDependencies` / `bundledDependencies` / `optionalDependencies`）|
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --pr-title "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
 <a name="--reviewers"></a>

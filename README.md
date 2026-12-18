@@ -22,6 +22,7 @@
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
+  - [PR titles and commit messages](#pr-titles-and-commit-messages)
 - [📄 Configuration file](#-configuration-file)
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
@@ -29,7 +30,6 @@
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
-  - [`commitMessage`](#commitmessage)
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
   - [`fetchInterval`](#fetchinterval)
@@ -45,7 +45,6 @@
     - [`packageRules.groupName`](#packagerulesgroupname)
   - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
-  - [`prTitle`](#prtitle)
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
 - [🔑 GitHub token](#-github-token)
@@ -86,6 +85,21 @@ Alternatively, you can use a specific version as follows:
 ```sh
 npx npm-update-package@4 --github-token <github-token>
 ```
+
+### PR titles and commit messages
+
+A single update uses the package name, even in a group. Major updates show the target major number. Other updates show the full version.
+
+Multiple updates use the group name. If every update is a major upgrade to the same major, the message shows that major number. Otherwise, it includes a version only when all targets match exactly.
+
+| Updates | PR title and commit message |
+| --- | --- |
+| Only `react` from 19.2.1 to 19.2.2 | `Update dependency react to v19.2.2` |
+| Only `react` from 18.3.1 to 19.2.0 | `Update dependency react to v19` |
+| React group from 18.x to 19.2.0 and 19.2.1 | `Update React to v19` |
+| React group from 19.1.0 to 19.2.0 for all packages | `Update React to v19.2.0` |
+| React group from 19.1.0 to 19.2.0 and 19.2.1 | `Update React` |
+| React group from 18.x to 19.2.0 and 20.0.0 | `Update React` |
 
 ## 📄 Configuration file
 
@@ -331,45 +345,6 @@ npx npm-update-package \
   --github-token <github-token> \
   --assignees alice bob \
   --assignees-sample-size 1
-```
-
-<a name="--commit-message"></a>
-
-### `commitMessage`
-
-Commit message template.
-
-|Name|Value|
-|---|---|
-|CLI flag|`--commit-message`|
-|type|string|
-|required|❌|
-|default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
-
-Available variables:
-
-|Variable|Description|
-|---|---|
-|`currentVersion`|Current package version|
-|`newVersion`|New package version|
-|`packageName`|Package name|
-|`level`|Semver level (`major`/`minor`/`patch`)|
-|`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
-
-Example using the configuration file
-
-```json
-{
-  "commitMessage": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --commit-message "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
 <a name="--dependency-types"></a>
@@ -749,7 +724,7 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 
 #### `packageRules.groupName`
 
-Packages with available updates and the same `groupName` share one commit and pull request. Group titles and commit messages use `chore(deps): update <groupName>`. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
+Packages with available updates and the same `groupName` share one commit and pull request. The branch keeps its group name even when only one package changes. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
@@ -808,45 +783,6 @@ Example using the CLI
 npx npm-update-package \
   --github-token <github-token> \
   --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
-```
-
-<a name="--pr-title"></a>
-
-### `prTitle`
-
-Pull request title template.
-
-|Name|Value|
-|---|---|
-|CLI flag|`--pr-title`|
-|type|string|
-|required|❌|
-|default|`chore(deps): {{{level}}} update {{{packageName}}} to v{{{newVersion}}}`|
-
-Available variables:
-
-|Variable|Description|
-|---|---|
-|`currentVersion`|Current package version|
-|`newVersion`|New package version|
-|`packageName`|Package name|
-|`level`|Semver level (`major`/`minor`/`patch`)|
-|`dependencyType`|Dependency type (`dependencies`/`devDependencies`/`peerDependencies`/`bundledDependencies`/`optionalDependencies`)|
-
-Example using the configuration file
-
-```json
-{
-  "prTitle": "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --pr-title "chore({{{dependencyType}}}): {{{level}}} update {{{packageName}}} from {{{currentVersion}}} to v{{{newVersion}}}"
 ```
 
 <a name="--reviewers"></a>

@@ -1,6 +1,5 @@
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
-import { renderUpdateTemplate } from '../core/renderUpdateTemplate.js'
 import type { Git } from '../git/Git.js'
 import type { CreatedPullRequest } from '../github/GitHub.js'
 import type { CreatePullRequestParams } from '../github/pull-request/creator/createPullRequest.js'
@@ -12,7 +11,6 @@ export interface CreateDependencyPullRequestDependencies {
   git: Git
   packageManager: PackageManager
   createPullRequest: (params: CreatePullRequestParams) => Promise<CreatedPullRequest>
-  commitMessageTemplate: string
   updateDependency: (outdatedPackage: OutdatedPackage) => Promise<void>
 }
 
@@ -31,7 +29,6 @@ export const createDependencyPullRequest = async (
   branchName: string,
   afterCreate?: () => Promise<void>
 ): Promise<OutdatedPackageResult> => {
-  const message = renderUpdateTemplate(dependencies.commitMessageTemplate, outdatedPackage)
-  return await createUpdatePullRequest(dependencies, { outdatedPackage, branchName }, message,
+  return await createUpdatePullRequest(dependencies, { outdatedPackage, branchName },
     async () => await dependencies.updateDependency(outdatedPackage), afterCreate)
 }

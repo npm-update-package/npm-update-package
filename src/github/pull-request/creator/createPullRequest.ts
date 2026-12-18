@@ -1,8 +1,7 @@
 import sampleSize from 'lodash/sampleSize.js'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
-import { renderGroupUpdateMessage } from '../../../core/renderGroupUpdateMessage.js'
-import { renderUpdateTemplate } from '../../../core/renderUpdateTemplate.js'
+import { renderUpdateMessage } from '../../../core/renderUpdateMessage.js'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import { logger } from '../../../logger/logger.js'
 import type { Options } from '../../../options/Options.js'
@@ -19,7 +18,7 @@ interface CreatePullRequestDependencies {
   options: Pick<
     Options,
     'additionalLabels' | 'assignees' | 'assigneesSampleSize' | 'draftPr' | 'fetchInterval' |
-    'fetchReleaseNotes' | 'prBodyGithubHost' | 'prBodyNotes' | 'prTitle' | 'reviewers' | 'reviewersSampleSize'
+    'fetchReleaseNotes' | 'prBodyGithubHost' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
   >
   github: Pick<GitHub, 'createPullRequest' | 'addLabels' | 'addAssignees' | 'requestReviewers'>
   gitRepo: Pick<GitRepository, 'owner' | 'name'>
@@ -39,12 +38,10 @@ export const createPullRequest = async (
 ): Promise<CreatedPullRequest> => {
   const { options, github, gitRepo, baseBranch, packageManager } = dependencies
   const { branchName } = params
-  const title = 'group' in params
-    ? renderGroupUpdateMessage(params.group.name)
-    : renderUpdateTemplate(options.prTitle, params.outdatedPackage)
+  const update = 'group' in params ? params.group : params.outdatedPackage
+  const title = renderUpdateMessage(update)
   logger.debug(`title=${title}`)
 
-  const update = 'group' in params ? params.group : params.outdatedPackage
   const body = await createPullRequestBody(update, options, packageManager)
   logger.debug(`body=${body}`)
 

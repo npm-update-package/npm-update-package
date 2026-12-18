@@ -27,7 +27,6 @@ import type { runCommand } from './terminal/runCommand.js'
 
 const options: Options = {
   alignTypes: true,
-  commitMessage: 'Update {{{packageName}}}',
   dependencyTypes: [DependencyType.Dependencies],
   draftPr: false,
   fetchInterval: 0,
@@ -37,8 +36,7 @@ const options: Options = {
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
-  prBodyGithubHost: 'github.com',
-  prTitle: 'Update {{{packageName}}}'
+  prBodyGithubHost: 'github.com'
 }
 
 const examplePackage: OutdatedPackage = {
@@ -206,12 +204,15 @@ await describe('main', async () => {
     assert.equal(createPullRequest.mock.callCount(), 1)
     const request = createPullRequest.mock.calls[0]?.arguments[0]
     assert.ok(request)
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'commit'), [
+      ['git', 'commit', '--message', request.title]
+    ])
     const { body, ...attributes } = request
     assert.deepEqual(attributes, {
       ...repository,
       baseBranch: 'main',
       headBranch: createdBranch,
-      title: `Update ${created.name}`,
+      title: `Update dependency ${created.name} to v2`,
       draft: false
     })
     assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), [created.name])
@@ -314,14 +315,16 @@ Created: 2, Skipped: 0, Failed: 0`])
     assert.equal(create.mock.callCount(), 1)
     const request = create.mock.calls[0]?.arguments[0]
     assert.ok(request)
-    assert.equal(request.title, 'chore(deps): update Related dependencies')
+    assert.equal(request.title, 'Update Related dependencies to v2')
     assert.equal(request.headBranch, 'npm-update-package/related-dependencies')
     assert.deepEqual(extractPullRequestMetadata(request.body)?.packages.map(({ name }) => name), packages.toReversed())
     for (const name of packages) {
       assert.ok(request.body.includes(`## ${name}`))
     }
     const commands = runCommandMock.mock.calls.map(({ arguments: args }) => args)
-    assert.equal(commands.filter(([command, verb]) => command === 'git' && verb === 'commit').length, 1)
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'commit'), [
+      ['git', 'commit', '--message', request.title]
+    ])
     assert.equal(commands.filter(([command, verb]) => command === 'git' && verb === 'push').length, 1)
 
     shouldOmitGroupMember = true

@@ -37,10 +37,6 @@ const config: Config = {
       groupName: 'lodash'
     },
     {
-      matchPackageNames: ['mustache', '@types/mustache'],
-      groupName: 'mustache'
-    },
-    {
       matchPackageNames: ['parse-github-url', '@types/parse-github-url'],
       groupName: 'parse-github-url'
     },
