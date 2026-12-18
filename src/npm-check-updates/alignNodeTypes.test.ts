@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
@@ -58,6 +58,13 @@ await describe('alignNodeTypes', async () => {
       const selected = { ...options, nodeVersionSource }
       assert.equal(await alignNodeTypes(selected), selected)
     }
+  })
+
+  await it('propagates read errors when the selected file is a directory', async context => {
+    const file = path.join(project, '.nvmrc')
+    await mkdir(file)
+    context.after(async () => { await rm(file, { recursive: true }) })
+    await assert.rejects(alignNodeTypes({ ...options, nodeVersionSource: 'nvmrc' }), { code: 'EISDIR' })
   })
 
   await it('preserves grouping and honors explicit version constraints including globs', async () => {
