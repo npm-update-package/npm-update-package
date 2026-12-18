@@ -18,7 +18,7 @@ const group: PackageUpdateGroup = {
 }
 
 it('uses a readable and Git-safe group name in the branch', () => {
-  assert.equal(createGroupBranchName(group), 'npm-update-package/groups/grouped-npm-dependencies')
+  assert.equal(createGroupBranchName(group), 'npm-update-package/grouped-npm-dependencies')
   assert.match(createGroupBranchName({ ...group, name: ' Ｊｅｓｔ/@型定義.. ' }), /\/jest-型定義$/)
   assert.match(createGroupBranchName({ ...group, name: '🧪' }), /\/group$/)
   assert.match(createGroupBranchName({ ...group, name: '長'.repeat(60) }), /\/長{48}$/u)

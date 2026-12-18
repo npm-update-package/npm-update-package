@@ -101,13 +101,13 @@ export const main = async (options: Options): Promise<void> => {
   }
   await initializeGitConfig(git, options)
   const groups = compilePackageGroupRules(configuredRules)
-  const createdGroupBranches = new Set<string>()
+  const createdBranches = new Set<string>()
   const results = await processPackageUpdates(
     groupOutdatedPackages(outdatedPackages, groups),
-    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies),
+    async outdatedPackage => await processOutdatedPackage(outdatedPackage, options.outdatedPrStrategy, dependencies, createdBranches),
     async group => await processOutdatedGroup(group, options.outdatedPrStrategy, dependencies, async () => {
       await applyPackageGroup(group, options.dependencyTypes, packageManager.packageFile, packageManager.lockFile)
-    }, createdGroupBranches)
+    }, createdBranches)
   )
   logger.debug(`results=${JSON.stringify(results)}`)
 

@@ -11,7 +11,7 @@ export const createGroupBranchName = (group: PackageUpdateGroup, shouldIncludeHa
   const { name, packages } = group
   const slug = name.normalize('NFKC').toLowerCase().replaceAll(/[^\p{Letter}\p{Number}]+/gu, '-').replaceAll(/^-|-$/g, '')
   const prefix = [...slug].slice(0, 48).join('').replace(/-$/, '') || 'group'
-  const branch = `npm-update-package/groups/${prefix}`
+  const branch = `npm-update-package/${prefix}`
   if (!shouldIncludeHash) {
     return branch
   }

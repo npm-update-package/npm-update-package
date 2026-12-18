@@ -11,8 +11,10 @@ import {
   GitHub,
   type CreatedPullRequest,
   type Label,
+  type PullRequest,
   type Repository
 } from './github/GitHub.js'
+import { createMetadataSection } from './github/pull-request/creator/createMetadataSection.js'
 import { extractPullRequestMetadata } from './github/pull-request/metadata/extractPullRequestMetadata.js'
 import { logger } from './logger/logger.js'
 import { LogLevel } from './logger/LogLevel.js'
@@ -157,12 +159,12 @@ await describe('main', async () => {
     const fetchRepository = mock.method(GitHub.prototype, 'fetchRepository', async () => ({
       default_branch: 'main'
     } as Repository))
-    const fetchBranches = mock.method(GitHub.prototype, 'fetchBranches', async () => [{
-      name: `npm-update-package/${skipped.name}/v2.0.0`,
-      commit: { sha: 'example-sha', url: 'https://api.github.com/repos/example/project/commits/example-sha' },
-      protected: false
-    }])
-    const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
+    const fetchBranches = mock.method(GitHub.prototype, 'fetchBranches', async () => [])
+    const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [{
+      number: 2,
+      labels: [{ name: 'npm-update-package' }],
+      body: createMetadataSection(skipped)
+    } as PullRequest])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
     const installedPackage = path.join(project, 'node_modules', created.name)
     await mkdir(installedPackage, { recursive: true })
@@ -190,7 +192,7 @@ await describe('main', async () => {
       ['git', 'config', 'user.name', options.gitUserName],
       ['git', 'config', 'user.email', options.gitUserEmail]
     ])
-    const createdBranch = `npm-update-package/${created.name}/v2.0.0`
+    const createdBranch = `npm-update-package/${created.name}-v2.0.0`
     assert.deepEqual(commands.filter(([command]) => command === 'npm'), [
       ['npm', 'config', 'get', 'min-release-age'],
       ['npm', 'info', created.name, 'versions', '--json'],
@@ -298,7 +300,7 @@ await describe('main', async () => {
     const request = create.mock.calls[0]?.arguments[0]
     assert.ok(request)
     assert.equal(request.title, 'chore(deps): update Related dependencies')
-    assert.equal(request.headBranch, 'npm-update-package/groups/related-dependencies')
+    assert.equal(request.headBranch, 'npm-update-package/related-dependencies')
     assert.deepEqual(extractPullRequestMetadata(request.body)?.packages.map(({ name }) => name), packages.toReversed())
     for (const name of packages) {
       assert.ok(request.body.includes(`## ${name}`))
