@@ -61,7 +61,7 @@
     "secretlint": "14.1.0",
     "test-each": "7.0.1",
     "tsx": "4.23.15",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "utility-types": "3.11.0"
   },
   "repository": {
