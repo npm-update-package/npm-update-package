@@ -8,7 +8,6 @@ import { checkTypePackageUpdates } from './checkTypePackageUpdates.js'
 import { checkWithVersionConstraints } from './checkWithVersionConstraints.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
 import { findTypePackagePairs } from './findTypePackagePairs.js'
-import { getSelectedDependencyTypes } from './getSelectedDependencyTypes.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
 import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
 
@@ -36,16 +35,15 @@ export const checkForUpdates = async (
     dep,
     ...(ignoreDeps !== undefined && { reject: ignoreDeps })
   }
-  const selectedTypes = getSelectedDependencyTypes(dependencyTypes)
   const { alignTypes, packageRules = [] } = options
   const pairs = alignTypes || packageRules.some(rule => rule.alignTypes === true)
-    ? findTypePackagePairs(pkg, selectedTypes, ignoreDeps, packageRules, alignTypes)
+    ? findTypePackagePairs(pkg, dependencyTypes, ignoreDeps, packageRules, alignTypes)
     : []
   if (rules.length === 0 && pairs.length === 0) {
-    return await runNpmCheckUpdates(pkg, selectedTypes, checkOptions)
+    return await runNpmCheckUpdates(pkg, dependencyTypes, checkOptions)
   }
 
-  const parameters = { pkg, dependencyTypes: selectedTypes, ignoreDeps, options: checkOptions, rules }
+  const parameters = { pkg, dependencyTypes, ignoreDeps, options: checkOptions, rules }
   const alignedNames = new Set(pairs.flatMap(({ runtime, types }) => [runtime, types]))
   const ordinary = await checkWithVersionConstraints(parameters, alignedNames)
   const aligned = pairs.length === 0 ? [] : await checkTypePackageUpdates(pairs, parameters)

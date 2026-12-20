@@ -3,7 +3,6 @@ import type { DependencyType } from '../package-json/DependencyType.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
 import { installLockedVersion } from '../package-manager/npm/installLockedVersion.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
-import { getSelectedDependencyTypes } from './getSelectedDependencyTypes.js'
 import { runWithVersions } from './runWithVersions.js'
 
 /**
@@ -22,7 +21,7 @@ export const applyPackageGroup = async (
 ): Promise<void> => {
   const pkg = await readPackageJson(packageFile)
   const versions = Object.fromEntries(group.packages.map(({ name, newVersion }) => [name, newVersion.version]))
-  const applied = await runWithVersions(pkg, getSelectedDependencyTypes(dependencyTypes), {
+  const applied = await runWithVersions(pkg, dependencyTypes, {
     jsonUpgraded: true,
     dep: createDepOptionValue(dependencyTypes),
     upgrade: true

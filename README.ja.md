@@ -370,7 +370,7 @@ npx npm-update-package \
 |必須|❌|
 |既定値|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
 
-設定ファイルで `dependencyTypes` に `[]` を指定すると、更新の検出と書き込みの対象は `dependencies`、`devDependencies`、`optionalDependencies` の3種類になります。既定の5種類すべてを対象にする場合は、この設定を省略します。
+`dependencyTypes` を指定する場合は、依存関係の種類を1つ以上指定してください。空配列（`[]`）はエラーになります。省略すると、5種類すべてが更新対象になります。
 
 指定できる値は次のとおりです。
 

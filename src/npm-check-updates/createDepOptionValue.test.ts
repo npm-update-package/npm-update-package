@@ -20,8 +20,4 @@ await describe('createDepOptionValue', async () => {
   await it('returns a single value without a separator', () => {
     assert.equal(createDepOptionValue([DependencyType.DevDependencies]), 'dev')
   })
-
-  await it('uses the default lookup sections for an empty list', () => {
-    assert.equal(createDepOptionValue([]), 'prod,dev,optional')
-  })
 })

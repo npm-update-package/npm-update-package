@@ -244,7 +244,7 @@ await describe('checking and applying dependency updates', async () => {
     assert.deepEqual(updated.peerDependencies, { eslint: '^8.26.0' })
   })
 
-  await it('checks and updates default sections for an empty selection and keeps candidates without range minima', async (context) => {
+  await it('checks and updates the selected sections and keeps candidates without range minima', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
     const originalManifest = await readFile(manifestPath, 'utf8')
@@ -270,7 +270,8 @@ await describe('checking and applying dependency updates', async () => {
     }
     run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
 
-    const candidates = await checkForUpdates({ ...options, dependencyTypes: [] })
+    const dependencyTypes = [DependencyType.Dependencies, DependencyType.DevDependencies, DependencyType.OptionalDependencies]
+    const candidates = await checkForUpdates({ ...options, dependencyTypes })
     assert.deepEqual(candidates, [
       {
         name: 'local-package',
@@ -296,7 +297,7 @@ await describe('checking and applying dependency updates', async () => {
     ])
     const optional = candidates.find(candidate => candidate.name === 'optional-package')
     assert.ok(optional !== undefined)
-    assert.deepEqual(await applyUpdate(optional, []), [optional])
+    assert.deepEqual(await applyUpdate(optional, dependencyTypes), [optional])
     const updated = await readPackageJson(manifestPath)
     assert.deepEqual(updated.optionalDependencies, { 'optional-package': '3.0.0' })
     assert.deepEqual(updated.peerDependencies, { 'optional-package': '^1.0.0' })
