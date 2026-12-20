@@ -34,7 +34,7 @@
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
   - [`fetchInterval`](#fetchinterval)
-  - [`fetchReleaseNotes`](#fetchreleasenotes)
+  - [`fetchChangeLogs`](#fetchchangelogs)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
   - [`ignoreDeps`](#ignoredeps)
@@ -486,15 +486,15 @@ npx npm-update-package \
   --fetch-interval 2000
 ```
 
-<a name="--fetch-release-notes"></a>
+<a name="--fetch-change-logs"></a>
 
-### `fetchReleaseNotes`
+### `fetchChangeLogs`
 
-Whether to fetch release notes.
+Whether to look up GitHub Releases and include links in the pull request.
 
 |Name|Value|
 |---|---|
-|CLI flag|`--fetch-release-notes`|
+|CLI flag|`--fetch-change-logs`|
 |type|boolean|
 |required|❌|
 |default|`true`|
@@ -503,7 +503,7 @@ Example using the configuration file
 
 ```json
 {
-  "fetchReleaseNotes": false
+  "fetchChangeLogs": false
 }
 ```
 
@@ -512,7 +512,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --token <github-token> \
-  --fetch-release-notes false
+  --fetch-change-logs false
 ```
 
 <a name="--git-user-email"></a>

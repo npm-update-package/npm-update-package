@@ -38,7 +38,7 @@ const options: Options = {
   ],
   draftPr: false,
   fetchInterval: 0,
-  fetchReleaseNotes: false,
+  fetchChangeLogs: false,
   token: '',
   ignoreDeps: ['ignored-package'],
   logLevel: LogLevel.Off,

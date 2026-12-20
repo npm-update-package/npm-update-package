@@ -35,7 +35,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'true',
     '--fetch-interval',
     '2000',
-    '--fetch-release-notes',
+    '--fetch-change-logs',
     'false',
     '--git-user-email',
     'alice@example.com',
@@ -75,7 +75,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     ],
     draftPr: true,
     fetchInterval: 2000,
-    fetchReleaseNotes: false,
+    fetchChangeLogs: false,
     gitUserEmail: 'alice@example.com',
     gitUserName: 'alice',
     token: 'TEST_TOKEN',
@@ -148,7 +148,7 @@ await it('uses defaults for undefined config values and preserves explicitly set
     export default {
       fetchInterval: undefined,
       logLevel: undefined,
-      fetchReleaseNotes: false,
+      fetchChangeLogs: false,
       reviewers: [],
       reviewersSampleSize: 0
     }
@@ -160,7 +160,7 @@ await it('uses defaults for undefined config values and preserves explicitly set
 
   assert.equal(options.fetchInterval, 1000)
   assert.equal(options.logLevel, LogLevel.Info)
-  assert.equal(options.fetchReleaseNotes, false)
+  assert.equal(options.fetchChangeLogs, false)
   assert.deepEqual(options.reviewers, [])
   assert.equal(options.reviewersSampleSize, 0)
 })

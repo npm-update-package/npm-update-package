@@ -34,7 +34,7 @@
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
   - [`fetchInterval`](#fetchinterval)
-  - [`fetchReleaseNotes`](#fetchreleasenotes)
+  - [`fetchChangeLogs`](#fetchchangelogs)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
   - [`ignoreDeps`](#ignoredeps)
@@ -485,15 +485,15 @@ npx npm-update-package \
   --fetch-interval 2000
 ```
 
-<a name="--fetch-release-notes"></a>
+<a name="--fetch-change-logs"></a>
 
-### `fetchReleaseNotes`
+### `fetchChangeLogs`
 
-リリースノートを取得するかどうかを指定します。
+GitHub Releases を検索し、該当するリリースへのリンクをプルリクエスト本文に掲載するかどうかを指定します。
 
 |項目|値|
 |---|---|
-|CLI 引数|`--fetch-release-notes`|
+|CLI 引数|`--fetch-change-logs`|
 |型|boolean|
 |必須|❌|
 |既定値|`true`|
@@ -502,7 +502,7 @@ npx npm-update-package \
 
 ```json
 {
-  "fetchReleaseNotes": false
+  "fetchChangeLogs": false
 }
 ```
 
@@ -511,7 +511,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --token <github-token> \
-  --fetch-release-notes false
+  --fetch-change-logs false
 ```
 
 <a name="--git-user-email"></a>

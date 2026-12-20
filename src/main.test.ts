@@ -31,7 +31,7 @@ const options: Options = {
   dependencyTypes: [DependencyType.Dependencies],
   draftPr: false,
   fetchInterval: 0,
-  fetchReleaseNotes: false,
+  fetchChangeLogs: false,
   token: 'test-token-to-redact',
   gitUserEmail: 'bot@example.com',
   gitUserName: 'example-bot',

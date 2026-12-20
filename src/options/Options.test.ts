@@ -25,7 +25,7 @@ await describe('isOptions', async () => {
       ],
       draftPr: true,
       fetchInterval: 1000,
-      fetchReleaseNotes: true,
+      fetchChangeLogs: true,
       gitUserEmail: 'octocat@example.com',
       gitUserName: 'octocat',
       token: 'test token',
