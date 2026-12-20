@@ -21,11 +21,10 @@ export const validateConfig = (config: unknown): Config => {
     throw new Error(`Unknown configuration options: ${unknownOptions.join(', ')}.`)
   }
 
-  if ('packageRules' in config && config.packageRules !== undefined) {
-    validatePackageRules(config.packageRules)
-  }
-
-  const result = configSchema.decode(config)
+  const normalized = 'packageRules' in config && config.packageRules !== undefined
+    ? { ...config, packageRules: validatePackageRules(config.packageRules) }
+    : config
+  const result = configSchema.decode(normalized)
   if (isLeft(result)) {
     const invalidOptions = new Set(result.left.map(({ context }) => context[1]?.key))
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)

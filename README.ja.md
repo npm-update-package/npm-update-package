@@ -789,6 +789,8 @@ npx npm-update-package \
 
 #### `packageRules.groupName`
 
+グループ名の前後の空白は取り除きます。空白だけの名前は指定できません。
+
 同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。更新が1件でもグループのブランチ名を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`replace` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
