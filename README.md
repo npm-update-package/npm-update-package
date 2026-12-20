@@ -696,6 +696,8 @@ Allowed values:
 |`recreate`|Replace older pull requests with a new one.|
 |`skip`|Wait while a pull request for the dependency is open.|
 
+The updater identifies open pull requests by their branch and the metadata in the PR body. The source branch must belong to the same repository and match the generated name for the dependency or group, including any hash suffix. Changing or removing labels does not affect tracking. Forks and pull requests with missing or invalid metadata are ignored.
+
 Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when an open pull request already targets that exact version. If the branch name is occupied by a different update, the updater tries a name with a hash suffix.
 
 With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.

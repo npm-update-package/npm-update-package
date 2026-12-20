@@ -1,21 +1,14 @@
 import type { PullRequest } from '../../GitHub.js'
-import { extractPullRequestMetadata } from '../metadata/extractPullRequestMetadata.js'
+import type { UpdatePullRequest } from './identifyUpdatePullRequests.js'
 
 /**
  * Finds tracked update pull requests whose metadata includes the dependency.
- * @param pullRequests - The pull requests already fetched from GitHub.
+ * @param pullRequests - The identified update pull requests.
  * @param packageName - The dependency name to look up.
  * @returns The matching pull requests in the original order.
  */
-export const findPullRequestsByPackageName = (pullRequests: readonly PullRequest[], packageName: string): PullRequest[] => {
+export const findPullRequestsByPackageName = (pullRequests: readonly UpdatePullRequest[], packageName: string): PullRequest[] => {
   return pullRequests
-    .filter(({ labels }) => labels.some(({ name }) => name === 'npm-update-package'))
-    .filter(({ body }) => {
-      if (body === null) {
-        return false
-      }
-
-      const metadata = extractPullRequestMetadata(body)
-      return metadata?.packages.some(({ name }) => name === packageName) ?? false
-    })
+    .filter(({ metadata }) => metadata.packages.some(({ name }) => name === packageName))
+    .map(({ pullRequest }) => pullRequest)
 }

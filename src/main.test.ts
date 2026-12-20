@@ -7,6 +7,7 @@ import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
 import { mockNpmCheckUpdates } from '../test/mockNpmCheckUpdates.js'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
+import { createBranchName } from './git/createBranchName.js'
 import {
   GitHub,
   type CreatedPullRequest,
@@ -184,9 +185,11 @@ await describe('main', async () => {
     const fetchBranches = mock.method(GitHub.prototype, 'fetchBranches', async () => [])
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [{
       number: 2,
-      labels: [{ name: 'npm-update-package' }],
+      head: { repo: { id: 1 }, ref: createBranchName(skipped) },
+      base: { repo: { id: 1 } },
+      labels: [],
       body: createMetadataSection(skipped)
-    } as PullRequest])
+    } as unknown as PullRequest])
     mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
     const installedPackage = path.join(project, 'node_modules', created.name)
     await mkdir(installedPackage, { recursive: true })

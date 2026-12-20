@@ -8,6 +8,7 @@ import { createGitHub } from './github/createGitHub.js'
 import { ensureLabel } from './github/label/creator/ensureLabel.js'
 import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
 import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
+import { identifyUpdatePullRequests } from './github/pull-request/finder/identifyUpdatePullRequests.js'
 import { logger } from './logger/logger.js'
 import { alignNodeTypes } from './npm-check-updates/alignNodeTypes.js'
 import { applyPackageGroup } from './npm-check-updates/applyPackageGroup.js'
@@ -90,7 +91,7 @@ export const main = async (input: Options): Promise<void> => {
       params
     ),
     branches,
-    pullRequests,
+    pullRequests: identifyUpdatePullRequests(pullRequests),
     closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
     updateDependency: async outdatedPackage => {
       await updatePackage(
