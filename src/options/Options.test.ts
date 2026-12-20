@@ -19,7 +19,6 @@ await describe('isOptions', async () => {
         DependencyType.Dependencies,
         DependencyType.DevDependencies,
         DependencyType.PeerDependencies,
-        DependencyType.BundledDependencies,
         DependencyType.OptionalDependencies
       ],
       draftPr: true,
