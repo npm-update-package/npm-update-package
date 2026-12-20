@@ -41,6 +41,7 @@ const options: Options = {
   fetchChangeLogs: false,
   token: '',
   ignoreDeps: ['ignored-package'],
+  labels: ['npm-update-package'],
   logLevel: LogLevel.Off,
   nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,

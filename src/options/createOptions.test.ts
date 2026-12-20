@@ -20,7 +20,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const argv = [
     'node',
     'npm-update-package',
-    '--additional-labels',
+    '--labels',
     'bot',
     'dependencies',
     '--assignees',
@@ -66,7 +66,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const expected: Options = {
     alignNodeTypes: false,
     alignTypes: true,
-    additionalLabels: ['bot', 'dependencies'],
+    labels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
     assigneesSampleSize: 1,
     dependencyTypes: [
@@ -89,6 +89,24 @@ await it('createOptions parses explicit CLI values', async (context) => {
     reviewersSampleSize: 1
   }
   assert.deepStrictEqual(actual, expected)
+})
+
+await it('replaces the default labels and lets the CLI override or clear configured labels', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
+  await writeFile(file, JSON.stringify({ labels: ['dependencies'] }))
+  const configured = await createOptions(cliOptions, argv, cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--labels', 'npm-update-package', 'bot'], cwd)
+  const cleared = await createOptions(cliOptions, [...argv, '--labels'], cwd)
+  assert.deepEqual(configured.labels, ['dependencies'])
+  assert.deepEqual(overridden.labels, ['npm-update-package', 'bot'])
+  assert.deepEqual(cleared.labels, [])
+
+  await writeFile(file, JSON.stringify({ labels: [] }))
+  const empty = await createOptions(cliOptions, argv, cwd)
+  assert.deepEqual(empty.labels, [])
 })
 
 await it('uses explicit CLI values before config values and defaults', async (context) => {

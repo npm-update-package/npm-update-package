@@ -6,6 +6,7 @@ import { parseGitRepository } from './git/parseGitRepository.js'
 import { initializeGitConfig } from './git/initializeGitConfig.js'
 import { createGitHub } from './github/createGitHub.js'
 import { ensureLabel } from './github/label/creator/ensureLabel.js'
+import { defaultLabel } from './github/label/defaultLabel.js'
 import { closePullRequests } from './github/pull-request/closer/closePullRequests.js'
 import { createPullRequest } from './github/pull-request/creator/createPullRequest.js'
 import { identifyUpdatePullRequests } from './github/pull-request/finder/identifyUpdatePullRequests.js'
@@ -77,11 +78,9 @@ export const main = async (input: Options): Promise<void> => {
   })
   logger.debug(`pullRequests=${JSON.stringify(pullRequests)}`)
 
-  await ensureLabel(github, gitRepo, {
-    name: 'npm-update-package',
-    description: 'Created by npm-update-package',
-    color: 'A00F21'
-  })
+  if (options.labels.includes(defaultLabel.name)) {
+    await ensureLabel(github, gitRepo, defaultLabel)
+  }
 
   const dependencies: ProcessOutdatedPackageDependencies = {
     git,

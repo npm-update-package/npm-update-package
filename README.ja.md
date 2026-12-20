@@ -26,7 +26,6 @@
 - [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
-  - [`additionalLabels`](#additionallabels)
   - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
@@ -38,6 +37,7 @@
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
   - [`ignoreDeps`](#ignoredeps)
+  - [`labels`](#labels)
   - [`logLevel`](#loglevel)
   - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
@@ -235,34 +235,6 @@ ignoreDeps = ["@npm-update-package/example"]
 一部のオプションには、`{{packageName}}`（HTML エスケープあり）や `{{{packageName}}}`（HTML エスケープなし）のように変数を埋め込めます。
 
 設定ファイルの例には `npm-update-package.config.json` を使います。
-
-<a name="--additional-labels"></a>
-
-### `additionalLabels`
-
-プルリクエストに `npm-update-package` とあわせて付けるラベルです。
-
-|項目|値|
-|---|---|
-|CLI 引数|`--additional-labels`|
-|型|string[]|
-|必須|❌|
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "additionalLabels": ["bot", "dependencies"]
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --token <github-token> \
-  --additional-labels bot dependencies
-```
 
 <a name="--align-node-types"></a>
 
@@ -598,6 +570,37 @@ CLI での指定例です。
 npx npm-update-package \
   --token <github-token> \
   --ignore-deps @types/jest jest
+```
+
+<a name="--labels"></a>
+
+### `labels`
+
+新しいプルリクエストに付けるラベルです。指定したリストで既定値を置き換えます。他のラベルと一緒に `npm-update-package` も付けたい場合は、リストに含めてください。リストに含まれる `npm-update-package` がリポジトリにない場合は自動で作成します。
+
+ラベルを付けない場合は、設定ファイルで `"labels": []` を指定するか、CLI で `--labels` を値なしで指定します。
+
+|項目|値|
+|---|---|
+|CLI 引数|`--labels`|
+|型|string[]|
+|必須|❌|
+|既定値|`["npm-update-package"]`|
+
+設定ファイルでの指定例です。
+
+```json
+{
+  "labels": ["bot", "dependencies"]
+}
+```
+
+CLI での指定例です。
+
+```sh
+npx npm-update-package \
+  --token <github-token> \
+  --labels bot dependencies
 ```
 
 <a name="--log-level"></a>

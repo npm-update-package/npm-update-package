@@ -39,6 +39,7 @@ const defaultedOptions = {
   draftPr: boolean,
   fetchInterval: validNumber,
   fetchChangeLogs: boolean,
+  labels: array(string),
   logLevel: union([
     literal(LogLevel.Off),
     literal(LogLevel.Fatal),
@@ -58,7 +59,6 @@ const defaultedOptions = {
 }
 
 const optionalOptions = {
-  additionalLabels: array(string),
   assignees: array(string),
   assigneesSampleSize: validNumber,
   gitUserEmail: string,
