@@ -48,10 +48,10 @@ flowchart TD
     failed --> cleanup["Restore the files, switch back, and remove the local branch"]
     updated -->|Yes| push["Commit and push the changes"]
     push --> pr["Create the pull request"]
-    pr --> recreate{"Recreate strategy?"}
-    recreate -->|Yes| close["Close older pull requests"]
+    pr --> replace{"Replace strategy?"}
+    replace -->|Yes| close["Close older pull requests"]
     close --> cleanup
-    recreate -->|No| cleanup
+    replace -->|No| cleanup
     cleanup --> nextPackage
 ```
 

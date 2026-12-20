@@ -12,8 +12,8 @@ import {
 await describe('isOutdatedPullRequestStrategy', async () => {
   await describe('returns whether value is OutdatedPullRequestStrategy', async () => {
     const inputs: Array<[value: unknown, expected: boolean]> = [
-      [OutdatedPullRequestStrategy.Create, true],
-      [OutdatedPullRequestStrategy.Recreate, true],
+      [OutdatedPullRequestStrategy.Keep, true],
+      [OutdatedPullRequestStrategy.Replace, true],
       [OutdatedPullRequestStrategy.Skip, true],
       ['unknown', false]
     ]

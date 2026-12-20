@@ -30,7 +30,7 @@ await describe('isOptions', async () => {
       token: 'test token',
       logLevel: LogLevel.Info,
       nodeVersionSource: 'engines',
-      outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
+      outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
       prBodyGithubHost: 'github.test',
       ignoreDeps: ['@npm-update-package/example'],
       prBodyNotes: 'test prBodyNotes',
@@ -38,6 +38,11 @@ await describe('isOptions', async () => {
     }
     const inputs: Array<[value: unknown, expected: boolean]> = [
       [options, true],
+      [{ ...options, outdatedPrStrategy: 'keep' }, true],
+      [{ ...options, outdatedPrStrategy: 'replace' }, true],
+      [{ ...options, outdatedPrStrategy: 'skip' }, true],
+      [{ ...options, outdatedPrStrategy: 'create' }, false],
+      [{ ...options, outdatedPrStrategy: 'recreate' }, false],
       [{ ...options, nodeVersionSource: 'package.json' }, false],
       [{ ...options, labels: [] }, true],
       [{ ...options, labels: [123] }, false],

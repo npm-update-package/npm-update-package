@@ -128,11 +128,11 @@ export const cliOptions: CLIOption[] = [
     type: OptionType.String,
     required: false,
     choices: [
-      OutdatedPullRequestStrategy.Create,
-      OutdatedPullRequestStrategy.Recreate,
+      OutdatedPullRequestStrategy.Keep,
+      OutdatedPullRequestStrategy.Replace,
       OutdatedPullRequestStrategy.Skip
     ],
-    default: OutdatedPullRequestStrategy.Recreate
+    default: OutdatedPullRequestStrategy.Replace
   },
   {
     name: 'package-rules',

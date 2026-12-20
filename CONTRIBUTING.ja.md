@@ -48,10 +48,10 @@ flowchart TD
     failed --> cleanup["ファイルを復元し、元のブランチへ戻って一時ブランチを削除する"]
     updated -->|はい| push["変更をコミットしてプッシュする"]
     push --> pr["プルリクエストを作成する"]
-    pr --> recreate{"recreate 戦略か"}
-    recreate -->|はい| close["古いプルリクエストを閉じる"]
+    pr --> replace{"replace 戦略か"}
+    replace -->|はい| close["古いプルリクエストを閉じる"]
     close --> cleanup
-    recreate -->|いいえ| cleanup
+    replace -->|いいえ| cleanup
     cleanup --> nextPackage
 ```
 

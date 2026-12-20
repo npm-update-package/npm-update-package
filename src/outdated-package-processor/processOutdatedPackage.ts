@@ -53,7 +53,7 @@ export const processOutdatedPackage = async (
     }
   }
 
-  const afterCreate = strategy === OutdatedPullRequestStrategy.Recreate
+  const afterCreate = strategy === OutdatedPullRequestStrategy.Replace
     ? async () => {
       const matchingPullRequests = findSupersededPullRequests(pullRequests, [outdatedPackage.name])
       logger.trace(`pullRequests=${JSON.stringify(matchingPullRequests)}`)

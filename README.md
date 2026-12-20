@@ -659,21 +659,23 @@ What to do when outdated pull requests exist.
 |CLI flag|`--outdated-pr-strategy`|
 |type|string|
 |required|❌|
-|default|`recreate`|
+|default|`replace`|
 
 Allowed values:
 
 |Value|Description|
 |---|---|
-|`create`|Open a new pull request and keep older ones open.|
-|`recreate`|Replace older pull requests with a new one.|
+|`keep`|Open a new pull request and keep older ones open.|
+|`replace`|Replace older pull requests with a new one.|
 |`skip`|Wait while a pull request for the dependency is open.|
+
+If you use the old values in your configuration file or CLI arguments, change `create` to `keep` and `recreate` to `replace`. The behavior of each strategy is unchanged.
 
 The updater identifies open pull requests by their branch and the metadata in the PR body. The source branch must belong to the same repository and match the generated name for the dependency or group, including any hash suffix. Changing or removing labels does not affect tracking. Forks and pull requests with missing or invalid metadata are ignored.
 
 Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when an open pull request already targets that exact version. If the branch name is occupied by a different update, the updater tries a name with a hash suffix.
 
-With `recreate`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
+With `replace`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
 
 With `skip`, a later run can propose a new update after the existing pull request has been merged or closed.
 
@@ -681,7 +683,7 @@ Example using the configuration file
 
 ```json
 {
-  "outdatedPrStrategy": "create"
+  "outdatedPrStrategy": "keep"
 }
 ```
 
@@ -690,7 +692,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --token <github-token> \
-  --outdated-pr-strategy create
+  --outdated-pr-strategy keep
 ```
 
 <a name="--package-rules"></a>
@@ -806,7 +808,7 @@ To select versions independently and keep both updates in one pull request, list
 
 Packages with available updates and the same `groupName` share one commit and pull request. The branch keeps its group name even when only one package changes. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
-With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `recreate`, the updater closes existing pull requests whose packages are all covered by the new pull request.
+With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `replace`, the updater closes existing pull requests whose packages are all covered by the new pull request.
 
 <a name="--pr-body-github-host"></a>
 
