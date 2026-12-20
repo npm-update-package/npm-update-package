@@ -687,7 +687,7 @@ Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowe
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether type definitions follow their runtime versions.|
-|[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
+|[`allowedVersions`](#packagerulesallowedversions)|String / `null`|Limits the versions those packages can update to.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string / `null`|Names the pull request group for those packages.|
 
 When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
@@ -779,6 +779,8 @@ To select versions independently and keep both updates in one pull request, list
 ```
 
 #### `packageRules.allowedVersions`
+
+Set `allowedVersions` to `null` to clear an earlier constraint. Omitting it keeps the previous setting. For `@types/node`, `null` restores automatic alignment when enabled, while `"*"` remains an explicit constraint.
 
 |Syntax|Example|Allows|
 |---|---|---|

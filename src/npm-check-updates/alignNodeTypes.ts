@@ -21,11 +21,11 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
     return options
   }
 
-  const hasVersionRule = rules.some(rule =>
+  const versionRule = rules.findLast(rule =>
     rule.allowedVersions !== undefined && compilePackageNamePatterns(rule.matchPackageNames)(name)
   )
   const ignored = options.ignoreDeps?.some(pattern => compileIgnoredPackagePattern(pattern)(name))
-  if (hasVersionRule || ignored === true) {
+  if (ignored === true || typeof versionRule?.allowedVersions === 'string') {
     return options
   }
 

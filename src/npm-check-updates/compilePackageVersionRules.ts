@@ -13,6 +13,6 @@ export const compilePackageVersionRules = (rules: readonly PackageRuleConfig[]):
     ? []
     : {
         matchesName: compilePackageNamePatterns(matchPackageNames),
-        allowsVersion: compileAllowedVersions(allowedVersions)
+        allowsVersion: allowedVersions === null ? undefined : compileAllowedVersions(allowedVersions)
       })
 }
