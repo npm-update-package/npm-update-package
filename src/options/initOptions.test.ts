@@ -17,7 +17,7 @@ await it('initOptions uses CLI defaults when only a token is given', async (cont
   assert.equal(options.alignTypes, true)
   assert.equal(options.logLevel, LogLevel.Info)
   assert.equal(options.outdatedPrStrategy, OutdatedPullRequestStrategy.Recreate)
-  assert.equal(options.fetchReleaseNotes, true)
+  assert.equal(options.fetchChangeLogs, true)
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.dependencyTypes, Object.values(DependencyType))
 })

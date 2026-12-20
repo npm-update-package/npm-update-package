@@ -36,7 +36,7 @@ const notes = 'Review the migration guide.'
 const cases: Array<{
   title: string
   repository?: string
-  fetchReleaseNotes: boolean
+  fetchChangeLogs: boolean
   releases: Release[]
   fetchCalls: number
   bodyNotes?: string
@@ -46,7 +46,7 @@ const cases: Array<{
   {
     title: 'includes release notes, the GitHub comparison, and custom notes',
     repository: githubRepository,
-    fetchReleaseNotes: true,
+    fetchChangeLogs: true,
     releases: [release],
     fetchCalls: 1,
     bodyNotes: notes,
@@ -56,7 +56,7 @@ const cases: Array<{
   {
     title: 'omits the release section if no releases were found',
     repository: githubRepository,
-    fetchReleaseNotes: true,
+    fetchChangeLogs: true,
     releases: [],
     fetchCalls: 1,
     present: [compareLink],
@@ -65,7 +65,7 @@ const cases: Array<{
   {
     title: 'does not fetch release notes when disabled',
     repository: githubRepository,
-    fetchReleaseNotes: false,
+    fetchChangeLogs: false,
     releases: [release],
     fetchCalls: 0,
     present: [compareLink],
@@ -73,7 +73,7 @@ const cases: Array<{
   },
   {
     title: 'uses package comparison links when there is no repository',
-    fetchReleaseNotes: true,
+    fetchChangeLogs: true,
     releases: [],
     fetchCalls: 0,
     present: ['https://npmfs.com/compare/'],
@@ -82,7 +82,7 @@ const cases: Array<{
   {
     title: 'does not fetch GitHub releases for a non-GitHub repository',
     repository: 'https://gitlab.com/example/dependency',
-    fetchReleaseNotes: true,
+    fetchChangeLogs: true,
     releases: [],
     fetchCalls: 0,
     present: ['https://npmfs.com/compare/'],
@@ -110,7 +110,7 @@ await describe('createPullRequestBody', async () => {
 
       const options = {
         fetchInterval: 0,
-        fetchReleaseNotes: fixture.fetchReleaseNotes,
+        fetchChangeLogs: fixture.fetchChangeLogs,
         prBodyGithubHost: 'togithub.com',
         ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
       }

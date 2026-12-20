@@ -16,7 +16,7 @@ import { createReleaseNotesSection } from './createReleaseNotesSection.js'
  */
 export const createPackageUpdateSections = async (
   outdatedPackage: OutdatedPackage,
-  options: Pick<Options, 'fetchInterval' | 'fetchReleaseNotes' | 'prBodyGithubHost'>,
+  options: Pick<Options, 'fetchInterval' | 'fetchChangeLogs' | 'prBodyGithubHost'>,
   packageManager: Pick<PackageManager, 'getVersions'>
 ): Promise<string[]> => {
   const sections: string[] = []
@@ -24,7 +24,7 @@ export const createPackageUpdateSections = async (
   const gitRepo = extractRepository(installedPackage)
   sections.push(createPackageDiffsSection({ outdatedPackage, gitRepo, githubHost: options.prBodyGithubHost }))
 
-  if (options.fetchReleaseNotes && gitRepo?.isGitHub === true) {
+  if (options.fetchChangeLogs && gitRepo?.isGitHub === true) {
     const releases = await fetchReleases(packageManager, {
       gitRepo,
       packageName: outdatedPackage.name,

@@ -73,8 +73,8 @@ export const cliOptions: CLIOption[] = [
     default: 1000
   },
   {
-    name: 'fetch-release-notes',
-    description: 'Whether to fetch release notes',
+    name: 'fetch-change-logs',
+    description: 'Whether to look up GitHub Releases and include links in the pull request',
     type: OptionType.Boolean,
     required: false,
     default: true

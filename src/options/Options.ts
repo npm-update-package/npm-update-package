@@ -38,7 +38,7 @@ const defaultedOptions = {
   ])),
   draftPr: boolean,
   fetchInterval: validNumber,
-  fetchReleaseNotes: boolean,
+  fetchChangeLogs: boolean,
   logLevel: union([
     literal(LogLevel.Off),
     literal(LogLevel.Fatal),
