@@ -3,7 +3,6 @@ import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
 import { createDepOptionValue } from './createDepOptionValue.js'
-import { getSelectedDependencyTypes } from './getSelectedDependencyTypes.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
 import { runNpmCheckUpdates } from './runNpmCheckUpdates.js'
 import { runWithVersions } from './runWithVersions.js'
@@ -27,8 +26,7 @@ export const applyUpdate = async (
     filter: outdatedPackage.name,
     upgrade: true
   }
-  const selectedTypes = getSelectedDependencyTypes(dependencyTypes)
   return rule === undefined
-    ? await runNpmCheckUpdates(pkg, selectedTypes, updateOptions)
-    : await runWithVersions(pkg, selectedTypes, updateOptions, { [outdatedPackage.name]: outdatedPackage.newVersion.version })
+    ? await runNpmCheckUpdates(pkg, dependencyTypes, updateOptions)
+    : await runWithVersions(pkg, dependencyTypes, updateOptions, { [outdatedPackage.name]: outdatedPackage.newVersion.version })
 }

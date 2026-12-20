@@ -4,7 +4,6 @@ import type { Options } from '../options/Options.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
 import { compileIgnoredPackagePattern } from './compileIgnoredPackagePattern.js'
 import { getNodeTypesRange } from './getNodeTypesRange.js'
-import { getSelectedDependencyTypes } from './getSelectedDependencyTypes.js'
 import { readNodeVersion } from './readNodeVersion.js'
 
 const name = '@types/node'
@@ -25,7 +24,7 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
   }
 
   const pkg = await readPackageJson('./package.json')
-  if (getSelectedDependencyTypes(options.dependencyTypes).every(type => pkg[type]?.[name] === undefined)) {
+  if (options.dependencyTypes.every(type => pkg[type]?.[name] === undefined)) {
     return options
   }
 

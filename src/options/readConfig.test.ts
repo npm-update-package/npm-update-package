@@ -98,6 +98,16 @@ await it('rejects invalid JSON and reports invalid options without their values'
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
+await it('requires at least one dependency type when dependencyTypes is specified', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.json`)
+  await writeFile(file, '{"dependencyTypes":[]}')
+  await assert.rejects(readConfig(project), /Invalid configuration options: dependencyTypes/)
+
+  await writeFile(file, '{"dependencyTypes":["peerDependencies"]}')
+  assert.deepEqual(await readConfig(project), { dependencyTypes: ['peerDependencies'] })
+})
+
 await it('rejects malformed JSONC instead of applying a partial config', async (context) => {
   const project = await createProject(context)
   await writeFile(path.join(project, `${configName}.jsonc`), '{"logLevel":"info", invalid}')

@@ -26,16 +26,18 @@ export const nodeVersionSource = keyof({
   'node-version': true
 })
 
+const dependencyType = union([
+  literal(DependencyType.Dependencies),
+  literal(DependencyType.DevDependencies),
+  literal(DependencyType.PeerDependencies),
+  literal(DependencyType.BundledDependencies),
+  literal(DependencyType.OptionalDependencies)
+])
+
 const defaultedOptions = {
   alignNodeTypes: boolean,
   alignTypes: boolean,
-  dependencyTypes: array(union([
-    literal(DependencyType.Dependencies),
-    literal(DependencyType.DevDependencies),
-    literal(DependencyType.PeerDependencies),
-    literal(DependencyType.BundledDependencies),
-    literal(DependencyType.OptionalDependencies)
-  ])),
+  dependencyTypes: refinement(array(dependencyType), types => types.length > 0),
   draftPr: boolean,
   fetchChangeLogs: boolean,
   labels: array(string),
