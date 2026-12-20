@@ -23,7 +23,7 @@ export const fetchChangeLog = async (gitRepo: GitRepository): Promise<Map<string
           return new Map()
         }
       }
-      return parseChangeLog(markdown + decoder.decode())
+      return await parseChangeLog(markdown + decoder.decode())
     }
   } catch {
     // Missing or malformed changelogs must not prevent PR creation.
