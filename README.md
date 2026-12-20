@@ -230,8 +230,6 @@ ignoreDeps = ["@npm-update-package/example"]
 
 Use the keys below in your configuration file. Where a CLI flag is listed, it normally overrides the corresponding value for one run.
 
-Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
-
 The configuration file examples use `npm-update-package.config.json`.
 
 <a name="--align-types"></a>
