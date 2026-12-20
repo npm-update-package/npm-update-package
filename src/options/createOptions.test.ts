@@ -41,7 +41,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'alice@example.com',
     '--git-user-name',
     'alice',
-    '--github-token',
+    '--token',
     'TEST_TOKEN',
     '--ignore-deps',
     '@types/jest',
@@ -78,7 +78,7 @@ await it('createOptions parses explicit CLI values', async (context) => {
     fetchReleaseNotes: false,
     gitUserEmail: 'alice@example.com',
     gitUserName: 'alice',
-    githubToken: 'TEST_TOKEN',
+    token: 'TEST_TOKEN',
     ignoreDeps: ['@types/jest', 'jest'],
     logLevel: LogLevel.Debug,
     nodeVersionSource: 'engines',
@@ -104,7 +104,7 @@ await it('uses explicit CLI values before config values and defaults', async (co
   }))
 
   const options = await createOptions(cliOptions, [
-    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
+    'node', 'npm-update-package', '--token', 'TEST_TOKEN',
     '--align-node-types', 'false', '--align-types', 'false', '--draft-pr', 'false', '--ignore-deps', 'from-cli'
   ], cwd)
 
@@ -115,14 +115,14 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.equal(options.logLevel, LogLevel.Debug)
   assert.deepEqual(options.reviewers, ['from-config'])
   assert.equal(options.fetchInterval, 1000)
-  assert.equal(options.githubToken, 'TEST_TOKEN')
+  assert.equal(options.token, 'TEST_TOKEN')
 })
 
 await it('keeps Node type alignment disabled until explicitly enabled even when a source is set', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"nodeVersionSource":"volta"}')
-  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
   const configured = await createOptions(cliOptions, argv, cwd)
   const overridden = await createOptions(cliOptions, [...argv, '--align-node-types', '--node-version-source', 'node-version'], cwd)
   assert.equal(configured.nodeVersionSource, 'volta')
@@ -137,7 +137,7 @@ await it('rejects a CLI override without a value when the option requires a stri
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"prBodyGithubHost":"github.test"}')
 
   await assert.rejects(createOptions(cliOptions, [
-    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--pr-body-github-host'
+    'node', 'npm-update-package', '--token', 'TEST_TOKEN', '--pr-body-github-host'
   ], cwd), { message: 'Failed to parse command-line options.' })
 })
 
@@ -155,7 +155,7 @@ await it('uses defaults for undefined config values and preserves explicitly set
   `)
 
   const options = await createOptions(cliOptions, [
-    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN'
+    'node', 'npm-update-package', '--token', 'TEST_TOKEN'
   ], cwd)
 
   assert.equal(options.fetchInterval, 1000)
@@ -169,7 +169,7 @@ await it('loads package rules from the configuration file and reports invalid ru
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   const config = path.join(cwd, 'npm-update-package.config.json')
-  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
   const packageRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
 
   await writeFile(config, JSON.stringify({ packageRules }))
@@ -186,7 +186,7 @@ await it('appends CLI package rules after file rules and validates the CLI input
   const config = path.join(cwd, 'npm-update-package.config.json')
   const configuredRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<6' }]
   const cliRules = [{ matchPackageNames: ['typescript'], allowedVersions: '<5.5.0' }]
-  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+  const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
   await writeFile(config, JSON.stringify({ packageRules: configuredRules }))
 
   const fromCli = await createOptions(cliOptions, [...argv, `--package-rules=${JSON.stringify(cliRules)}`], cwd)

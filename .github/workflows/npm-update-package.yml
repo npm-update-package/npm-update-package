@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
+      - uses: munierujp/setup-npm@8322bfa89fdde89d29fc114614f8746341d86100 # v2.0.1
       - run: npm ci
       - name: Generate token
         id: generate_token
@@ -27,6 +28,6 @@ jobs:
       - name: Create dependency pull requests
         run: |
           gh auth setup-git
-          node --import tsx/esm src/bin/npm-update-package.ts --github-token "$GITHUB_TOKEN"
+          node --import tsx/esm src/bin/npm-update-package.ts --token "$GITHUB_TOKEN"
         env:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}

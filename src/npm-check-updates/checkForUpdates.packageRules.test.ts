@@ -39,7 +39,7 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({ name: 'test
 await writeFile(path.join(project, 'package-lock.json'), '{}')
 process.chdir(project)
 const options = await createOptions(cliOptions, [
-  'node', 'npm-update-package', '--github-token', 'TEST_TOKEN',
+  'node', 'npm-update-package', '--token', 'TEST_TOKEN',
   '--ignore-deps', 'ignored-package', '--log-level', 'off'
 ], project)
 

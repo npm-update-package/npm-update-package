@@ -32,7 +32,7 @@ const options: Options = {
   draftPr: false,
   fetchInterval: 0,
   fetchReleaseNotes: false,
-  githubToken: 'test-token-to-redact',
+  token: 'test-token-to-redact',
   gitUserEmail: 'bot@example.com',
   gitUserName: 'example-bot',
   logLevel: LogLevel.Info,
@@ -96,7 +96,7 @@ await describe('main', async () => {
     assert.deepEqual(info.mock.calls.map(call => call.arguments), [['All packages are up-to-date.']])
     const debugOutput = JSON.stringify(debug.mock.calls.map(call => call.arguments))
     assert.match(debugOutput, /\*\*\*/)
-    assert.ok(!debugOutput.includes(options.githubToken))
+    assert.ok(!debugOutput.includes(options.token))
   })
 
   await it('waits for matching Node types even when a newer minor is available', async context => {
@@ -126,7 +126,7 @@ await describe('main', async () => {
   await it('logs an empty token as an empty string', async ({ mock }) => {
     run.mock.mockImplementation(async () => ({}))
     const debug = mock.method(logger, 'debug')
-    const optionsWithoutToken = { ...options, githubToken: '' }
+    const optionsWithoutToken = { ...options, token: '' }
 
     await main(optionsWithoutToken)
 
