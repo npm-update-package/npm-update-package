@@ -4,11 +4,13 @@
 
 ## 開発方法
 
-開発には `.nvmrc` で指定された Node.js を使用します。
+開発には `.nvmrc` で指定した Node.js を使用します。初回に `corepack enable npm` を実行すると、その Node.js 環境の `npm` と `npx` が Corepack 経由で起動し、このリポジトリでは `package.json` の `packageManager` で指定した npm が使われます。
 
 ロックファイルに従って依存関係をインストールし、lint、テスト、ビルドを実行します。
 
 ```sh
+corepack enable npm
+npm --version
 npm ci
 npm run release:check
 ```
@@ -94,6 +96,8 @@ git push --set-upstream origin release
 ```sh
 git switch master
 git pull --ff-only
+corepack enable npm
+npm --version
 npm ci
 npm run release:check
 npm publish
