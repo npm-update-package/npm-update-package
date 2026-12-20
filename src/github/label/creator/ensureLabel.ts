@@ -3,7 +3,7 @@ import { logger } from '../../../logger/logger.js'
 import { isNotFoundError } from '../../errors/NotFoundError.js'
 import type { GitHub, Label } from '../../GitHub.js'
 
-interface LabelOptions {
+export interface LabelOptions {
   name: string
   description?: string
   color?: string
