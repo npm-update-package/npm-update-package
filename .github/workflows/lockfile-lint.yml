@@ -25,6 +25,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+      - uses: munierujp/setup-npm@8322bfa89fdde89d29fc114614f8746341d86100 # v2.0.1
       - run: npm ci
       - run: npm run lint:lockfile

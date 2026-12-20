@@ -20,7 +20,7 @@ jobs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ matrix.node-version }}
-    - uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+    - uses: munierujp/setup-npm@8322bfa89fdde89d29fc114614f8746341d86100 # v2.0.1
     - run: npm ci
     - run: npm test
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
