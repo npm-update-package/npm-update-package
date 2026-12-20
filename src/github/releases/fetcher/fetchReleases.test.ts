@@ -51,3 +51,34 @@ await it('does not fetch a changelog solely for the current version or when vers
   assert.deepEqual(offline, [])
   assert.equal(fetch.mock.callCount(), 0)
 })
+
+await it('cancels an oversized changelog and discards the fallback release page after checking its status', async ({ mock }) => {
+  const gitRepo = parseGitRepository('https://github.com/example/project')
+  assert.ok(gitRepo)
+  const cancelChangeLog = mock.fn()
+  const cancelRelease = mock.fn()
+  const changeLog = new Response(new ReadableStream<Uint8Array>({
+    start (controller) {
+      const encoder = new TextEncoder()
+      controller.enqueue(encoder.encode('## 2.0.0\n'.padEnd(1000000, 'x')))
+      controller.enqueue(encoder.encode('y'))
+      controller.enqueue(encoder.encode('unread'))
+      controller.close()
+    },
+    cancel: cancelChangeLog
+  }))
+  const release = new Response(new ReadableStream<Uint8Array>({ cancel: cancelRelease }))
+  mock.method(globalThis, 'fetch', async (url: string) => url.endsWith('/CHANGELOG.md') ? changeLog : release)
+
+  const releases = await fetchReleases({ getVersions: async () => ['2.0.0'] }, {
+    gitRepo,
+    packageName: 'example',
+    from: parseSemVer('1.0.0'),
+    to: parseSemVer('2.0.0'),
+    fetchInterval: 0
+  })
+
+  assert.equal(cancelChangeLog.mock.callCount(), 1)
+  assert.deepEqual(releases, [{ tag: 'v2.0.0', url: 'https://github.com/example/project/releases/tag/v2.0.0' }])
+  assert.equal(cancelRelease.mock.callCount(), 1)
+})
