@@ -688,7 +688,7 @@ Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowe
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether type definitions follow their runtime versions.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
-|[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
+|[`groupName`](#packagerulesgroupname)|Non-empty string / `null`|Names the pull request group for those packages.|
 
 When several rules match a package, the last rule that sets `allowedVersions` supplies its version constraint. The last rule that sets `groupName` supplies its group.
 
@@ -789,6 +789,8 @@ To select versions independently and keep both updates in one pull request, list
 |Negated regular expression|`"!/^5[.]5[.]/"`|Versions outside the `5.5.x` series.|
 
 #### `packageRules.groupName`
+
+Set `groupName` to `null` to clear an earlier group for matching packages. Omitting it keeps the previous setting. Automatic grouping by `alignTypes` still applies.
 
 Leading and trailing whitespace is removed from group names. Names containing only whitespace are invalid.
 
