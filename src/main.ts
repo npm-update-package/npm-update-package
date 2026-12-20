@@ -28,7 +28,7 @@ import { Npm } from './package-manager/npm/Npm.js'
 import { formatResults } from './terminal/formatResults.js'
 
 export const main = async (input: Options): Promise<void> => {
-  const options = input.alignNodeTypes ? await alignNodeTypes(input) : input
+  const options = await alignNodeTypes(input)
   logger.debug(`options=${JSON.stringify({
     ...options,
     token: options.token === '' ? '' : '***'

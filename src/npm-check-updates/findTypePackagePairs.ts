@@ -36,7 +36,8 @@ export const findTypePackagePairs = (
   const pairs = new Map<string, TypePackagePair[]>()
 
   for (const runtime of applicable) {
-    if (runtime.startsWith('@types/')) {
+    // @types/node follows the project's Node.js version, even when the npm package node is installed.
+    if (runtime === 'node' || runtime.startsWith('@types/')) {
       continue
     }
     const typeName = runtime.startsWith('@') ? runtime.slice(1).replace('/', '__') : runtime

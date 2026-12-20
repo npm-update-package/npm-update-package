@@ -1,4 +1,5 @@
 import { logger } from '../logger/logger.js'
+import { compileBooleanPackageRules } from '../options/compileBooleanPackageRules.js'
 import { compilePackageNamePatterns } from '../options/compilePackageNamePatterns.js'
 import type { Options } from '../options/Options.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
@@ -15,6 +16,11 @@ const name = '@types/node'
  */
 export const alignNodeTypes = async (options: Options): Promise<Options> => {
   const rules = options.packageRules ?? []
+  const shouldAlign = compileBooleanPackageRules(rules, rule => rule.alignTypes, options.alignTypes)
+  if (!shouldAlign(name)) {
+    return options
+  }
+
   const hasVersionRule = rules.some(rule =>
     rule.allowedVersions !== undefined && compilePackageNamePatterns(rule.matchPackageNames)(name)
   )

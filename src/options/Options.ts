@@ -35,7 +35,6 @@ const dependencyType = union([
 ])
 
 const defaultedOptions = {
-  alignNodeTypes: boolean,
   alignTypes: boolean,
   dependencyTypes: refinement(array(dependencyType), types => types.length > 0),
   draftPr: boolean,

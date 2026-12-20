@@ -26,7 +26,6 @@
 - [📄 設定ファイル](#-%E8%A8%AD%E5%AE%9A%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB)
   - [設定例](#%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 - [⚙️ 設定項目](#-%E8%A8%AD%E5%AE%9A%E9%A0%85%E7%9B%AE)
-  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -235,41 +234,11 @@ ignoreDeps = ["@npm-update-package/example"]
 
 設定ファイルの例には `npm-update-package.config.json` を使います。
 
-<a name="--align-node-types"></a>
-
-### `alignNodeTypes`
-
-プロジェクトで指定した Node.js のバージョンに合わせて `@types/node` の更新範囲を制限します。既定値は `false` です。`alignTypes` とは独立して設定できます。以下の例では有効にしています。
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "alignNodeTypes": true
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --token "$GITHUB_TOKEN" \
-  --align-node-types
-```
-
-有効にすると、既定では `package.json` の `engines.node` が許容する最低バージョンに合わせます。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
-
-|Node.js の指定|`@types/node` の更新範囲|
-|---|---|
-|`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
-|`^22.12.3 \|\| ^24.0.0`（`engines.node`）|`~22.12.0`|
-|`22`、または `engines.node` の `22.x`、`>=22`|`^22.0.0`|
-
-`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
-
 <a name="--align-types"></a>
 
 ### `alignTypes`
+
+型定義のバージョンを本体に合わせます。`@types/node` はプロジェクトの Node.js バージョンに合わせます。
 
 直接依存に指定した npm パッケージと、その DefinitelyTyped 型定義のメジャー・マイナーを揃えます。たとえば、`foo` と `@types/foo`、`@scope/foo` と `@types/scope__foo` が対象です。両方が更新対象に含まれ、SemVer で宣言されている場合に適用します。
 
@@ -282,6 +251,18 @@ npx npm-update-package \
 両方が使用できる最新のメジャー・マイナーを選び、パッチはそれぞれ選びます。新しい系列に対応する型定義がまだない場合は、その系列への更新を見送ります。片方の更新で一致を保てる場合は、そのパッケージのみ更新します。既存のバージョン制限と公開条件も適用します。
 
 既定のグループ名には本体のパッケージ名を使います。片方に `groupName` があればその名前を使います。両方に異なるグループ名を明示した場合は、そのペアをスキップして理由をログに出します。
+
+**`@types/node` の更新範囲**
+
+既定では `package.json` の `engines.node` が許容する最低バージョンを使います。参照先は [`nodeVersionSource`](#nodeversionsource) で変更できます。
+
+|Node.js の指定|`@types/node` の更新範囲|
+|---|---|
+|`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
+|`^22.12.3 \|\| ^24.0.0`（`engines.node`）|`~22.12.0`|
+|`22`、または `engines.node` の `22.x`、`>=22`|`^22.0.0`|
+
+`@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
 
 設定ファイルでの指定例です。
 
@@ -618,7 +599,7 @@ npx npm-update-package \
 
 ### `nodeVersionSource`
 
-[`alignNodeTypes`](#alignnodetypes) が有効な場合に参照する Node.js のバージョン指定を選びます。CLI では `--node-version-source` を使います。
+[@types/node](#aligntypes) の同期が有効なときに参照する Node.js のバージョン指定を選びます。CLI では `--node-version-source` を使います。
 
 |設定値|参照先|
 |---|---|
@@ -633,7 +614,6 @@ npx npm-update-package \
 
 ```json
 {
-  "alignNodeTypes": true,
   "nodeVersionSource": "nvmrc"
 }
 ```
@@ -643,7 +623,6 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --token "$GITHUB_TOKEN" \
-  --align-node-types \
   --node-version-source nvmrc
 ```
 
@@ -709,7 +688,7 @@ npx npm-update-package \
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
-|[`alignTypes`](#packagerulesaligntypes)|boolean|本体と型定義のメジャー・マイナーを揃えるかどうかを指定します。|
+|[`alignTypes`](#packagerulesaligntypes)|boolean|型定義のバージョンを本体に合わせるかどうかを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
 
@@ -766,6 +745,16 @@ npx npm-update-package \
 #### `packageRules.alignTypes`
 
 本体と型定義のどちらかに一致するルールのうち、最後に `alignTypes` を指定したルールの値をペア全体に適用します。`@scope/foo` と `@types/scope__foo` も同様です。指定がなければトップレベルの [`alignTypes`](#aligntypes) を引き継ぎます。全体で無効にして、特定のペアだけ `true` で有効にすることもできます。更新対象の依存の種類と `ignoreDeps` の指定は引き続き適用されます。
+
+`@types/node` には、その名前に一致するルールのうち最後に `alignTypes` を指定したものを適用します。次の例では `@types/node` だけ同期を無効にします。
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/node"], "alignTypes": false }
+  ]
+}
+```
 
 次の例では、`express` だけを指定して、`@types/express` との同期を無効にします。更新先のバージョンはパッケージごとに選び、両方に更新がある場合は別々のプルリクエストを作成します。
 

@@ -29,3 +29,8 @@ it('keeps opt-in alignment within selected, non-ignored dependencies', () => {
   assert.deepEqual(findTypePackagePairs(pkg, sections, ['@types/*'], rules, false), [])
   assert.deepEqual(findTypePackagePairs(pkg, [DependencyType.Dependencies], undefined, rules, false), [])
 })
+
+it('does not pair @types/node with the node npm package', () => {
+  const project = { ...pkg, dependencies: { node: '22.0.0' }, devDependencies: { '@types/node': '22.0.0' } }
+  assert.deepEqual(findTypePackagePairs(project, sections, undefined, [], true), [])
+})

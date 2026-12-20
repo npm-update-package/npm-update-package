@@ -62,7 +62,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
   const actual = await createOptions(cliOptions, argv, cwd)
 
   const expected: Options = {
-    alignNodeTypes: false,
     alignTypes: true,
     labels: ['bot', 'dependencies'],
     assignees: ['alice', 'bob'],
@@ -110,7 +109,6 @@ await it('uses explicit CLI values before config values and defaults', async (co
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({
-    alignNodeTypes: true,
     alignTypes: true,
     draftPr: true,
     ignoreDeps: ['from-config'],
@@ -120,10 +118,9 @@ await it('uses explicit CLI values before config values and defaults', async (co
 
   const options = await createOptions(cliOptions, [
     'node', 'npm-update-package', '--token', 'TEST_TOKEN',
-    '--align-node-types', 'false', '--align-types', 'false', '--draft-pr', 'false', '--ignore-deps', 'from-cli'
+    '--align-types', 'false', '--draft-pr', 'false', '--ignore-deps', 'from-cli'
   ], cwd)
 
-  assert.equal(options.alignNodeTypes, false)
   assert.equal(options.alignTypes, false)
   assert.equal(options.draftPr, false)
   assert.deepEqual(options.ignoreDeps, ['from-cli'])
@@ -132,17 +129,15 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.equal(options.token, 'TEST_TOKEN')
 })
 
-await it('keeps Node type alignment disabled until explicitly enabled even when a source is set', async context => {
+await it('allows the CLI to override the Node.js version source', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"nodeVersionSource":"volta"}')
   const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
   const configured = await createOptions(cliOptions, argv, cwd)
-  const overridden = await createOptions(cliOptions, [...argv, '--align-node-types', '--node-version-source', 'node-version'], cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--node-version-source', 'node-version'], cwd)
   assert.equal(configured.nodeVersionSource, 'volta')
   assert.equal(overridden.nodeVersionSource, 'node-version')
-  assert.equal(configured.alignNodeTypes, false)
-  assert.equal(overridden.alignNodeTypes, true)
 })
 
 await it('rejects a CLI override without a value when the option requires a string', async (context) => {

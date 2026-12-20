@@ -26,7 +26,6 @@
 - [📄 Configuration file](#-configuration-file)
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
-  - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
   - [`assigneesSampleSize`](#assigneessamplesize)
@@ -235,41 +234,11 @@ Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{pac
 
 The configuration file examples use `npm-update-package.config.json`.
 
-<a name="--align-node-types"></a>
-
-### `alignNodeTypes`
-
-Limit `@types/node` updates to the Node.js version specified by the project. This option defaults to `false` and works independently of `alignTypes`. The examples below show how to enable it.
-
-Example using the configuration file
-
-```json
-{
-  "alignNodeTypes": true
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --token "$GITHUB_TOKEN" \
-  --align-node-types
-```
-
-When enabled, the updater defaults to the lowest Node.js version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
-
-|Node.js version|Allowed versions of `@types/node`|
-|---|---|
-|`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
-|`^22.12.3 \|\| ^24.0.0` in `engines.node`|`~22.12.0`|
-|`22`, or `22.x` or `>=22` in `engines.node`|`^22.0.0`|
-
-An explicit matching `packageRules.allowedVersions` takes precedence. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
-
 <a name="--align-types"></a>
 
 ### `alignTypes`
+
+Align type definitions with their runtime versions. For `@types/node`, the updater uses the project’s Node.js version.
 
 Keep the major and minor versions of directly declared npm dependencies and their DefinitelyTyped packages aligned. For example, `foo` pairs with `@types/foo`, and `@scope/foo` pairs with `@types/scope__foo`. Both packages must be selected for updates and use SemVer declarations.
 
@@ -282,6 +251,18 @@ Keep the major and minor versions of directly declared npm dependencies and thei
 The updater selects the newest major and minor that both packages can use and picks patch versions independently. It waits for a matching release before proposing an update to a new minor series. If the pair can stay aligned by updating only one package, the pull request changes only that package. The existing version constraints and release eligibility checks still apply.
 
 Paired updates use the runtime package name as their pull request group by default. A `groupName` set for either package overrides that name. If both packages have different explicit group names, the updater skips the pair and logs the conflict.
+
+**Version range for `@types/node`**
+
+The updater defaults to the lowest version allowed by `engines.node` in `package.json`. Choose a different source with [`nodeVersionSource`](#nodeversionsource).
+
+|Node.js version|Allowed versions of `@types/node`|
+|---|---|
+|`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
+|`^22.12.3 \|\| ^24.0.0` in `engines.node`|`~22.12.0`|
+|`22`, or `22.x` or `>=22` in `engines.node`|`^22.0.0`|
+
+An explicit matching `packageRules.allowedVersions` takes precedence. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
 
 Example using the configuration file
 
@@ -619,7 +600,7 @@ npx npm-update-package \
 
 ### `nodeVersionSource`
 
-Choose where [`alignNodeTypes`](#alignnodetypes) reads the Node.js version when enabled. The CLI option is `--node-version-source`.
+Choose where to read the Node.js version when [alignment](#aligntypes) is enabled for `@types/node`. The CLI option is `--node-version-source`.
 
 |Value|Source|
 |---|---|
@@ -634,7 +615,6 @@ Example using the configuration file
 
 ```json
 {
-  "alignNodeTypes": true,
   "nodeVersionSource": "nvmrc"
 }
 ```
@@ -644,7 +624,6 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --token "$GITHUB_TOKEN" \
-  --align-node-types \
   --node-version-source nvmrc
 ```
 
@@ -710,7 +689,7 @@ Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowe
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
-|[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether the runtime and type packages share a major and minor version.|
+|[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether type definitions follow their runtime versions.|
 |[`allowedVersions`](#packagerulesallowedversions)|String|Limits the versions those packages can update to.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string|Names the pull request group for those packages.|
 
@@ -767,6 +746,16 @@ Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/`
 #### `packageRules.alignTypes`
 
 The last rule that sets `alignTypes` and matches either name controls the entire pair, including scoped pairs such as `@scope/foo` and `@types/scope__foo`. Otherwise the pair inherits the top-level [`alignTypes`](#aligntypes) setting. You can disable alignment globally and set it to `true` for selected pairs. Dependency section selection and `ignoreDeps` still apply.
+
+For `@types/node`, the last rule that matches that name and sets `alignTypes` wins. This example disables alignment only for `@types/node`.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/node"], "alignTypes": false }
+  ]
+}
+```
 
 This rule matches only `express`, but it disables alignment for both `express` and `@types/express`. The updater selects each version independently and opens separate pull requests when both packages have updates.
 
