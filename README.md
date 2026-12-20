@@ -230,8 +230,6 @@ ignoreDeps = ["@npm-update-package/example"]
 
 Use the keys below in your configuration file. Where a CLI flag is listed, it normally overrides the corresponding value for one run.
 
-Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
-
 The configuration file examples use `npm-update-package.config.json`.
 
 <a name="--align-types"></a>
@@ -738,7 +736,7 @@ npx npm-update-package \
 |Glob|`["@types/*"]`|Packages in the `@types` scope.|
 |Regular expression|`["/^eslint-(plugin\|config)-/"]`|Names beginning with `eslint-plugin-` or `eslint-config-`.|
 |Exclusion|`["@types/*", "!@types/node"]`|Packages in the `@types` scope except `@types/node`.|
-|All packages|`["*"]`|Every package. Use `*` by itself.|
+|All packages|`["*"]`|Every package. Use `*` or `**` by itself.|
 
 Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
 

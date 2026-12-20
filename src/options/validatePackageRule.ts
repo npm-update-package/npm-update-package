@@ -20,7 +20,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
   }
 
   if (!('matchPackageNames' in rule) || !matchFields.props.matchPackageNames.is(rule.matchPackageNames)) {
-    throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" by itself.`)
+    throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" or "**" by itself.`)
   }
   const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
   if ('alignTypes' in rule) {
