@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
+import timers from 'node:timers/promises'
 import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import { Npm } from '../../../package-manager/npm/Npm.js'
 import { parseSemVer } from '../../../semver/parseSemVer.js'
@@ -18,14 +19,15 @@ await it('fetchReleases checks GitHub releases only for versions missing from th
     '1.0.0', '1.1.0', '1.1.1', '2.0.0', '2.1.0', 'invalid'
   ])
 
+  const delay = mock.method(timers, 'setTimeout', async () => {})
   const releases = await fetchReleases(packageManager, {
     gitRepo,
     packageName: 'example',
     from: parseSemVer('1.1.0'),
-    to: parseSemVer('2.0.0'),
-    fetchInterval: 0
+    to: parseSemVer('2.0.0')
   })
 
+  assert.deepEqual(delay.mock.calls.map(call => call.arguments), [[1000]])
   assert.deepEqual(getVersions.mock.calls.map(call => call.arguments), [['example']])
   assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]), [raw, releaseUrl])
   assert.deepEqual(releases, [
@@ -41,8 +43,7 @@ await it('does not fetch a changelog solely for the current version or when vers
     gitRepo,
     packageName: 'example',
     from: parseSemVer('1.0.0'),
-    to: parseSemVer('1.1.0'),
-    fetchInterval: 0
+    to: parseSemVer('1.1.0')
   }
   const fetch = mock.method(globalThis, 'fetch', async () => new Response())
   const results = await fetchReleases({ getVersions: async () => ['1.0.0'] }, params)
@@ -55,6 +56,7 @@ await it('does not fetch a changelog solely for the current version or when vers
 await it('cancels an oversized changelog and discards the fallback release page after checking its status', async ({ mock }) => {
   const gitRepo = parseGitRepository('https://github.com/example/project')
   assert.ok(gitRepo)
+  mock.method(timers, 'setTimeout', async () => {})
   const cancelChangeLog = mock.fn()
   const cancelRelease = mock.fn()
   const changeLog = new Response(new ReadableStream<Uint8Array>({
@@ -74,8 +76,7 @@ await it('cancels an oversized changelog and discards the fallback release page 
     gitRepo,
     packageName: 'example',
     from: parseSemVer('1.0.0'),
-    to: parseSemVer('2.0.0'),
-    fetchInterval: 0
+    to: parseSemVer('2.0.0')
   })
 
   assert.equal(cancelChangeLog.mock.callCount(), 1)

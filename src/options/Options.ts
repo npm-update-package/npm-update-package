@@ -37,7 +37,6 @@ const defaultedOptions = {
     literal(DependencyType.OptionalDependencies)
   ])),
   draftPr: boolean,
-  fetchInterval: validNumber,
   fetchChangeLogs: boolean,
   labels: array(string),
   logLevel: union([

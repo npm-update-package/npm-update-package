@@ -1,4 +1,4 @@
-import { setTimeout } from 'node:timers/promises'
+import timers from 'node:timers/promises'
 import { gt, lte, valid } from 'semver'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
@@ -6,25 +6,26 @@ import type { SemVer } from '../../../semver/SemVer.js'
 import type { Release } from '../Release.js'
 import { fetchChangeLog } from './fetchChangeLog.js'
 
+const RELEASE_FETCH_DELAY_MS = 1000
+
 interface FetchReleasesParams {
   gitRepo: GitRepository
   packageName: string
   from: SemVer
   to: SemVer
-  fetchInterval: number
 }
 
 /**
  * Checks one changelog per dependency and looks up GitHub releases only for missing entries.
  * @param packageManager - The source of the dependency's published versions.
- * @param params - The dependency, its repository, version range, and delay between requests in milliseconds.
+ * @param params - The dependency, its repository, and version range.
  * @returns The releases that exist, in the order of the published versions.
  */
 export const fetchReleases = async (
   packageManager: Pick<PackageManager, 'getVersions'>,
   params: FetchReleasesParams
 ): Promise<Release[]> => {
-  const { gitRepo, packageName, from, to, fetchInterval } = params
+  const { gitRepo, packageName, from, to } = params
   let versions: string[]
   try {
     versions = await packageManager.getVersions(packageName)
@@ -46,7 +47,7 @@ export const fetchReleases = async (
       continue
     }
 
-    await setTimeout(fetchInterval)
+    await timers.setTimeout(RELEASE_FETCH_DELAY_MS)
     const url = `${gitRepo.url.toString()}/releases/tag/${tag}`
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(10000) })

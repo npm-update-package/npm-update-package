@@ -32,7 +32,6 @@
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
-  - [`fetchInterval`](#fetchinterval)
   - [`fetchChangeLogs`](#fetchchangelogs)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
@@ -427,35 +426,6 @@ Example using the CLI
 npx npm-update-package \
   --token <github-token> \
   --draft-pr true
-```
-
-<a name="--fetch-interval"></a>
-
-### `fetchInterval`
-
-Sleep time between fetching (ms).
-
-|Name|Value|
-|---|---|
-|CLI flag|`--fetch-interval`|
-|type|number|
-|required|❌|
-|default|`1000`|
-
-Example using the configuration file
-
-```json
-{
-  "fetchInterval": 2000
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --token <github-token> \
-  --fetch-interval 2000
 ```
 
 <a name="--fetch-change-logs"></a>

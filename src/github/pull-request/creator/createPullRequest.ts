@@ -17,7 +17,7 @@ export type CreatePullRequestParams = { branchName: string } & (
 interface CreatePullRequestDependencies {
   options: Pick<
     Options,
-    'assignees' | 'assigneesSampleSize' | 'draftPr' | 'fetchInterval' |
+    'assignees' | 'assigneesSampleSize' | 'draftPr' |
     'fetchChangeLogs' | 'labels' | 'prBodyGithubHost' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
   >
   github: Pick<GitHub, 'createPullRequest' | 'addLabels' | 'addAssignees' | 'requestReviewers'>

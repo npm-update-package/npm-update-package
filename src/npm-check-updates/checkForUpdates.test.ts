@@ -37,7 +37,6 @@ const options: Options = {
     DependencyType.OptionalDependencies
   ],
   draftPr: false,
-  fetchInterval: 0,
   fetchChangeLogs: false,
   token: '',
   ignoreDeps: ['ignored-package'],

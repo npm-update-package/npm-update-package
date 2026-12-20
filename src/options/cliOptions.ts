@@ -61,13 +61,6 @@ export const cliOptions: CLIOption[] = [
     default: false
   },
   {
-    name: 'fetch-interval',
-    description: 'Sleep time between fetching (ms)',
-    type: OptionType.Number,
-    required: false,
-    default: 1000
-  },
-  {
     name: 'fetch-change-logs',
     description: 'Include CHANGELOG.md excerpts or, if missing, GitHub release links in pull requests',
     type: OptionType.Boolean,

@@ -60,7 +60,6 @@ await describe('createPullRequest', async () => {
         labels: ['dependencies'],
         assignees,
         draftPr: true,
-        fetchInterval: 0,
         fetchChangeLogs: false,
         prBodyGithubHost: 'github.com',
         reviewers,
