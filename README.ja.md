@@ -686,7 +686,7 @@ npx npm-update-package \
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|型定義のバージョンを本体に合わせるかどうかを指定します。|
-|[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
+|[`allowedVersions`](#packagerulesallowedversions)|文字列 / `null`|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列 / `null`|同じプルリクエストにまとめる更新のグループ名。|
 
 同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
@@ -778,6 +778,8 @@ npx npm-update-package \
 ```
 
 #### `packageRules.allowedVersions`
+
+`allowedVersions` に `null` を指定すると先行ルールの制約を解除します。省略すると先行ルールの指定を引き継ぎます。`@types/node` の同期が有効な場合、`null` で自動制限に戻ります。`"*"` は明示的な制約として扱います。
 
 |書き方|例|許可するバージョン|
 |---|---|---|

@@ -10,6 +10,8 @@ it('validates package rules and preserves their order', () => {
     // eslint-disable-next-line unicorn/no-null -- Explicit null clears an earlier group.
     { matchPackageNames: ['typescript'], groupName: null },
     { matchPackageNames: ['*'], allowedVersions: '<6' },
+    // eslint-disable-next-line unicorn/no-null -- Explicit null clears an earlier constraint.
+    { matchPackageNames: ['foo'], allowedVersions: null },
     { matchPackageNames: ['jest', '@jest/types'], groupName: 'Jest' },
     { matchPackageNames: ['@types/*', '!@types/node'], allowedVersions: '/^1[.]/' }
   ]

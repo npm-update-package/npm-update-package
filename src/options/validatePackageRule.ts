@@ -31,7 +31,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
   }
   if ('allowedVersions' in rule) {
     if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
-      throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range or a regular expression.`)
+      throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range, a regular expression or null.`)
     }
     config.allowedVersions = rule.allowedVersions
   }

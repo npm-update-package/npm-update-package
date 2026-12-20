@@ -89,6 +89,19 @@ await describe('alignNodeTypes', async () => {
     assert.equal(await alignNodeTypes(explicit), explicit)
   })
 
+  await it('restores Node.js alignment after null but honors an explicit wildcard', async () => {
+    await writeFile(path.join(project, '.nvmrc'), '22')
+    const selected = { ...options, nodeVersionSource: 'nvmrc' } as const
+    const matchPackageNames = ['@types/node']
+    const wildcard = { matchPackageNames, allowedVersions: '*' }
+    const explicit = { ...selected, packageRules: [wildcard] }
+    assert.equal(await alignNodeTypes(explicit), explicit)
+    // eslint-disable-next-line unicorn/no-null -- Explicit null restores Node.js alignment.
+    const packageRules = [wildcard, { matchPackageNames, allowedVersions: null }]
+    const result = await alignNodeTypes({ ...selected, packageRules })
+    assert.deepEqual(result.packageRules, [...packageRules, { matchPackageNames, allowedVersions: '^22.0.0' }])
+  })
+
   await it('warns and skips only Node types for an unsupported version without falling back', async ({ mock }) => {
     const warn = mock.method(logger, 'warn')
     await writeFile(path.join(project, '.node-version'), '22')

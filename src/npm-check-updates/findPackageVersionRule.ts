@@ -1,4 +1,4 @@
-import type { PackageVersionRule } from './PackageVersionRule.js'
+import type { ActiveVersionRule, PackageVersionRule } from './PackageVersionRule.js'
 
 /**
  * Finds the last package rule that matches a dependency name.
@@ -6,6 +6,7 @@ import type { PackageVersionRule } from './PackageVersionRule.js'
  * @param name - The dependency name from the manifest.
  * @returns The winning rule, or `undefined` if no rule matches.
  */
-export const findPackageVersionRule = (rules: readonly PackageVersionRule[], name: string): PackageVersionRule | undefined => {
-  return rules.findLast(rule => rule.matchesName(name))
+export const findPackageVersionRule = (rules: readonly PackageVersionRule[], name: string): ActiveVersionRule | undefined => {
+  const last = rules.findLast(rule => rule.matchesName(name))
+  return last?.allowsVersion === undefined ? undefined : last
 }
