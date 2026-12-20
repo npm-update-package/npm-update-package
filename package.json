@@ -35,6 +35,7 @@
     "jsdom": "21.1.2",
     "lodash": "4.17.23",
     "log4js": "6.9.1",
+    "marked": "12.0.2",
     "minimatch": "11.0.13",
     "npm-check-updates": "23.1.1",
     "parse-github-url": "1.0.4",
