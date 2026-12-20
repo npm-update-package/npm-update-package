@@ -19,7 +19,7 @@ await describe('createReleaseNotesSection', async () => {
           url: 'https://github.com/npm-update-package/example/releases/tag/v2.0.0'
         }
       ]
-      const actual = createReleaseNotesSection(releases, 'github.test')
+      const actual = createReleaseNotesSection(releases, 'github.test', 1000)
 
       assert.strictEqual(actual, `## Release notes
 
@@ -27,4 +27,15 @@ await describe('createReleaseNotesSection', async () => {
 - [v2.0.0](https://github.test/npm-update-package/example/releases/tag/v2.0.0)`)
     })
   })
+})
+
+await it('bounds excerpts but keeps source links for remaining versions', () => {
+  const url = 'https://github.com/example/project/blob/HEAD/CHANGELOG.md'
+  const result = createReleaseNotesSection([
+    { tag: 'v1.1.0', url, changes: 'First change' },
+    { tag: 'v1.2.0', url, changes: 'Second change' }
+  ], 'github.com', 6)
+  assert.ok(result.includes('First…'))
+  assert.ok(result.includes(`[v1.2.0 (CHANGELOG.md)](${url})`))
+  assert.ok(!result.includes('Second'))
 })

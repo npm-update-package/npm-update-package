@@ -12,12 +12,14 @@ import { createReleaseNotesSection } from './createReleaseNotesSection.js'
  * @param outdatedPackage - The dependency update.
  * @param options - The release notes and GitHub link settings.
  * @param packageManager - The source of published versions for release lookup.
+ * @param excerptBudget - Maximum changelog text for this dependency.
  * @returns The Markdown sections for the dependency.
  */
 export const createPackageUpdateSections = async (
   outdatedPackage: OutdatedPackage,
   options: Pick<Options, 'fetchInterval' | 'fetchChangeLogs' | 'prBodyGithubHost'>,
-  packageManager: Pick<PackageManager, 'getVersions'>
+  packageManager: Pick<PackageManager, 'getVersions'>,
+  excerptBudget: number
 ): Promise<string[]> => {
   const sections: string[] = []
   const installedPackage = await readPackageJson(`node_modules/${outdatedPackage.name}/package.json`)
@@ -34,7 +36,7 @@ export const createPackageUpdateSections = async (
     })
 
     if (releases.length > 0) {
-      sections.push(createReleaseNotesSection(releases, options.prBodyGithubHost))
+      sections.push(createReleaseNotesSection(releases, options.prBodyGithubHost, excerptBudget))
     }
   }
   return sections

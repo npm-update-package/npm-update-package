@@ -25,8 +25,10 @@ export const createPullRequestBody = async (
   const outdatedPackagesTable = createOutdatedPackagesTable(first, ...rest)
   sections.push(`This PR updates these packages:\n\n${outdatedPackagesTable}`)
 
+  // Reserve space for release links, tables and the metadata used to identify open PRs.
+  const excerptBudget = Math.floor(30000 / (rest.length + 1))
   for (const update of [first, ...rest]) {
-    const details = await createPackageUpdateSections(update, options, packageManager)
+    const details = await createPackageUpdateSections(update, options, packageManager, excerptBudget)
     if (rest.length === 0) {
       sections.push(...details)
     } else {

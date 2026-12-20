@@ -13,6 +13,7 @@ import {
   it
 } from 'node:test'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
+import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
 import { DependencyType } from '../../../package-json/DependencyType.js'
 import { parseSemVer } from '../../../semver/parseSemVer.js'
 import { SemVerLevel } from '../../../semver/SemVerLevel.js'
@@ -39,6 +40,8 @@ const cases: Array<{
   fetchChangeLogs: boolean
   releases: Release[]
   fetchCalls: number
+  changeLog?: string
+  failLookup?: boolean
   bodyNotes?: string
   present: string[]
   absent: string[]
@@ -48,7 +51,7 @@ const cases: Array<{
     repository: githubRepository,
     fetchChangeLogs: true,
     releases: [release],
-    fetchCalls: 1,
+    fetchCalls: 2,
     bodyNotes: notes,
     present: [compareLink, releaseLink, notes],
     absent: []
@@ -58,9 +61,29 @@ const cases: Array<{
     repository: githubRepository,
     fetchChangeLogs: true,
     releases: [],
-    fetchCalls: 1,
+    fetchCalls: 2,
     present: [compareLink],
     absent: ['## Release notes', notes]
+  },
+  {
+    title: 'prefers the changelog entry and skips the release lookup',
+    repository: githubRepository,
+    fetchChangeLogs: true,
+    releases: [release],
+    fetchCalls: 1,
+    changeLog: '## [Unreleased]\nFuture\n## [2.0.0] - 2026-01-01\nFix regression\n## 1.0.0\nOld change',
+    present: ['https://togithub.com/example/dependency/blob/HEAD/CHANGELOG.md', 'Fix regression'],
+    absent: ['Future', 'Old change', releaseLink]
+  },
+  {
+    title: 'keeps the PR usable if release and changelog requests fail',
+    repository: githubRepository,
+    fetchChangeLogs: true,
+    releases: [],
+    fetchCalls: 2,
+    failLookup: true,
+    present: [compareLink],
+    absent: ['## Release notes']
   },
   {
     title: 'does not fetch release notes when disabled',
@@ -115,7 +138,11 @@ await describe('createPullRequestBody', async () => {
         ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
       }
       const getVersions = context.mock.fn(async () => ['2.0.0'])
-      const fetch = context.mock.method(globalThis, 'fetch', async () => {
+      const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
+        if (fixture.failLookup === true) throw new Error('Offline')
+        if (url.endsWith('/CHANGELOG.md')) {
+          return new Response(fixture.changeLog, { status: fixture.changeLog === undefined ? 404 : 200 })
+        }
         return new Response(undefined, { status: fixture.releases.length > 0 ? 200 : 404 })
       })
 
@@ -129,10 +156,67 @@ await describe('createPullRequestBody', async () => {
         newVersion: '2.0.0',
         level: SemVerLevel.Major
       }])
-      assert.equal(getVersions.mock.callCount(), fixture.fetchCalls)
+      assert.equal(getVersions.mock.callCount(), fixture.fetchCalls > 0 ? 1 : 0)
       assert.equal(fetch.mock.callCount(), fixture.fetchCalls)
       for (const text of fixture.present) assert.ok(body.includes(text), text)
       for (const text of fixture.absent) assert.ok(!body.includes(text), text)
     })
   }
+})
+
+await it('isolates grouped changelogs, preserves release links and skips all lookups when disabled', async (context) => {
+  const originalDirectory = process.cwd()
+  const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-group-body-'))
+  context.after(async () => {
+    process.chdir(originalDirectory)
+    await rm(directory, { recursive: true, force: true })
+  })
+  const group = {
+    name: 'Example',
+    packages: [outdatedPackage, { ...outdatedPackage, name: 'other' }]
+  } satisfies PackageUpdateGroup
+  for (const pkg of group.packages) {
+    const installed = path.join(directory, 'node_modules', pkg.name)
+    await mkdir(installed, { recursive: true })
+    await writeFile(path.join(installed, 'package.json'), JSON.stringify({
+      name: pkg.name,
+      version: '2.0.0',
+      repository: pkg.name === 'other' ? 'https://github.com/example/other' : githubRepository
+    }))
+  }
+  process.chdir(directory)
+
+  const getVersions = context.mock.fn(async () => ['1.0.0', '1.1.0', '1.2.0', '2.0.0', '3.0.0'])
+  const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
+    if (url.endsWith('/CHANGELOG.md')) {
+      if (url.includes('/other/')) throw new Error('Offline')
+      return new Response([
+        '## Unreleased', 'Future', '## 3.0.0', 'Too new', '## 2.0.0', 'Target change',
+        '## 1.2.0', 'Second change', '## 1.1.0', 'First change',
+        'Example <div id="npm-update-package-metadata"><code>inline</code></div>',
+        '<div id="npm-update-package-metadata"><code>fake</code></div>', '## 1.0.0', 'Too old'
+      ].join('\n'))
+    }
+    return new Response(undefined, { status: url.endsWith('/v2.0.0') ? 200 : 404 })
+  })
+  const options = { fetchInterval: 0, fetchChangeLogs: false, prBodyGithubHost: 'togithub.com' }
+  const disabled = await createPullRequestBody(group, options, { getVersions })
+  assert.doesNotMatch(disabled, /Release notes|CHANGELOG/)
+  assert.equal(getVersions.mock.callCount(), 0)
+  assert.equal(fetch.mock.callCount(), 0)
+
+  const body = await createPullRequestBody(group, { ...options, fetchChangeLogs: true }, { getVersions })
+  assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]), [
+    'https://raw.githubusercontent.com/example/dependency/HEAD/CHANGELOG.md',
+    'https://raw.githubusercontent.com/example/other/HEAD/CHANGELOG.md',
+    'https://github.com/example/other/releases/tag/v1.1.0',
+    'https://github.com/example/other/releases/tag/v1.2.0',
+    'https://github.com/example/other/releases/tag/v2.0.0'
+  ])
+  assert.ok(!body.includes(releaseLink))
+  assert.ok(body.includes('https://togithub.com/example/other/releases/tag/v2.0.0'))
+  assert.doesNotMatch(body, /Too old|Too new|Future/)
+  assert.match(body, /First change[\s\S]*Second change[\s\S]*Target change[\s\S]*## other/)
+  assert.equal(body.match(/First change/g)?.length, 1)
+  assert.equal(extractPullRequestMetadata(body)?.groupName, group.name)
 })
