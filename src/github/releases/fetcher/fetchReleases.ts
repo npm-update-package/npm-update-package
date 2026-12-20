@@ -1,5 +1,5 @@
 import { setTimeout } from 'node:timers/promises'
-import { gt, gte, lte, valid } from 'semver'
+import { gt, lte, valid } from 'semver'
 import type { GitRepository } from '../../../git/GitRepository.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { SemVer } from '../../../semver/SemVer.js'
@@ -15,7 +15,7 @@ interface FetchReleasesParams {
 }
 
 /**
- * Prefers GitHub releases and fills gaps for newer versions from one changelog per dependency.
+ * Checks one changelog per dependency and looks up GitHub releases only for missing entries.
  * @param packageManager - The source of the dependency's published versions.
  * @param params - The dependency, its repository, version range, and delay between requests in milliseconds.
  * @returns The releases that exist, in the order of the published versions.
@@ -32,36 +32,28 @@ export const fetchReleases = async (
     return []
   }
   const tags = versions.filter(version => valid(version))
-    .filter(version => gte(version, from.version))
+    .filter(version => gt(version, from.version))
     .filter(version => lte(version, to.version))
     .map(version => `v${version}`)
-  const releases: Release[] = []
-  let changes: Map<string, string> | undefined
+  if (tags.length === 0) return []
 
-  for (const [i, tag] of tags.entries()) {
-    if (i > 0) {
-      await setTimeout(fetchInterval)
+  const changes = await fetchChangeLog(gitRepo)
+  const releases: Release[] = []
+  for (const tag of tags) {
+    const entry = changes.get(tag)
+    if (entry !== undefined) {
+      releases.push({ tag, url: `${gitRepo.url.toString()}/blob/HEAD/CHANGELOG.md`, changes: entry })
+      continue
     }
 
+    await setTimeout(fetchInterval)
     const url = `${gitRepo.url.toString()}/releases/tag/${tag}`
-    let response: Response | undefined
     try {
-      response = await fetch(url, { signal: AbortSignal.timeout(10000) })
+      const response = await fetch(url, { signal: AbortSignal.timeout(10000) })
+      if (response.ok) releases.push({ tag, url })
       await response.body?.cancel()
     } catch {
-      // The release page is optional. Try the changelog when GitHub is unavailable.
-    }
-    if (response?.ok === true) {
-      releases.push({ tag, url })
-    } else if (gt(tag, from.version)) {
-      if (changes === undefined) {
-        await setTimeout(fetchInterval)
-        changes = await fetchChangeLog(gitRepo)
-      }
-      const entry = changes.get(tag)
-      if (entry !== undefined) {
-        releases.push({ tag, url: `${gitRepo.url.toString()}/blob/HEAD/CHANGELOG.md`, changes: entry })
-      }
+      // A failed lookup should not suppress other versions or prevent PR creation.
     }
   }
 

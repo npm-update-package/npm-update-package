@@ -490,7 +490,7 @@ npx npm-update-package \
 
 ### `fetchChangeLogs`
 
-Include change history in the pull request. For each dependency on GitHub, the updater links to GitHub Releases first. If a release is missing, the updater looks for that version in `CHANGELOG.md` at the root of the repository’s default branch. It checks published versions after the current version through the target version.
+Include change history in the pull request. For each dependency on GitHub, the updater reads `CHANGELOG.md` from the root of the repository’s default branch once. It checks published versions after the current version through the target version. Only when a version has no matching entry does it look for a GitHub release to link to.
 
 The updater recognizes Markdown headings that start with a version, such as `## 1.2.3`, `## v1.2.3`, or `## [1.2.3] - 2026-01-01`. It includes a plain-text excerpt and a link to the file. It skips unreleased entries and continues creating the pull request if the file is missing or no section matches. Set `fetchChangeLogs` to `false` to skip both lookups.
 
