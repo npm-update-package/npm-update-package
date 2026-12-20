@@ -1,4 +1,5 @@
 import type { RunOptions } from 'npm-check-updates'
+import type { PatternMatcher } from '../options/PatternMatcher.js'
 import type { DependencyType } from '../package-json/DependencyType.js'
 import type { PackageMetadata } from '../package-json/PackageMetadata.js'
 import type { PackageVersionRule } from './PackageVersionRule.js'
@@ -13,8 +14,8 @@ export interface CheckWithVersionConstraintsOptions {
   /** The dependency sections to inspect, in lookup order. */
   dependencyTypes: readonly DependencyType[]
 
-  /** Names to skip before looking up constrained versions. */
-  ignoreDeps: readonly string[] | undefined
+  /** Checks whether to skip a dependency before looking up constrained versions. */
+  isExcluded: PatternMatcher
 
   /** The options passed to npm-check-updates. */
   options: RunOptions

@@ -33,10 +33,16 @@ it('rejects invalid name and version patterns', () => {
     assert.throws(() => validatePackageRules([{ matchPackageNames: names, allowedVersions: '1.2.3' }]), /matchPackageNames must contain/)
   }
 
-  assert.throws(() => validatePackageRules([{ matchPackageNames: ['typescript'] }]), /must specify alignTypes, allowedVersions or groupName/)
+  assert.throws(() => validatePackageRules([{ matchPackageNames: ['typescript'] }]), /must specify enabled, alignTypes, allowedVersions or groupName/)
   for (const allowedVersions of [' ', 'latest']) {
     assert.throws(() => validatePackageRules([{ matchPackageNames: ['@types/node'], allowedVersions }]), /allowedVersions for @types\/node/)
   }
+})
+
+it('accepts enabled as the only action and rejects non-boolean values', () => {
+  const rule = { matchPackageNames: ['@types/*'], enabled: false }
+  assert.deepEqual(validatePackageRules([rule]), [rule])
+  assert.throws(() => validatePackageRules([{ ...rule, enabled: 'false' }]), /Invalid packageRules\[0\]\.enabled/)
 })
 
 it('rejects non-boolean alignment settings', () => {

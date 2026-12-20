@@ -90,12 +90,14 @@ await describe('checking and applying dependency updates', async () => {
 
     const result = await checkForUpdates(options)
 
-    assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
-      jsonUpgraded: true,
-      dep: 'prod,dev,peer,optional',
-      reject: ['ignored-package'],
-      deprecated: false
-    }]])
+    const [call] = run.mock.calls
+    assert.ok(call)
+    const { reject, ...settings } = call.arguments[0] ?? {}
+    assert.equal(run.mock.callCount(), 1)
+    assert.deepEqual(settings, { jsonUpgraded: true, dep: 'prod,dev,peer,optional', deprecated: false })
+    assert.ok(typeof reject === 'function')
+    assert.equal(reject('ignored-package', []), true)
+    assert.equal(reject('production-package', []), false)
     assert.deepEqual(result, [
       outdatedPackage,
       {

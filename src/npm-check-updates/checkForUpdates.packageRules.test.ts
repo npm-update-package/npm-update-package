@@ -175,6 +175,31 @@ await describe('checking and applying package rules', async () => {
     assert.equal(runCommandMock.mock.callCount(), 0)
   })
 
+  await it('excludes disabled packages before lookup and allows explicit exceptions', async context => {
+    const registry = 'http://registry.test'
+    const file = path.join(project, 'package.json')
+    const original = await readFile(file)
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(file, original)
+    })
+    await writeFile(file, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { foo: '1.0.0', bar: '1.0.0', blocked: '1.0.0' }
+    }))
+    nock.disableNetConnect()
+    nock(registry).get('/foo/latest').reply(200, { version: '2.0.0' })
+    run.mock.mockImplementation(async runOptions => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
+    const packageRules = [
+      { matchPackageNames: ['*'], enabled: false },
+      { matchPackageNames: ['foo', 'blocked'], enabled: true }
+    ]
+    const candidates = await checkForUpdates({ ...options, packageRules, ignoreDeps: ['f*', 'blocked'] })
+    assert.deepEqual(candidates.map(candidate => candidate.name), ['foo'])
+  })
+
   await it('applies the last matching rule and writes the exact eligible version', async (context) => {
     const registry = 'http://registry.test'
     const manifestPath = path.join(project, 'package.json')
@@ -235,7 +260,11 @@ await describe('checking and applying package rules', async () => {
       { matchPackageNames: ['/^ruled-package$/'], allowedVersions: '/^1[.][2345][.]/' }
     ])
 
-    const candidates = await checkForUpdates({ ...options, ignoreDeps: ['ignored-*'] }, rules)
+    const packageRules = [
+      { matchPackageNames: ['unruled-*', 'ignored-*'], enabled: false },
+      { matchPackageNames: ['unruled-package', 'ignored-package'], enabled: true }
+    ]
+    const candidates = await checkForUpdates({ ...options, packageRules }, rules)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
       ['unruled-package', '1.1.0'],
       ['ruled-package', '1.2.0']
@@ -261,7 +290,8 @@ await describe('checking and applying package rules', async () => {
     run.mock.mockImplementation(async () => ({}))
     const rules = compilePackageVersionRules([{ matchPackageNames: ['absent-package', 'local-package', '@private/*'], allowedVersions: '1.2.3' }])
 
-    assert.deepEqual(await checkForUpdates({ ...options, ignoreDeps: ['@private_*'] }, rules), [])
+    const packageRules = [{ matchPackageNames: ['@private/*'], enabled: false }]
+    assert.deepEqual(await checkForUpdates({ ...options, packageRules }, rules), [])
   })
 
   await it('does not replace a newer lockfile resolution with a lower allowed version', async (context) => {

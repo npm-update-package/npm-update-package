@@ -110,7 +110,7 @@ await describe('alignNodeTypes', async () => {
     const result = await alignNodeTypes({ ...selected, ignoreDeps: ['other'] })
     assert.deepEqual(result.ignoreDeps, ['other', '@types/node'])
     assert.equal(warn.mock.callCount(), 1)
-    const ignored = { ...selected, ignoreDeps: ['@types/*'] }
+    const ignored = { ...selected, packageRules: [{ matchPackageNames: ['@types/*'], enabled: false }] }
     assert.equal(await alignNodeTypes(ignored), ignored)
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ ...pkg, devDependencies: {} }))
     assert.equal(await alignNodeTypes(selected), selected)

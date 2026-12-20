@@ -16,8 +16,8 @@ export const checkWithVersionConstraints = async (
   parameters: CheckWithVersionConstraintsOptions,
   excludedPackages: ReadonlySet<string>
 ): Promise<OutdatedPackage[]> => {
-  const { pkg, dependencyTypes, ignoreDeps, options, rules } = parameters
-  const constrainedPackages = collectConstrainedPackages(pkg, dependencyTypes, rules, ignoreDeps)
+  const { pkg, dependencyTypes, isExcluded, options, rules } = parameters
+  const constrainedPackages = collectConstrainedPackages(pkg, dependencyTypes, rules, isExcluded)
     .filter(({ name }) => !excludedPackages.has(name))
 
   const unconstrained = await runNpmCheckUpdates(pkg, dependencyTypes, {

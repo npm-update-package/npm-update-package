@@ -1,3 +1,4 @@
+import stubFalse from 'lodash/stubFalse.js'
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { DependencyType } from '../package-json/DependencyType.js'
@@ -16,23 +17,23 @@ it('applies the last explicit setting across both names and inherits the default
     { matchPackageNames: ['@types/foo'], alignTypes: true },
     { matchPackageNames: ['foo'], alignTypes: false }
   ]
-  assert.deepEqual(findTypePackagePairs(pkg, sections, undefined, rules, true), [
+  assert.deepEqual(findTypePackagePairs(pkg, sections, stubFalse, rules, true), [
     { runtime: 'bar', types: '@types/bar', groupName: 'bar' }
   ])
 })
 
 it('keeps opt-in alignment within selected, non-ignored dependencies', () => {
   const rules = [{ matchPackageNames: ['foo'], alignTypes: true }]
-  assert.deepEqual(findTypePackagePairs(pkg, sections, undefined, rules, false), [
+  assert.deepEqual(findTypePackagePairs(pkg, sections, stubFalse, rules, false), [
     { runtime: 'foo', types: '@types/foo', groupName: 'foo' }
   ])
-  assert.deepEqual(findTypePackagePairs(pkg, sections, ['@types/*'], rules, false), [])
-  assert.deepEqual(findTypePackagePairs(pkg, [DependencyType.Dependencies], undefined, rules, false), [])
+  assert.deepEqual(findTypePackagePairs(pkg, sections, name => name.startsWith('@types/'), rules, false), [])
+  assert.deepEqual(findTypePackagePairs(pkg, [DependencyType.Dependencies], stubFalse, rules, false), [])
 })
 
 it('does not pair @types/node with the node npm package', () => {
   const project = { ...pkg, dependencies: { node: '22.0.0' }, devDependencies: { '@types/node': '22.0.0' } }
-  assert.deepEqual(findTypePackagePairs(project, sections, undefined, [], true), [])
+  assert.deepEqual(findTypePackagePairs(project, sections, stubFalse, [], true), [])
 })
 
 it('keeps automatic type pairing after clearing explicit groups', () => {
@@ -41,7 +42,7 @@ it('keeps automatic type pairing after clearing explicit groups', () => {
     // eslint-disable-next-line unicorn/no-null -- Explicit null clears an earlier group.
     { matchPackageNames: ['foo', '@types/foo'], groupName: null }
   ]
-  assert.deepEqual(findTypePackagePairs(pkg, sections, undefined, rules, true), [
+  assert.deepEqual(findTypePackagePairs(pkg, sections, stubFalse, rules, true), [
     { runtime: 'foo', types: '@types/foo', groupName: 'foo' },
     { runtime: 'bar', types: '@types/bar', groupName: 'Shared' }
   ])

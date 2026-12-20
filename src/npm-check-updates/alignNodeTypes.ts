@@ -1,9 +1,9 @@
 import { logger } from '../logger/logger.js'
 import { compileBooleanPackageRules } from '../options/compileBooleanPackageRules.js'
 import { compilePackageNamePatterns } from '../options/compilePackageNamePatterns.js'
+import { compilePackageExclusions } from '../options/compilePackageExclusions.js'
 import type { Options } from '../options/Options.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
-import { compileIgnoredPackagePattern } from './compileIgnoredPackagePattern.js'
 import { getNodeTypesRange } from './getNodeTypesRange.js'
 import { readNodeVersion } from './readNodeVersion.js'
 
@@ -24,8 +24,8 @@ export const alignNodeTypes = async (options: Options): Promise<Options> => {
   const versionRule = rules.findLast(rule =>
     rule.allowedVersions !== undefined && compilePackageNamePatterns(rule.matchPackageNames)(name)
   )
-  const ignored = options.ignoreDeps?.some(pattern => compileIgnoredPackagePattern(pattern)(name))
-  if (ignored === true || typeof versionRule?.allowedVersions === 'string') {
+  const isExcluded = compilePackageExclusions(options)
+  if (isExcluded(name) || typeof versionRule?.allowedVersions === 'string') {
     return options
   }
 

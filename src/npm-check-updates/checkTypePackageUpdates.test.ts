@@ -1,4 +1,5 @@
 import { ExecaError } from 'execa'
+import stubFalse from 'lodash/stubFalse.js'
 import assert from 'node:assert/strict'
 import { it, mock } from 'node:test'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
@@ -53,7 +54,7 @@ const parameters = {
     devDependencies: { [types.name]: '1.0.0' }
   },
   dependencyTypes: [DependencyType.Dependencies, DependencyType.DevDependencies],
-  ignoreDeps: undefined,
+  isExcluded: stubFalse,
   options: {},
   rules: []
 }

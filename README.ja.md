@@ -41,6 +41,7 @@
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.enabled`](#packagerulesenabled)
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
@@ -496,7 +497,7 @@ npx npm-update-package \
 
 ### `ignoreDeps`
 
-更新対象から除外する依存パッケージを、パッケージ名の完全一致、glob（`@types/*`）、正規表現（`/^jest-/`）で指定します。
+更新対象から除外するパッケージ名を大文字・小文字を区別して完全一致で指定します。既定値は `[]` です。glob や正規表現による除外には [`packageRules.enabled`](#packagerulesenabled) を使います。
 
 |項目|値|
 |---|---|
@@ -672,7 +673,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-パッケージごとに型定義との同期、更新先のバージョン制限、プルリクエストのグループ化を設定できます。
+パッケージごとに更新の有効・無効、型定義との同期、更新先のバージョン制限、プルリクエストのグループ化を設定できます。
 
 |項目|値|
 |---|---|
@@ -680,11 +681,12 @@ npx npm-update-package \
 |型|パッケージルールの配列|
 |必須|❌|
 
-各ルールには `matchPackageNames` と、`alignTypes`、`allowedVersions`、`groupName` のうち少なくとも1つが必要です。
+各ルールには `matchPackageNames` と、`enabled`、`alignTypes`、`allowedVersions`、`groupName` のうち少なくとも1つが必要です。
 
 |キー|型|役割|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
+|[`enabled`](#packagerulesenabled)|boolean|更新を有効にするかどうかを指定します。|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|型定義のバージョンを本体に合わせるかどうかを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列 / `null`|対象パッケージの更新先のバージョンを制限します。|
 |[`groupName`](#packagerulesgroupname)|空でない文字列 / `null`|同じプルリクエストにまとめる更新のグループ名。|
@@ -738,6 +740,19 @@ npx npm-update-package \
 |全パッケージ|`["*"]`|すべてのパッケージ。`*` と `**` はそれぞれ単独で指定します。|
 
 名前と glob は大文字と小文字を区別しません。正規表現は RE2 構文で、大文字と小文字を区別する場合は `/pattern/`、区別しない場合は `/pattern/i` と書きます。名前、glob、正規表現の先頭に `!` を付けると、一致する名前を除外します。対象に含めるパターンのいずれかに一致し、どの除外パターンにも一致しない名前が対象です。除外パターンだけを指定した場合は、除外される名前以外のすべてのパッケージが対象になります。
+
+#### `packageRules.enabled`
+
+既定では更新が有効です。一致したルールのうち最後に `enabled` を指定したルールの値を使います。`ignoreDeps` で除外したパッケージは `enabled: true` でも更新されません。次の例では `@types/node` を除くすべての `@types` パッケージを更新対象から外します。
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/*"], "enabled": false },
+    { "matchPackageNames": ["@types/node"], "enabled": true }
+  ]
+}
+```
 
 #### `packageRules.alignTypes`
 

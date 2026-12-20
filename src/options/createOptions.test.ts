@@ -172,6 +172,19 @@ await it('uses defaults for undefined config values and preserves explicitly set
   assert.equal(options.reviewersSampleSize, 0)
 })
 
+await it('appends enabled overrides from the CLI and defaults to no ignored names', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const off = { matchPackageNames: ['*'], enabled: false }
+  const on = { matchPackageNames: ['foo'], enabled: true }
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({ packageRules: [off] }))
+  const options = await createOptions(cliOptions, [
+    'node', 'npm-update-package', '--token', 'TEST_TOKEN', '--package-rules', JSON.stringify([on])
+  ], cwd)
+  assert.deepEqual(options.ignoreDeps, [])
+  assert.deepEqual(options.packageRules, [off, on])
+})
+
 await it('loads package rules from the configuration file and reports invalid rules', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
