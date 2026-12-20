@@ -6,6 +6,7 @@ import type { Branch, PullRequest } from '../github/GitHub.js'
 import { findPullRequestsByPackageName } from '../github/pull-request/finder/findPullRequestsByPackageName.js'
 import { findSupersededPullRequests } from '../github/pull-request/finder/findSupersededPullRequests.js'
 import { hasMatchingUpdatePullRequest } from '../github/pull-request/finder/hasMatchingUpdatePullRequest.js'
+import type { UpdatePullRequest } from '../github/pull-request/finder/identifyUpdatePullRequests.js'
 import { logger } from '../logger/logger.js'
 import {
   createDependencyPullRequest,
@@ -15,7 +16,7 @@ import { OutdatedPullRequestStrategy } from './OutdatedPullRequestStrategy.js'
 
 export interface ProcessOutdatedPackageDependencies extends CreateDependencyPullRequestDependencies {
   branches: readonly Branch[]
-  pullRequests: readonly PullRequest[]
+  pullRequests: readonly UpdatePullRequest[]
   closePullRequests: (pullRequests: readonly PullRequest[]) => Promise<void>
 }
 

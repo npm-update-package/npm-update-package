@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto'
-import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+
+export const updateBranchPrefix = 'npm-update-package/'
+
+export interface BranchTarget {
+  name: string
+  newVersion: { version: string }
+}
 
 /**
  * Builds a flat branch name for one package and its exact target version.
@@ -7,10 +13,10 @@ import type { OutdatedPackage } from '../core/OutdatedPackage.js'
  * @param shouldIncludeHash - Whether to append a hash to disambiguate a branch name.
  * @returns The branch name with the full target version.
  */
-export const createBranchName = (outdatedPackage: OutdatedPackage, shouldIncludeHash = false): string => {
+export const createBranchName = (outdatedPackage: BranchTarget, shouldIncludeHash = false): string => {
   const { name, newVersion } = outdatedPackage
   const packageName = name.replace(/^@/, '').replaceAll('/', '-')
-  const branch = `npm-update-package/${packageName}-${newVersion.version}`
+  const branch = `${updateBranchPrefix}${packageName}-${newVersion.version}`
   if (!shouldIncludeHash) {
     return branch
   }
