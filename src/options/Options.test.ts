@@ -13,7 +13,6 @@ import type { Options } from './Options.js'
 await describe('isOptions', async () => {
   await describe('returns whether value is Options', async () => {
     const options: Options = {
-      alignNodeTypes: false,
       alignTypes: true,
       labels: ['bot', 'dependencies'],
       dependencyTypes: [

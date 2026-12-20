@@ -8,15 +8,8 @@ import { OptionType } from './OptionType.js'
 
 export const cliOptions: CLIOption[] = [
   {
-    name: 'align-node-types',
-    description: 'Match @types/node to the Node.js version selected by --node-version-source',
-    type: OptionType.Boolean,
-    required: false,
-    default: false
-  },
-  {
     name: 'align-types',
-    description: 'Match the major and minor versions of packages and their @types dependencies',
+    description: 'Align @types packages with their runtime packages and @types/node with the project Node.js version',
     type: OptionType.Boolean,
     required: false,
     default: true

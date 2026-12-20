@@ -18,7 +18,6 @@ await describe('alignNodeTypes', async () => {
   })
   process.chdir(project)
   const pkg = { name: 'example', version: '1.0.0', devDependencies: { '@types/node': '20.0.0' } }
-  await writeFile(path.join(project, 'npm-update-package.config.json'), JSON.stringify({ alignNodeTypes: true, alignTypes: false }))
   const options = await createOptions(cliOptions, ['node', 'npm-update-package', '--token', 'test'])
   beforeEach(async () => {
     await rm(path.join(project, '.nvmrc'), { force: true })
@@ -26,10 +25,24 @@ await describe('alignNodeTypes', async () => {
     await writeFile(path.join(project, 'package.json'), JSON.stringify(pkg))
   })
 
-  await it('reads the config independently of alignTypes and leaves projects without a version unchanged', async () => {
-    assert.equal(options.alignNodeTypes, true)
-    assert.equal(options.alignTypes, false)
+  await it('leaves projects without a version unchanged', async () => {
+    assert.equal(options.alignTypes, true)
     assert.equal(await alignNodeTypes(options), options)
+  })
+
+  await it('uses the last matching alignTypes setting for @types/node over the global default', async () => {
+    await writeFile(path.join(project, '.nvmrc'), '22')
+    const selected = { ...options, nodeVersionSource: 'nvmrc' } as const
+    const disabled = { ...selected, alignTypes: false }
+    assert.equal(await alignNodeTypes(disabled), disabled)
+
+    const off = { matchPackageNames: ['@types/*'], alignTypes: false }
+    const on = { matchPackageNames: ['@types/node'], alignTypes: true }
+    const excluded = { ...selected, packageRules: [on, off] }
+    assert.equal(await alignNodeTypes(excluded), excluded)
+
+    const enabled = await alignNodeTypes({ ...disabled, packageRules: [off, on] })
+    assert.deepEqual(enabled.packageRules, [off, on, { matchPackageNames: ['@types/node'], allowedVersions: '^22.0.0' }])
   })
 
   await it('reads only the selected source and defaults to the minimum engines.node version', async () => {
@@ -69,7 +82,7 @@ await describe('alignNodeTypes', async () => {
 
   await it('preserves grouping and honors explicit version constraints including globs', async () => {
     await writeFile(path.join(project, '.nvmrc'), '22')
-    const group = { matchPackageNames: ['@types/*'], groupName: 'Types', alignTypes: false }
+    const group = { matchPackageNames: ['@types/*'], groupName: 'Types' }
     const grouped = await alignNodeTypes({ ...options, nodeVersionSource: 'nvmrc', packageRules: [group] })
     assert.deepEqual(grouped.packageRules, [group, { matchPackageNames: ['@types/node'], allowedVersions: '^22.0.0' }])
     const explicit = { ...grouped, packageRules: [{ ...group, allowedVersions: '^20' }] }

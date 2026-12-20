@@ -27,7 +27,6 @@ import { SemVerLevel } from './semver/SemVerLevel.js'
 import type { runCommand } from './terminal/runCommand.js'
 
 const options: Options = {
-  alignNodeTypes: false,
   alignTypes: true,
   dependencyTypes: [DependencyType.Dependencies],
   draftPr: false,
@@ -119,7 +118,7 @@ await describe('main', async () => {
       return '["22.20.1", "22.24.0", "24.0.0"]'
     })
 
-    await main({ ...options, alignNodeTypes: true, alignTypes: false })
+    await main(options)
 
     assert.ok(runCommandMock.mock.calls.some(call => call.arguments[2] === '@types/node'))
   })
