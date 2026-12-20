@@ -687,7 +687,7 @@ npx npm-update-package \
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|1件以上の文字列の配列|ルールを適用するパッケージを指定します。|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|型定義のバージョンを本体に合わせるかどうかを指定します。|
 |[`allowedVersions`](#packagerulesallowedversions)|文字列|対象パッケージの更新先のバージョンを制限します。|
-|[`groupName`](#packagerulesgroupname)|空でない文字列|同じプルリクエストにまとめる更新のグループ名。|
+|[`groupName`](#packagerulesgroupname)|空でない文字列 / `null`|同じプルリクエストにまとめる更新のグループ名。|
 
 同じパッケージに複数のルールが一致した場合は、`allowedVersions` と `groupName` のそれぞれについて、最後に指定したルールの値を使います。
 
@@ -788,6 +788,8 @@ npx npm-update-package \
 |否定の正規表現|`"!/^5[.]5[.]/"`|`5.5.x` 系以外のバージョン。|
 
 #### `packageRules.groupName`
+
+`groupName` に `null` を指定すると、一致したパッケージについて先行ルールのグループ指定を解除します。省略すると先行ルールの指定を引き継ぎます。`alignTypes` による自動グループ化は引き続き適用されます。
 
 グループ名の前後の空白は取り除きます。空白だけの名前は指定できません。
 

@@ -34,3 +34,15 @@ it('does not pair @types/node with the node npm package', () => {
   const project = { ...pkg, dependencies: { node: '22.0.0' }, devDependencies: { '@types/node': '22.0.0' } }
   assert.deepEqual(findTypePackagePairs(project, sections, undefined, [], true), [])
 })
+
+it('keeps automatic type pairing after clearing explicit groups', () => {
+  const rules = [
+    { matchPackageNames: ['*'], groupName: 'Shared' },
+    // eslint-disable-next-line unicorn/no-null -- Explicit null clears an earlier group.
+    { matchPackageNames: ['foo', '@types/foo'], groupName: null }
+  ]
+  assert.deepEqual(findTypePackagePairs(pkg, sections, undefined, rules, true), [
+    { runtime: 'foo', types: '@types/foo', groupName: 'foo' },
+    { runtime: 'bar', types: '@types/bar', groupName: 'Shared' }
+  ])
+})

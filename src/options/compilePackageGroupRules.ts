@@ -10,6 +10,6 @@ export const compilePackageGroupRules = (rules: readonly PackageRuleConfig[]) =>
   rules.flatMap(({ matchPackageNames, groupName }) => groupName === undefined
     ? []
     : {
-        groupName,
+        groupName: groupName ?? undefined,
         matchesName: compilePackageNamePatterns(matchPackageNames)
       })
