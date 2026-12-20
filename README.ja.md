@@ -349,9 +349,9 @@ npx npm-update-package \
 |CLI 引数|`--dependency-types`|
 |型|string[]|
 |必須|❌|
-|既定値|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
+|既定値|`dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`|
 
-`dependencyTypes` を指定する場合は、依存関係の種類を1つ以上指定してください。空配列（`[]`）はエラーになります。省略すると、5種類すべてが更新対象になります。
+`dependencyTypes` を指定する場合は、依存関係の種類を1つ以上指定してください。空配列（`[]`）はエラーになります。省略すると、4種類すべてが更新対象になります。
 
 指定できる値は次のとおりです。
 
@@ -360,7 +360,6 @@ npx npm-update-package \
 |`dependencies`|実行時の依存関係|
 |`devDependencies`|開発時の依存関係|
 |`peerDependencies`|利用側に提供を求める依存関係|
-|`bundledDependencies`|パッケージに同梱する依存関係|
 |`optionalDependencies`|任意の依存関係|
 
 設定ファイルでの指定例です。

@@ -30,7 +30,6 @@ const dependencyType = union([
   literal(DependencyType.Dependencies),
   literal(DependencyType.DevDependencies),
   literal(DependencyType.PeerDependencies),
-  literal(DependencyType.BundledDependencies),
   literal(DependencyType.OptionalDependencies)
 ])
 

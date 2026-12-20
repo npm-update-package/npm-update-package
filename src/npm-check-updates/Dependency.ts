@@ -1,5 +1,4 @@
 export const Dependency = {
-  Bundle: 'bundledDependencies',
   Dev: 'dev',
   Optional: 'optional',
   Peer: 'peer',

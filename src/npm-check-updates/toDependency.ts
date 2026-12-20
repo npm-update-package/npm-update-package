@@ -9,8 +9,6 @@ export const toDependency = (dependencyType: DependencyType): Dependency => {
       return Dependency.Dev
     case DependencyType.PeerDependencies:
       return Dependency.Peer
-    case DependencyType.BundledDependencies:
-      return Dependency.Bundle
     case DependencyType.OptionalDependencies:
       return Dependency.Optional
   }

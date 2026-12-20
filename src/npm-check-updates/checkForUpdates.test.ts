@@ -32,7 +32,6 @@ const options: Options = {
     DependencyType.Dependencies,
     DependencyType.DevDependencies,
     DependencyType.PeerDependencies,
-    DependencyType.BundledDependencies,
     DependencyType.OptionalDependencies
   ],
   draftPr: false,
@@ -68,7 +67,6 @@ await writeFile(path.join(project, 'package.json'), JSON.stringify({
     'production-package': '^9.0.0'
   },
   peerDependencies: { 'peer-package': '1.0.0' },
-  bundledDependencies: { 'bundled-package': '1.0.0' },
   optionalDependencies: { 'optional-package': '1.0.1' }
 }))
 await writeFile(path.join(project, 'package-lock.json'), '{}')
@@ -87,7 +85,6 @@ await describe('checking and applying dependency updates', async () => {
       'production-package': '^2.0.0',
       'development-package': '1.1.0',
       'peer-package': '1.0.1-beta.2',
-      'bundled-package': '1.0.1',
       'optional-package': '1.0.0'
     }))
 
@@ -95,7 +92,7 @@ await describe('checking and applying dependency updates', async () => {
 
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
-      dep: 'prod,dev,peer,bundledDependencies,optional',
+      dep: 'prod,dev,peer,optional',
       reject: ['ignored-package'],
       deprecated: false
     }]])
@@ -116,13 +113,6 @@ await describe('checking and applying dependency updates', async () => {
         dependencyType: DependencyType.PeerDependencies
       },
       {
-        name: 'bundled-package',
-        currentVersion: parseSemVer('1.0.0'),
-        newVersion: parseSemVer('1.0.1'),
-        level: SemVerLevel.Patch,
-        dependencyType: DependencyType.BundledDependencies
-      },
-      {
         name: 'optional-package',
         currentVersion: parseSemVer('1.0.1'),
         newVersion: parseSemVer('1.0.0'),
@@ -134,7 +124,6 @@ await describe('checking and applying dependency updates', async () => {
       { name: 'production-package', currentVersion: '1.0.0', newVersion: '2.0.0', level: 'major' },
       { name: 'development-package', currentVersion: '1.0.0', newVersion: '1.1.0', level: 'minor' },
       { name: 'peer-package', currentVersion: '1.0.0', newVersion: '1.0.1', level: 'patch' },
-      { name: 'bundled-package', currentVersion: '1.0.0', newVersion: '1.0.1', level: 'patch' },
       { name: 'optional-package', currentVersion: '1.0.1', newVersion: '1.0.0', level: 'patch' }
     ])
   })
@@ -145,7 +134,7 @@ await describe('checking and applying dependency updates', async () => {
     assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes), [outdatedPackage])
     assert.deepEqual(run.mock.calls.map(call => call.arguments), [[{
       jsonUpgraded: true,
-      dep: 'prod,dev,peer,bundledDependencies,optional',
+      dep: 'prod,dev,peer,optional',
       filter: outdatedPackage.name,
       upgrade: true,
       deprecated: false
@@ -174,6 +163,38 @@ await describe('checking and applying dependency updates', async () => {
     run.mock.mockImplementation(async () => ({ [outdatedPackage.name]: '~1.0.0-rc.1' }))
 
     await assert.rejects(checkForUpdates(options), /Failed to running npm-check-updates.*production-package/)
+  })
+
+  await it('updates bundled packages through dependencies and preserves npm bundling settings', async (context) => {
+    const registry = 'http://registry.test'
+    const manifestPath = path.join(project, 'package.json')
+    const originalManifest = await readFile(manifestPath)
+    context.after(async () => {
+      nock.cleanAll()
+      nock.enableNetConnect()
+      await writeFile(manifestPath, originalManifest)
+    })
+    nock.disableNetConnect()
+    nock(registry).persist().get('/production-package/latest').reply(200, { version: '2.0.0' })
+    run.mock.mockImplementation(async (runOptions) => await runNcu({ ...runOptions, registry, retry: 0, cooldown: 0 }))
+
+    for (const field of ['bundleDependencies', 'bundledDependencies']) {
+      for (const value of [['production-package'], true, false]) {
+        const manifest = {
+          name: 'test-project',
+          version: '1.0.0',
+          dependencies: { 'production-package': '^1.0.0' },
+          [field]: value
+        }
+        await writeFile(manifestPath, JSON.stringify(manifest))
+        assert.deepEqual(await checkForUpdates(options), [outdatedPackage])
+        assert.deepEqual(await applyUpdate(outdatedPackage, options.dependencyTypes), [outdatedPackage])
+        assert.deepEqual(JSON.parse(await readFile(manifestPath, 'utf8')), {
+          ...manifest,
+          dependencies: { 'production-package': '^2.0.0' }
+        })
+      }
+    }
   })
 
   await it('uses only the selected peer range when a development dependency has a lower version', async (context) => {

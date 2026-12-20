@@ -15,7 +15,7 @@ await describe('isDependencyType', async () => {
       [DependencyType.Dependencies, true],
       [DependencyType.DevDependencies, true],
       [DependencyType.PeerDependencies, true],
-      [DependencyType.BundledDependencies, true],
+      ['bundledDependencies', false],
       [DependencyType.OptionalDependencies, true],
       ['unknown', false]
     ]

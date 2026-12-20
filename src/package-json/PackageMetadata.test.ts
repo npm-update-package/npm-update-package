@@ -21,9 +21,6 @@ await describe('isPackageMetadata', async () => {
       peerDependencies: {
         '@npm-update-package/example-peerDependencies': '1.0.0'
       },
-      bundledDependencies: {
-        '@npm-update-package/example-bundledDependencies': '1.0.0'
-      },
       optionalDependencies: {
         '@npm-update-package/example-optionalDependencies': '1.0.0'
       },

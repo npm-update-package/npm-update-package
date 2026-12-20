@@ -35,14 +35,12 @@ export const cliOptions: CLIOption[] = [
       DependencyType.Dependencies,
       DependencyType.DevDependencies,
       DependencyType.PeerDependencies,
-      DependencyType.BundledDependencies,
       DependencyType.OptionalDependencies
     ],
     default: [
       DependencyType.Dependencies,
       DependencyType.DevDependencies,
       DependencyType.PeerDependencies,
-      DependencyType.BundledDependencies,
       DependencyType.OptionalDependencies
     ]
   },

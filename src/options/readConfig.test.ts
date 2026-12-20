@@ -98,10 +98,13 @@ await it('rejects invalid JSON and reports invalid options without their values'
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
-await it('requires at least one dependency type when dependencyTypes is specified', async (context) => {
+await it('requires a nonempty list of supported dependency types when dependencyTypes is specified', async (context) => {
   const project = await createProject(context)
   const file = path.join(project, `${configName}.json`)
   await writeFile(file, '{"dependencyTypes":[]}')
+  await assert.rejects(readConfig(project), /Invalid configuration options: dependencyTypes/)
+
+  await writeFile(file, '{"dependencyTypes":["dependencies","bundledDependencies"]}')
   await assert.rejects(readConfig(project), /Invalid configuration options: dependencyTypes/)
 
   await writeFile(file, '{"dependencyTypes":["peerDependencies"]}')

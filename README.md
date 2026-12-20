@@ -349,9 +349,9 @@ Dependency types to be updated.
 |CLI flag|`--dependency-types`|
 |type|string[]|
 |required|❌|
-|default|`dependencies`, `devDependencies`, `peerDependencies`, `bundledDependencies`, `optionalDependencies`|
+|default|`dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`|
 
-Specify at least one dependency type. An empty array (`[]`) is invalid. Omit `dependencyTypes` to check and update all five types.
+Specify at least one dependency type. An empty array (`[]`) is invalid. Omit `dependencyTypes` to check and update all four types.
 
 Allowed values:
 
@@ -360,7 +360,6 @@ Allowed values:
 |`dependencies`|dependencies|
 |`devDependencies`|devDependencies|
 |`peerDependencies`|peerDependencies|
-|`bundledDependencies`|bundledDependencies|
 |`optionalDependencies`|optionalDependencies|
 
 
