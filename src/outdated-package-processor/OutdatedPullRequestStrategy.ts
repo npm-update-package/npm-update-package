@@ -1,6 +1,6 @@
 export const OutdatedPullRequestStrategy = {
-  Create: 'create',
-  Recreate: 'recreate',
+  Keep: 'keep',
+  Replace: 'replace',
   Skip: 'skip'
 } as const
 // eslint-disable-next-line @typescript-eslint/no-redeclare

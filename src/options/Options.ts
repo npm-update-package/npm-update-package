@@ -50,8 +50,8 @@ const defaultedOptions = {
   ]),
   nodeVersionSource,
   outdatedPrStrategy: union([
-    literal(OutdatedPullRequestStrategy.Create),
-    literal(OutdatedPullRequestStrategy.Recreate),
+    literal(OutdatedPullRequestStrategy.Keep),
+    literal(OutdatedPullRequestStrategy.Replace),
     literal(OutdatedPullRequestStrategy.Skip)
   ]),
   prBodyGithubHost: string

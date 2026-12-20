@@ -43,7 +43,7 @@ const options: Options = {
   labels: ['npm-update-package'],
   logLevel: LogLevel.Off,
   nodeVersionSource: 'engines',
-  outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
+  outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
   prBodyGithubHost: 'github.com'
 }
 const outdatedPackage: OutdatedPackage = {

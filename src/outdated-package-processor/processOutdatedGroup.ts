@@ -40,7 +40,7 @@ export const processOutdatedGroup = async (
     return group.packages.map(outdatedPackage => ({ status: 'skipped', outdatedPackage }))
   }
 
-  const afterCreate = strategy === OutdatedPullRequestStrategy.Recreate
+  const afterCreate = strategy === OutdatedPullRequestStrategy.Replace
     ? async () => { await closePullRequests(findSupersededPullRequests(pullRequests, names)) }
     : undefined
   const result = await createUpdatePullRequest(dependencies, { group, branchName }, update, afterCreate)
