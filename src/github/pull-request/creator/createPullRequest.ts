@@ -17,8 +17,8 @@ export type CreatePullRequestParams = { branchName: string } & (
 interface CreatePullRequestDependencies {
   options: Pick<
     Options,
-    'additionalLabels' | 'assignees' | 'assigneesSampleSize' | 'draftPr' | 'fetchInterval' |
-    'fetchChangeLogs' | 'prBodyGithubHost' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
+    'assignees' | 'assigneesSampleSize' | 'draftPr' | 'fetchInterval' |
+    'fetchChangeLogs' | 'labels' | 'prBodyGithubHost' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
   >
   github: Pick<GitHub, 'createPullRequest' | 'addLabels' | 'addAssignees' | 'requestReviewers'>
   gitRepo: Pick<GitRepository, 'owner' | 'name'>
@@ -56,11 +56,13 @@ export const createPullRequest = async (
   })
   logger.debug(`pullRequest=${JSON.stringify(pullRequest)}`)
 
-  await github.addLabels({
-    ...repository,
-    issueNumber: pullRequest.number,
-    labels: ['npm-update-package', ...(options.additionalLabels ?? [])]
-  })
+  if (options.labels.length > 0) {
+    await github.addLabels({
+      ...repository,
+      issueNumber: pullRequest.number,
+      labels: options.labels
+    })
+  }
 
   const { assignees, assigneesSampleSize, reviewers, reviewersSampleSize } = options
   if (assignees !== undefined) {

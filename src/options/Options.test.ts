@@ -15,7 +15,7 @@ await describe('isOptions', async () => {
     const options: Options = {
       alignNodeTypes: false,
       alignTypes: true,
-      additionalLabels: ['bot', 'dependencies'],
+      labels: ['bot', 'dependencies'],
       dependencyTypes: [
         DependencyType.Dependencies,
         DependencyType.DevDependencies,
@@ -40,6 +40,8 @@ await describe('isOptions', async () => {
     const inputs: Array<[value: unknown, expected: boolean]> = [
       [options, true],
       [{ ...options, nodeVersionSource: 'package.json' }, false],
+      [{ ...options, labels: [] }, true],
+      [{ ...options, labels: [123] }, false],
       [{ ...options, token: undefined }, false]
     ]
     each(inputs, ({ title }, [value, expected]) => {

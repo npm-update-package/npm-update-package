@@ -31,6 +31,8 @@ export const createOptions = async (
     .forEach(option => program.addOption(option))
   program.parse(argv)
   const cliValues = program.opts<Record<string, unknown>>()
+  // Commander returns true for an optional variadic flag supplied without values.
+  if (cliValues['labels'] === true) cliValues['labels'] = []
   const { token } = cliValues
   if (typeof token !== 'string') {
     throw new TypeError('Failed to parse command-line options. The --token option is required.')

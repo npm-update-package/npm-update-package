@@ -26,7 +26,6 @@
 - [📄 Configuration file](#-configuration-file)
   - [Configuration examples](#configuration-examples)
 - [⚙️ Configuration options](#-configuration-options)
-  - [`additionalLabels`](#additionallabels)
   - [`alignNodeTypes`](#alignnodetypes)
   - [`alignTypes`](#aligntypes)
   - [`assignees`](#assignees)
@@ -38,6 +37,7 @@
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
   - [`ignoreDeps`](#ignoredeps)
+  - [`labels`](#labels)
   - [`logLevel`](#loglevel)
   - [`nodeVersionSource`](#nodeversionsource)
   - [`outdatedPrStrategy`](#outdatedprstrategy)
@@ -235,34 +235,6 @@ Use the keys below in your configuration file. Where a CLI flag is listed, it no
 Some options can embed variables like `{{packageName}}`(HTML-escaped) or `{{{packageName}}}`(not HTML-escaped).
 
 The configuration file examples use `npm-update-package.config.json`.
-
-<a name="--additional-labels"></a>
-
-### `additionalLabels`
-
-Labels other than `npm-update-package` to add to pull request.
-
-|Name|Value|
-|---|---|
-|CLI flag|`--additional-labels`|
-|type|string[]|
-|required|❌|
-
-Example using the configuration file
-
-```json
-{
-  "additionalLabels": ["bot", "dependencies"]
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --token <github-token> \
-  --additional-labels bot dependencies
-```
 
 <a name="--align-node-types"></a>
 
@@ -599,6 +571,37 @@ Example using the CLI
 npx npm-update-package \
   --token <github-token> \
   --ignore-deps @types/jest jest
+```
+
+<a name="--labels"></a>
+
+### `labels`
+
+Labels to add to new pull requests. The list replaces the default. To keep `npm-update-package` alongside other labels, include it in the list. nup creates this label if it is missing and included in the list.
+
+To skip labeling, set `"labels": []` or pass `--labels` without any names.
+
+|Name|Value|
+|---|---|
+|CLI flag|`--labels`|
+|type|string[]|
+|required|❌|
+|default|`["npm-update-package"]`|
+
+Example using the configuration file
+
+```json
+{
+  "labels": ["bot", "dependencies"]
+}
+```
+
+Example using the CLI
+
+```sh
+npx npm-update-package \
+  --token <github-token> \
+  --labels bot dependencies
 ```
 
 <a name="--log-level"></a>

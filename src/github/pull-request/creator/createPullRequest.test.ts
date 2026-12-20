@@ -57,7 +57,7 @@ await describe('createPullRequest', async () => {
       const assignees = ['alice', 'bob']
       const reviewers = ['carol', 'dave']
       const options = {
-        additionalLabels: ['dependencies'],
+        labels: ['dependencies'],
         assignees,
         draftPr: true,
         fetchInterval: 0,
@@ -100,7 +100,7 @@ await describe('createPullRequest', async () => {
       assert.deepEqual(github.addLabels.mock.calls[0]?.arguments, [{
         ...repository,
         issueNumber: 1,
-        labels: ['npm-update-package', 'dependencies']
+        labels: ['dependencies']
       }])
       const assigneeRequest = github.addAssignees.mock.calls[0]?.arguments[0]
       const reviewerRequest = github.requestReviewers.mock.calls[0]?.arguments[0]

@@ -36,6 +36,7 @@ const options: Options = {
   token: 'test-token-to-redact',
   gitUserEmail: 'bot@example.com',
   gitUserName: 'example-bot',
+  labels: ['npm-update-package'],
   logLevel: LogLevel.Info,
   nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Recreate,
@@ -190,7 +191,7 @@ await describe('main', async () => {
       labels: [],
       body: createMetadataSection(skipped)
     } as unknown as PullRequest])
-    mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
+    const fetchLabel = mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
     const installedPackage = path.join(project, 'node_modules', created.name)
     await mkdir(installedPackage, { recursive: true })
     await writeFile(path.join(installedPackage, 'package.json'), JSON.stringify({ name: created.name, version: '2.0.0' }))
@@ -242,6 +243,7 @@ await describe('main', async () => {
       draft: false
     })
     assert.deepEqual(extractPullRequestMetadata(body)?.packages.map(({ name }) => name), [created.name])
+    assert.equal(fetchLabel.mock.callCount(), 1)
     assert.deepEqual(addLabels.mock.calls.map(call => call.arguments), [[{
       ...repository, issueNumber: 1, labels: ['npm-update-package']
     }]])
@@ -312,8 +314,8 @@ Created: 1, Skipped: 1, Failed: 1`],
     mock.method(GitHub.prototype, 'fetchRepository', async () => ({ default_branch: 'main' } as Repository))
     mock.method(GitHub.prototype, 'fetchBranches', async () => [])
     mock.method(GitHub.prototype, 'fetchPullRequests', async () => [])
-    mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
-    mock.method(GitHub.prototype, 'addLabels', async () => {})
+    const fetchLabel = mock.method(GitHub.prototype, 'fetchLabel', async () => ({ name: 'npm-update-package' } as Label))
+    const addLabels = mock.method(GitHub.prototype, 'addLabels', async () => {})
     const create = mock.method(GitHub.prototype, 'createPullRequest', async () => ({
       number: 1,
       html_url: 'https://github.com/example/project/pull/1'
@@ -321,6 +323,7 @@ Created: 1, Skipped: 1, Failed: 1`],
 
     const groupOptions = {
       ...options,
+      labels: [],
       packageRules: [
         { matchPackageNames: ['created-package'], allowedVersions: '<3' },
         { matchPackageNames: packages, groupName: 'Earlier name' },
@@ -329,6 +332,8 @@ Created: 1, Skipped: 1, Failed: 1`],
     }
     const info = mock.method(logger, 'info')
     await main(groupOptions)
+    assert.equal(fetchLabel.mock.callCount(), 0)
+    assert.equal(addLabels.mock.callCount(), 0)
 
     assert.deepEqual(info.mock.calls.at(-1)?.arguments, [`Processed 2 packages:
 

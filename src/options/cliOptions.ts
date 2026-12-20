@@ -1,3 +1,4 @@
+import { defaultLabel } from '../github/label/defaultLabel.js'
 import { LogLevel } from '../logger/LogLevel.js'
 import { OutdatedPullRequestStrategy } from '../outdated-package-processor/OutdatedPullRequestStrategy.js'
 import { DependencyType } from '../package-json/DependencyType.js'
@@ -6,12 +7,6 @@ import { nodeVersionSource } from './Options.js'
 import { OptionType } from './OptionType.js'
 
 export const cliOptions: CLIOption[] = [
-  {
-    name: 'additional-labels',
-    description: 'Labels other than `npm-update-package` to add to pull request',
-    type: OptionType.StringArray,
-    required: false
-  },
   {
     name: 'align-node-types',
     description: 'Match @types/node to the Node.js version selected by --node-version-source',
@@ -102,6 +97,13 @@ export const cliOptions: CLIOption[] = [
     description: 'Dependency names, globs, or regular expressions to ignore',
     type: OptionType.StringArray,
     required: false
+  },
+  {
+    name: 'labels',
+    description: 'Labels for update pull requests. Pass --labels without names to skip labeling',
+    type: OptionType.StringArray,
+    required: false,
+    default: [defaultLabel.name]
   },
   {
     name: 'log-level',
