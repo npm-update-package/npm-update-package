@@ -3,6 +3,7 @@
   "version": "7.2.0",
   "description": "🔄 CLI tool for creating pull requests to update npm packages",
   "type": "module",
+  "packageManager": "npm@11.17.0",
   "scripts": {
     "build": "npm run clean && tsc --project tsconfig.build.json && cp package.json dist/package.json",
     "clean": "rimraf dist",
@@ -57,7 +58,7 @@
     "lockfile-lint": "5.1.1",
     "nock": "15.0.7",
     "npm-run-all2": "9.1.0",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "secretlint": "14.1.0",
     "test-each": "7.0.1",
     "tsx": "4.23.15",
