@@ -43,7 +43,7 @@ const cases: Array<{
   fetchCalls: number
   changeLog?: string
   failLookup?: boolean
-  bodyNotes?: string
+  bodyNotes?: string[]
   present: string[]
   absent: string[]
 }> = [
@@ -53,8 +53,8 @@ const cases: Array<{
     fetchChangeLogs: true,
     releases: [release],
     fetchCalls: 2,
-    bodyNotes: notes,
-    present: [compareLink, releaseLink, notes],
+    bodyNotes: [notes, 'Second note'],
+    present: [compareLink, releaseLink, `## Notes\n\n${notes}\n\nSecond note`],
     absent: []
   },
   {
@@ -135,7 +135,7 @@ await describe('createPullRequestBody', async () => {
       const options = {
         fetchChangeLogs: fixture.fetchChangeLogs,
         prBodyGithubHost: 'togithub.com',
-        ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
+        prBodyNotes: fixture.bodyNotes ?? []
       }
       context.mock.method(timers, 'setTimeout', async () => {})
       const getVersions = context.mock.fn(async () => ['2.0.0'])
@@ -201,9 +201,9 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
     }
     return new Response(undefined, { status: url.endsWith('/v2.0.0') ? 200 : 404 })
   })
-  const options = { fetchChangeLogs: false, prBodyGithubHost: 'togithub.com' }
+  const options = { fetchChangeLogs: false, prBodyGithubHost: 'togithub.com', prBodyNotes: [] }
   const disabled = await createPullRequestBody(group, options, { getVersions })
-  assert.doesNotMatch(disabled, /Release notes|CHANGELOG/)
+  assert.doesNotMatch(disabled, /Release notes|CHANGELOG|## Notes/)
   assert.equal(getVersions.mock.callCount(), 0)
   assert.equal(fetch.mock.callCount(), 0)
 

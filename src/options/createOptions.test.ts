@@ -80,11 +80,31 @@ await it('createOptions parses explicit CLI values', async (context) => {
     nodeVersionSource: 'engines',
     outdatedPrStrategy: OutdatedPullRequestStrategy.Keep,
     prBodyGithubHost: 'github.example',
-    prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
+    prBodyNotes: ['**:warning: Please see diff and release notes before merging.**'],
     reviewers: ['alice', 'bob'],
     reviewersSampleSize: 1
   }
   assert.deepStrictEqual(actual, expected)
+})
+
+await it('normalizes notes and lets CLI values replace or clear configured notes', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--token', 'TEST_TOKEN']
+  const notes = async (...args: string[]) => {
+    const options = await createOptions(cliOptions, [...argv, ...args], cwd)
+    return options.prBodyNotes
+  }
+  assert.deepEqual(await notes(), [])
+  await writeFile(file, JSON.stringify({ prBodyNotes: 'one' }))
+  assert.deepEqual(await notes(), ['one'])
+  await writeFile(file, JSON.stringify({ prBodyNotes: ['one', 'two'] }))
+  assert.deepEqual(await notes(), ['one', 'two'])
+  assert.deepEqual(await notes('--pr-body-notes', 'a', 'b'), ['a', 'b'])
+  assert.deepEqual(await notes('--pr-body-notes'), [])
+  await writeFile(file, JSON.stringify({ prBodyNotes: ['one', 2] }))
+  await assert.rejects(notes(), /Invalid configuration options: prBodyNotes/)
 })
 
 await it('replaces the default labels and lets the CLI override or clear configured labels', async context => {

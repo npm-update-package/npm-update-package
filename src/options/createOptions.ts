@@ -33,6 +33,7 @@ export const createOptions = async (
   const cliValues = program.opts<Record<string, unknown>>()
   // Commander returns true for an optional variadic flag supplied without values.
   if (cliValues['labels'] === true) cliValues['labels'] = []
+  if (cliValues['prBodyNotes'] === true) cliValues['prBodyNotes'] = []
   const { token } = cliValues
   if (typeof token !== 'string') {
     throw new TypeError('Failed to parse command-line options. The --token option is required.')
@@ -43,6 +44,9 @@ export const createOptions = async (
     Object.entries(cliValues).filter(([name]) => program.getOptionValueSource(name) === 'cli')
   )
   const options = { ...cliValues, ...config, ...explicitOptions }
+  if (typeof options.prBodyNotes === 'string') {
+    options.prBodyNotes = [options.prBodyNotes]
+  }
   if (Object.hasOwn(explicitOptions, 'packageRules')) {
     const cliRules = validatePackageRules(explicitOptions['packageRules'])
     options.packageRules = [...(config.packageRules ?? []), ...cliRules]

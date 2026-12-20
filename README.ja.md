@@ -828,19 +828,19 @@ npx npm-update-package \
 
 ### `prBodyNotes`
 
-プルリクエスト本文に追記する内容です。
+文字列または文字列の配列を指定すると、各メモを空行で区切って PR 本文の Notes に追加します。空配列（`[]`）や値なしの `--pr-body-notes` で Notes を省略できます。
 
 |項目|値|
 |---|---|
 |CLI 引数|`--pr-body-notes`|
-|型|string|
+|型|string \| string[]|
 |必須|❌|
 
 設定ファイルでの指定例です。
 
 ```json
 {
-  "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
+  "prBodyNotes": ["Review the diff.", "Run the tests."]
 }
 ```
 
@@ -849,7 +849,7 @@ CLI での指定例です。
 ```sh
 npx npm-update-package \
   --token <github-token> \
-  --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
+  --pr-body-notes "Review the diff." "Run the tests."
 ```
 
 <a name="--reviewers"></a>

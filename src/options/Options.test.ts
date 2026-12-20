@@ -31,7 +31,7 @@ await describe('isOptions', async () => {
       outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
       prBodyGithubHost: 'github.test',
       ignoreDeps: ['@npm-update-package/example'],
-      prBodyNotes: 'test prBodyNotes',
+      prBodyNotes: ['test prBodyNotes'],
       reviewers: ['npm-update-package-bot']
     }
     const inputs: Array<[value: unknown, expected: boolean]> = [

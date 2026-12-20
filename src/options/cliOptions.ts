@@ -140,9 +140,10 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'pr-body-notes',
-    description: 'Additional notes for Pull request body',
-    type: OptionType.String,
-    required: false
+    description: 'Notes to append to the pull request body, separated by blank lines',
+    type: OptionType.StringArray,
+    required: false,
+    default: []
   },
   {
     name: 'reviewers',

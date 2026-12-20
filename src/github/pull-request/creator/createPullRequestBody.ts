@@ -36,8 +36,8 @@ export const createPullRequestBody = async (
     }
   }
 
-  if (options.prBodyNotes !== undefined) {
-    sections.push(createNotesSection(options.prBodyNotes))
+  if (options.prBodyNotes.length > 0) {
+    sections.push(createNotesSection(options.prBodyNotes.join('\n\n')))
   }
 
   sections.push(

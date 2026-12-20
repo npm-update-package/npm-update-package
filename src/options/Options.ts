@@ -54,6 +54,7 @@ const defaultedOptions = {
     literal(OutdatedPullRequestStrategy.Replace),
     literal(OutdatedPullRequestStrategy.Skip)
   ]),
+  prBodyNotes: array(string),
   prBodyGithubHost: string
 }
 
@@ -64,12 +65,15 @@ const optionalOptions = {
   gitUserName: string,
   ignoreDeps: array(string),
   packageRules: PackageRules,
-  prBodyNotes: string,
   reviewers: array(string),
   reviewersSampleSize: validNumber
 }
 
-export const configSchema = partial({ ...defaultedOptions, ...optionalOptions })
+export const configSchema = partial({
+  ...defaultedOptions,
+  ...optionalOptions,
+  prBodyNotes: union([string, array(string)])
+})
 export type Config = TypeOf<typeof configSchema>
 
 const Options = intersection([

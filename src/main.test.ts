@@ -38,6 +38,7 @@ const options: Options = {
   logLevel: LogLevel.Info,
   nodeVersionSource: 'engines',
   outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
+  prBodyNotes: [],
   prBodyGithubHost: 'github.com'
 }
 

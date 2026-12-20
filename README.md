@@ -829,19 +829,19 @@ npx npm-update-package \
 
 ### `prBodyNotes`
 
-Additional notes for Pull request body.
+Provide a string or an array of strings. The Notes section separates entries with a blank line. Use `[]` or pass `--pr-body-notes` without values to omit the section.
 
 |Name|Value|
 |---|---|
 |CLI flag|`--pr-body-notes`|
-|type|string|
+|type|string \| string[]|
 |required|❌|
 
 Example using the configuration file
 
 ```json
 {
-  "prBodyNotes": "**:warning: Please see diff and release notes before merging.**"
+  "prBodyNotes": ["Review the diff.", "Run the tests."]
 }
 ```
 
@@ -850,7 +850,7 @@ Example using the CLI
 ```sh
 npx npm-update-package \
   --token <github-token> \
-  --pr-body-notes "**:warning: Please see diff and release notes before merging.**"
+  --pr-body-notes "Review the diff." "Run the tests."
 ```
 
 <a name="--reviewers"></a>

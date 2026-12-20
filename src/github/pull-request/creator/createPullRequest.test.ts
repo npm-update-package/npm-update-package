@@ -61,6 +61,7 @@ await describe('createPullRequest', async () => {
         assignees,
         draftPr: true,
         fetchChangeLogs: false,
+        prBodyNotes: [],
         prBodyGithubHost: 'github.com',
         reviewers,
         ...(size !== undefined && { assigneesSampleSize: size, reviewersSampleSize: size })
