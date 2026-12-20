@@ -128,7 +128,7 @@ await it('rejects an explicit null option in a data file', async (context) => {
 
 await it('rejects NaN in numeric configuration options', async (context) => {
   const cases = {
-    yaml: ['fetchInterval: .nan', 'fetchInterval'],
+    yaml: ['assigneesSampleSize: .nan', 'assigneesSampleSize'],
     json5: ['{ assigneesSampleSize: NaN, reviewersSampleSize: NaN }', 'assigneesSampleSize, reviewersSampleSize']
   } as const
 

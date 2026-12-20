@@ -33,8 +33,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'devDependencies',
     '--draft-pr',
     'true',
-    '--fetch-interval',
-    '2000',
     '--fetch-change-logs',
     'false',
     '--git-user-email',
@@ -74,7 +72,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
       DependencyType.DevDependencies
     ],
     draftPr: true,
-    fetchInterval: 2000,
     fetchChangeLogs: false,
     gitUserEmail: 'alice@example.com',
     gitUserName: 'alice',
@@ -132,7 +129,6 @@ await it('uses explicit CLI values before config values and defaults', async (co
   assert.deepEqual(options.ignoreDeps, ['from-cli'])
   assert.equal(options.logLevel, LogLevel.Debug)
   assert.deepEqual(options.reviewers, ['from-config'])
-  assert.equal(options.fetchInterval, 1000)
   assert.equal(options.token, 'TEST_TOKEN')
 })
 
@@ -164,7 +160,6 @@ await it('uses defaults for undefined config values and preserves explicitly set
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
   await writeFile(path.join(cwd, 'npm-update-package.config.mjs'), `
     export default {
-      fetchInterval: undefined,
       logLevel: undefined,
       fetchChangeLogs: false,
       reviewers: [],
@@ -176,7 +171,6 @@ await it('uses defaults for undefined config values and preserves explicitly set
     'node', 'npm-update-package', '--token', 'TEST_TOKEN'
   ], cwd)
 
-  assert.equal(options.fetchInterval, 1000)
   assert.equal(options.logLevel, LogLevel.Info)
   assert.equal(options.fetchChangeLogs, false)
   assert.deepEqual(options.reviewers, [])

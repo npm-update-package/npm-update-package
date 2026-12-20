@@ -32,7 +32,6 @@
   - [`assigneesSampleSize`](#assigneessamplesize)
   - [`dependencyTypes`](#dependencytypes)
   - [`draftPr`](#draftpr)
-  - [`fetchInterval`](#fetchinterval)
   - [`fetchChangeLogs`](#fetchchangelogs)
   - [`gitUserEmail`](#gituseremail)
   - [`gitUserName`](#gitusername)
@@ -426,35 +425,6 @@ CLI での指定例です。
 npx npm-update-package \
   --token <github-token> \
   --draft-pr true
-```
-
-<a name="--fetch-interval"></a>
-
-### `fetchInterval`
-
-取得処理の間隔をミリ秒で指定します。
-
-|項目|値|
-|---|---|
-|CLI 引数|`--fetch-interval`|
-|型|number|
-|必須|❌|
-|既定値|`1000`|
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "fetchInterval": 2000
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --token <github-token> \
-  --fetch-interval 2000
 ```
 
 <a name="--fetch-change-logs"></a>

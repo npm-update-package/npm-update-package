@@ -17,7 +17,7 @@ import { createOutdatedPackagesTable } from './createOutdatedPackagesTable.js'
  */
 export const createPullRequestBody = async (
   packagesToUpdate: OutdatedPackage | PackageUpdateGroup,
-  options: Pick<Options, 'fetchInterval' | 'fetchChangeLogs' | 'prBodyGithubHost' | 'prBodyNotes'>,
+  options: Pick<Options, 'fetchChangeLogs' | 'prBodyGithubHost' | 'prBodyNotes'>,
   packageManager: Pick<PackageManager, 'getVersions'>
 ): Promise<string> => {
   const sections: string[] = []

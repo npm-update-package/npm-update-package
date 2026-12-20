@@ -12,6 +12,7 @@ import {
   describe,
   it
 } from 'node:test'
+import timers from 'node:timers/promises'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
 import { DependencyType } from '../../../package-json/DependencyType.js'
@@ -132,11 +133,11 @@ await describe('createPullRequestBody', async () => {
       process.chdir(directory)
 
       const options = {
-        fetchInterval: 0,
         fetchChangeLogs: fixture.fetchChangeLogs,
         prBodyGithubHost: 'togithub.com',
         ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
       }
+      context.mock.method(timers, 'setTimeout', async () => {})
       const getVersions = context.mock.fn(async () => ['2.0.0'])
       const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
         if (fixture.failLookup === true) throw new Error('Offline')
@@ -186,6 +187,7 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
   }
   process.chdir(directory)
 
+  context.mock.method(timers, 'setTimeout', async () => {})
   const getVersions = context.mock.fn(async () => ['1.0.0', '1.1.0', '1.2.0', '2.0.0', '3.0.0'])
   const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
     if (url.endsWith('/CHANGELOG.md')) {
@@ -199,7 +201,7 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
     }
     return new Response(undefined, { status: url.endsWith('/v2.0.0') ? 200 : 404 })
   })
-  const options = { fetchInterval: 0, fetchChangeLogs: false, prBodyGithubHost: 'togithub.com' }
+  const options = { fetchChangeLogs: false, prBodyGithubHost: 'togithub.com' }
   const disabled = await createPullRequestBody(group, options, { getVersions })
   assert.doesNotMatch(disabled, /Release notes|CHANGELOG/)
   assert.equal(getVersions.mock.callCount(), 0)
