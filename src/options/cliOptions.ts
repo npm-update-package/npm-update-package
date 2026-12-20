@@ -78,9 +78,10 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'ignore-deps',
-    description: 'Dependency names, globs, or regular expressions to ignore',
+    description: 'Exact, case-sensitive dependency names to ignore',
     type: OptionType.StringArray,
-    required: false
+    required: false,
+    default: []
   },
   {
     name: 'labels',

@@ -41,6 +41,7 @@
   - [`outdatedPrStrategy`](#outdatedprstrategy)
   - [`packageRules`](#packagerules)
     - [`packageRules.matchPackageNames`](#packagerulesmatchpackagenames)
+    - [`packageRules.enabled`](#packagerulesenabled)
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
@@ -497,7 +498,7 @@ npx npm-update-package \
 
 ### `ignoreDeps`
 
-Specify exact package names, globs such as `@types/*`, or regular expressions such as `/^jest-/` to exclude dependencies from updates.
+Exclude exact, case-sensitive package names. The default is `[]`. To exclude packages with globs or regular expressions, use [`packageRules.enabled`](#packagerulesenabled).
 
 |Name|Value|
 |---|---|
@@ -673,7 +674,7 @@ npx npm-update-package \
 
 ### `packageRules`
 
-Control type alignment, version constraints, and pull request grouping for specific packages.
+Control updates, type alignment, version constraints, and pull request grouping for specific packages.
 
 |Item|Value|
 |---|---|
@@ -681,11 +682,12 @@ Control type alignment, version constraints, and pull request grouping for speci
 |Type|Array of package rules|
 |Required|❌|
 
-Each rule requires `matchPackageNames` and at least one of `alignTypes`, `allowedVersions`, or `groupName`.
+Each rule requires `matchPackageNames` and at least one of `enabled`, `alignTypes`, `allowedVersions`, or `groupName`.
 
 |Key|Type|Purpose|
 |---|---|---|
 |[`matchPackageNames`](#packagerulesmatchpackagenames)|Non-empty array of strings|Selects the packages the rule applies to.|
+|[`enabled`](#packagerulesenabled)|boolean|Enables or disables updates for matching packages.|
 |[`alignTypes`](#packagerulesaligntypes)|boolean|Controls whether type definitions follow their runtime versions.|
 |[`allowedVersions`](#packagerulesallowedversions)|String / `null`|Limits the versions those packages can update to.|
 |[`groupName`](#packagerulesgroupname)|Non-empty string / `null`|Names the pull request group for those packages.|
@@ -739,6 +741,19 @@ npx npm-update-package \
 |All packages|`["*"]`|Every package. Use `*` or `**` by itself.|
 
 Exact names and globs are case-insensitive. Use RE2 syntax and write `/pattern/` for case-sensitive matching or `/pattern/i` for case-insensitive matching. Prefix a name, glob, or regular expression with `!` to exclude matches. A name matches the rule if it matches any inclusion and none of the exclusions. With only exclusions, the rule applies to every package except the excluded names.
+
+#### `packageRules.enabled`
+
+Updates are enabled by default. The last matching rule that sets `enabled` wins. An exact exclusion in `ignoreDeps` always takes precedence. This example disables updates for all `@types` packages except `@types/node`.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@types/*"], "enabled": false },
+    { "matchPackageNames": ["@types/node"], "enabled": true }
+  ]
+}
+```
 
 #### `packageRules.alignTypes`
 

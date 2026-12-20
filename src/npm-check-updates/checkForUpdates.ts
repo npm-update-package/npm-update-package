@@ -2,6 +2,7 @@ import type { RunOptions } from 'npm-check-updates'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { canReadWrite } from '../file/canReadWrite.js'
 import { logger } from '../logger/logger.js'
+import { compilePackageExclusions } from '../options/compilePackageExclusions.js'
 import type { Options } from '../options/Options.js'
 import { readPackageJson } from '../package-json/readPackageJson.js'
 import { checkTypePackageUpdates } from './checkTypePackageUpdates.js'
@@ -27,23 +28,24 @@ export const checkForUpdates = async (
     throw new Error('A readable and writable package-lock.json is required.')
   }
 
-  const { dependencyTypes, ignoreDeps } = options
+  const { dependencyTypes } = options
+  const isExcluded = compilePackageExclusions(options)
   const dep = createDepOptionValue(dependencyTypes)
   logger.trace(`dep=${dep}`)
   const checkOptions: RunOptions = {
     jsonUpgraded: true,
     dep,
-    ...(ignoreDeps !== undefined && { reject: ignoreDeps })
+    reject: isExcluded
   }
   const { alignTypes, packageRules = [] } = options
   const pairs = alignTypes || packageRules.some(rule => rule.alignTypes === true)
-    ? findTypePackagePairs(pkg, dependencyTypes, ignoreDeps, packageRules, alignTypes)
+    ? findTypePackagePairs(pkg, dependencyTypes, isExcluded, packageRules, alignTypes)
     : []
   if (rules.length === 0 && pairs.length === 0) {
     return await runNpmCheckUpdates(pkg, dependencyTypes, checkOptions)
   }
 
-  const parameters = { pkg, dependencyTypes, ignoreDeps, options: checkOptions, rules }
+  const parameters = { pkg, dependencyTypes, isExcluded, options: checkOptions, rules }
   const alignedNames = new Set(pairs.flatMap(({ runtime, types }) => [runtime, types]))
   const ordinary = await checkWithVersionConstraints(parameters, alignedNames)
   const aligned = pairs.length === 0 ? [] : await checkTypePackageUpdates(pairs, parameters)

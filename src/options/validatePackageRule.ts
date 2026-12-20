@@ -1,6 +1,23 @@
 import { PackageRule, type PackageRuleConfig } from './PackageRules.js'
 
 /**
+ * Copies explicitly configured boolean actions after checking their types.
+ * @param rule - The original rule.
+ * @param config - The validated rule to populate.
+ * @param position - The rule location used in error messages.
+ */
+function applyBooleanActions (rule: object, config: PackageRuleConfig, position: string): void {
+  for (const key of ['enabled', 'alignTypes'] as const) {
+    if (!Object.hasOwn(rule, key)) continue
+    const value: unknown = Reflect.get(rule, key)
+    if (!PackageRule.types[1].props[key].is(value)) {
+      throw new Error(`Invalid ${position}.${key}. Expected a boolean.`)
+    }
+    config[key] = value
+  }
+}
+
+/**
  * Validates one package rule and identifies invalid fields by rule position.
  * @param rule - The raw rule from the configuration or CLI argument.
  * @param index - The zero-based position of the rule in its array.
@@ -23,12 +40,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     throw new Error(`${position}.matchPackageNames must contain valid package name patterns. Use "*" or "**" by itself.`)
   }
   const config: PackageRuleConfig = { matchPackageNames: rule.matchPackageNames }
-  if ('alignTypes' in rule) {
-    if (!actionFields.props.alignTypes.is(rule.alignTypes)) {
-      throw new Error(`Invalid ${position}.alignTypes. Expected a boolean.`)
-    }
-    config.alignTypes = rule.alignTypes
-  }
+  applyBooleanActions(rule, config, position)
   if ('allowedVersions' in rule) {
     if (!actionFields.props.allowedVersions.is(rule.allowedVersions)) {
       throw new Error(`Invalid ${position}.allowedVersions for ${rule.matchPackageNames.join(', ')}. Expected a SemVer range, a regular expression or null.`)
@@ -42,7 +54,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     config.groupName = typeof rule.groupName === 'string' ? rule.groupName.trim() : rule.groupName
   }
   if (Object.keys(actionFields.props).every(key => !Object.hasOwn(config, key))) {
-    throw new Error(`${position} must specify alignTypes, allowedVersions or groupName.`)
+    throw new Error(`${position} must specify enabled, alignTypes, allowedVersions or groupName.`)
   }
   return config
 }

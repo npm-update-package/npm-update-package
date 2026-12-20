@@ -11,6 +11,7 @@ const PackageNamePatterns = refinement(array(string), isPackageNamePatterns)
 export const PackageRule = intersection([
   type({ matchPackageNames: PackageNamePatterns }),
   partial({
+    enabled: boolean,
     alignTypes: boolean,
     allowedVersions: union([nullType, AllowedVersions]),
     groupName: union([nullType, GroupName])
