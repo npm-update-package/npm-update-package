@@ -208,3 +208,18 @@ await it('appends CLI package rules after file rules and validates the CLI input
     /Invalid packageRules\[0\]\.allowedVersions/
   )
 })
+
+await it('trims group names from both file and CLI rules without changing internal spaces', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const fileRule = { matchPackageNames: ['express'], groupName: ' Server  Packages' }
+  const cliRule = { matchPackageNames: ['@types/express'], groupName: 'Server  Packages ' }
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), JSON.stringify({ packageRules: [fileRule] }))
+  const options = await createOptions(cliOptions, [
+    'node', 'npm-update-package', '--token', 'TEST_TOKEN', '--package-rules', JSON.stringify([cliRule])
+  ], cwd)
+  assert.deepEqual(options.packageRules, [
+    { ...fileRule, groupName: 'Server  Packages' },
+    { ...cliRule, groupName: 'Server  Packages' }
+  ])
+})

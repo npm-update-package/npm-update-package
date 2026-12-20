@@ -39,7 +39,7 @@ export const validatePackageRule = (rule: unknown, index: number): PackageRuleCo
     if (!actionFields.props.groupName.is(rule.groupName)) {
       throw new Error(`Invalid ${position}.groupName. Expected a non-empty string.`)
     }
-    config.groupName = rule.groupName
+    config.groupName = rule.groupName.trim()
   }
   if (Object.keys(actionFields.props).every(key => !Object.hasOwn(config, key))) {
     throw new Error(`${position} must specify alignTypes, allowedVersions or groupName.`)

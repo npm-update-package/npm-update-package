@@ -792,6 +792,8 @@ To select versions independently and keep both updates in one pull request, list
 
 #### `packageRules.groupName`
 
+Leading and trailing whitespace is removed from group names. Names containing only whitespace are invalid.
+
 Packages with available updates and the same `groupName` share one commit and pull request. The branch keeps its group name even when only one package changes. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `replace`, the updater closes existing pull requests whose packages are all covered by the new pull request.
