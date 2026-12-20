@@ -4,6 +4,8 @@ import { validatePackageRules } from './validatePackageRules.js'
 
 it('validates package rules and preserves their order', () => {
   const rules = [
+    { matchPackageNames: ['**'], alignTypes: true },
+    { matchPackageNames: ['@types/**', '!@types/node'], groupName: 'Types' },
     { matchPackageNames: ['express'], alignTypes: false },
     { matchPackageNames: ['*'], allowedVersions: '<6' },
     { matchPackageNames: ['jest', '@jest/types'], groupName: 'Jest' },
@@ -23,7 +25,7 @@ it('identifies malformed rules by position', () => {
 })
 
 it('rejects invalid name and version patterns', () => {
-  for (const names of [[], [' '], ['*', '!typescript'], ['/[/']]) {
+  for (const names of [[], [' '], ['*', '!typescript'], ['**', '!typescript'], ['foo', '**'], ['/[/']]) {
     assert.throws(() => validatePackageRules([{ matchPackageNames: names, allowedVersions: '1.2.3' }]), /matchPackageNames must contain/)
   }
 
