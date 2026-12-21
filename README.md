@@ -261,11 +261,22 @@ The updater defaults to the lowest version allowed by `engines.node` in `package
 |---|---|
 |`22.23.5`, `v22.23.5`, or `22.23`|`~22.23.0`|
 |`^22.12.3 \|\| ^24.0.0` in `engines.node`|`~22.12.0`|
-|`22`, or `22.x` or `>=22` in `engines.node`|`^22.0.0`|
+|`22`, `22.x`, `>=22`, `>=22.0.0`, or `22.x \|\| 24.x` in `engines.node`|`~22.0.0`|
+|`22` from another source such as `.nvmrc`|`^22.0.0`|
+
+For example, `>=22` and `>=22.0.0` both support Node.js 22.0.0. Keeping `@types/node` on 22.0.x reduces the risk of using APIs introduced in later minor releases.
 
 An explicit matching `packageRules.allowedVersions` takes precedence. If no eligible release matches, the updater waits for a matching release and never downgrades the locked version.
 
-Example using the configuration file
+If Renovate manages both Node.js and `@types/node`, exclude `@types/node` from npm-update-package with [`ignoreDeps`](#ignoredeps). Other type packages still follow `alignTypes`.
+
+```json
+{
+  "ignoreDeps": ["@types/node"]
+}
+```
+
+To disable type alignment for all packages, use this configuration.
 
 ```json
 {
