@@ -1,5 +1,4 @@
 import sampleSize from 'lodash/sampleSize.js'
-import uniqBy from 'lodash/uniqBy.js'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
 import { renderUpdateMessage } from '../../../core/renderUpdateMessage.js'
@@ -11,13 +10,16 @@ import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
 import { createPullRequestBody } from './createPullRequestBody.js'
 
 /**
- * Selects distinct GitHub users while preserving the first spelling of each login.
+ * Removes a leading at sign and deduplicates nonempty, case-sensitive logins before sampling.
  * @param candidates - Logins for one role.
  * @param size - Number of users to sample, or undefined for all users.
  * @returns The selected logins.
  */
 const selectUsers = (candidates: readonly string[], size: number | undefined): string[] => {
-  const users = uniqBy(candidates, login => login.toLowerCase())
+  const logins = candidates
+    .map(login => login.startsWith('@') ? login.slice(1) : login)
+    .filter(login => login.length > 0)
+  const users = [...new Set(logins)]
   return size === undefined ? users : sampleSize(users, size)
 }
 
@@ -76,20 +78,21 @@ export const createPullRequest = async (
     })
   }
 
-  const { assignees, assigneesSampleSize, reviewers, reviewersSampleSize } = options
-  if (assignees !== undefined) {
+  const assignees = selectUsers(options.assignees ?? [], options.assigneesSampleSize)
+  if (assignees.length > 0) {
     await github.addAssignees({
       ...repository,
       issueNumber: pullRequest.number,
-      assignees: selectUsers(assignees, assigneesSampleSize)
+      assignees
     })
   }
 
-  if (reviewers !== undefined) {
+  const reviewers = selectUsers(options.reviewers ?? [], options.reviewersSampleSize)
+  if (reviewers.length > 0) {
     await github.requestReviewers({
       ...repository,
       pullNumber: pullRequest.number,
-      reviewers: selectUsers(reviewers, reviewersSampleSize)
+      reviewers
     })
   }
 
