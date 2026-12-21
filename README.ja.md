@@ -311,7 +311,7 @@ npx npm-update-package \
 
 ### `assigneesSampleSize`
 
-[`assignees`](#assignees) で指定した候補から選ぶ担当者の人数です。
+[`assignees`](#assignees) で指定した候補からランダムに選ぶ担当者の人数です。ユーザー名は大文字と小文字を区別せず、最初の表記を残して重複を除いてから選びます。人数を省略すると、重複を除いた全員を指定順に選びます。
 
 |項目|値|
 |---|---|
@@ -903,7 +903,7 @@ npx npm-update-package \
 
 ### `reviewersSampleSize`
 
-[`reviewers`](#reviewers) で指定した候補から選ぶレビュアーの人数です。
+[`reviewers`](#reviewers) で指定した候補からランダムに選ぶレビュアーの人数です。ユーザー名は大文字と小文字を区別せず、最初の表記を残して重複を除いてから選びます。人数を省略すると、重複を除いた全員を指定順に選びます。
 
 |項目|値|
 |---|---|

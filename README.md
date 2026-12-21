@@ -311,7 +311,7 @@ npx npm-update-package \
 
 ### `assigneesSampleSize`
 
-How many members to be assigned to assignees.
+Number of assignees to select at random. Duplicate logins in `assignees` are removed before sampling, ignoring case and keeping the first spelling. If omitted, all distinct users are selected in order.
 
 |Name|Value|
 |---|---|
@@ -904,7 +904,7 @@ npx npm-update-package \
 
 ### `reviewersSampleSize`
 
-How many members to be assigned to reviewers.
+Number of reviewers to select at random. Duplicate logins in `reviewers` are removed before sampling, ignoring case and keeping the first spelling. If omitted, all distinct users are selected in order.
 
 |Name|Value|
 |---|---|

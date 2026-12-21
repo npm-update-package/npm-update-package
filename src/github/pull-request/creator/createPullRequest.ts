@@ -1,4 +1,5 @@
 import sampleSize from 'lodash/sampleSize.js'
+import uniqBy from 'lodash/uniqBy.js'
 import type { OutdatedPackage } from '../../../core/OutdatedPackage.js'
 import type { PackageUpdateGroup } from '../../../core/PackageUpdateGroup.js'
 import { renderUpdateMessage } from '../../../core/renderUpdateMessage.js'
@@ -8,6 +9,17 @@ import type { Options } from '../../../options/Options.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
 import { createPullRequestBody } from './createPullRequestBody.js'
+
+/**
+ * Selects distinct GitHub users while preserving the first spelling of each login.
+ * @param candidates - Logins for one role.
+ * @param size - Number of users to sample, or undefined for all users.
+ * @returns The selected logins.
+ */
+const selectUsers = (candidates: readonly string[], size: number | undefined): string[] => {
+  const users = uniqBy(candidates, login => login.toLowerCase())
+  return size === undefined ? users : sampleSize(users, size)
+}
 
 /** Identifies the dependency update and branch for a new pull request. */
 export type CreatePullRequestParams = { branchName: string } & (
@@ -69,7 +81,7 @@ export const createPullRequest = async (
     await github.addAssignees({
       ...repository,
       issueNumber: pullRequest.number,
-      assignees: assigneesSampleSize === undefined ? assignees : sampleSize(assignees, assigneesSampleSize)
+      assignees: selectUsers(assignees, assigneesSampleSize)
     })
   }
 
@@ -77,7 +89,7 @@ export const createPullRequest = async (
     await github.requestReviewers({
       ...repository,
       pullNumber: pullRequest.number,
-      reviewers: reviewersSampleSize === undefined ? reviewers : sampleSize(reviewers, reviewersSampleSize)
+      reviewers: selectUsers(reviewers, reviewersSampleSize)
     })
   }
 
