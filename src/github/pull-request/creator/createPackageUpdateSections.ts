@@ -35,7 +35,7 @@ export const createPackageUpdateSections = async (
     })
 
     if (releases.length > 0) {
-      sections.push(createReleaseNotesSection(releases, options.prBodyGithubHost, excerptBudget))
+      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, options.prBodyGithubHost, excerptBudget))
     }
   }
   return sections
