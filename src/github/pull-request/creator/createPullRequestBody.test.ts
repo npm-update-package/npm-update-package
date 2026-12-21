@@ -215,6 +215,9 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
     'https://github.com/example/other/releases/tag/v1.2.0',
     'https://github.com/example/other/releases/tag/v2.0.0'
   ])
+  assert.ok(body.includes('### Release notes\n\n<details>\n<summary>@example/dependency</summary>'))
+  assert.ok(body.includes('Target change\n\n</details>\n\n## other'))
+  assert.ok(body.includes('### Release notes\n\n<details>\n<summary>other</summary>'))
   assert.ok(!body.includes(releaseLink))
   assert.ok(body.includes('https://togithub.com/example/other/releases/tag/v2.0.0'))
   assert.doesNotMatch(body, /Too old|Too new|Future/)
