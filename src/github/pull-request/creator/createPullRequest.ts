@@ -9,6 +9,20 @@ import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { CreatedPullRequest, GitHub } from '../../GitHub.js'
 import { createPullRequestBody } from './createPullRequestBody.js'
 
+/**
+ * Removes a leading at sign and deduplicates nonempty, case-sensitive logins before sampling.
+ * @param candidates - Logins for one role.
+ * @param size - Number of users to sample, or undefined for all users.
+ * @returns The selected logins.
+ */
+const selectUsers = (candidates: readonly string[], size: number | undefined): string[] => {
+  const logins = candidates
+    .map(login => login.startsWith('@') ? login.slice(1) : login)
+    .filter(login => login.length > 0)
+  const users = [...new Set(logins)]
+  return size === undefined ? users : sampleSize(users, size)
+}
+
 /** Identifies the dependency update and branch for a new pull request. */
 export type CreatePullRequestParams = { branchName: string } & (
   { outdatedPackage: OutdatedPackage } | { group: PackageUpdateGroup }
@@ -64,20 +78,21 @@ export const createPullRequest = async (
     })
   }
 
-  const { assignees, assigneesSampleSize, reviewers, reviewersSampleSize } = options
-  if (assignees !== undefined) {
+  const assignees = selectUsers(options.assignees ?? [], options.assigneesSampleSize)
+  if (assignees.length > 0) {
     await github.addAssignees({
       ...repository,
       issueNumber: pullRequest.number,
-      assignees: assigneesSampleSize === undefined ? assignees : sampleSize(assignees, assigneesSampleSize)
+      assignees
     })
   }
 
-  if (reviewers !== undefined) {
+  const reviewers = selectUsers(options.reviewers ?? [], options.reviewersSampleSize)
+  if (reviewers.length > 0) {
     await github.requestReviewers({
       ...repository,
       pullNumber: pullRequest.number,
-      reviewers: reviewersSampleSize === undefined ? reviewers : sampleSize(reviewers, reviewersSampleSize)
+      reviewers
     })
   }
 

@@ -311,7 +311,7 @@ npx npm-update-package \
 
 ### `assigneesSampleSize`
 
-How many members to be assigned to assignees.
+Number of assignees to select at random. Before sampling, the updater strips one leading `@` from each login and removes empty strings and exact duplicates. Logins are case-sensitive. If you omit the sample size, it selects all remaining logins in order of first appearance.
 
 |Name|Value|
 |---|---|
@@ -904,7 +904,7 @@ npx npm-update-package \
 
 ### `reviewersSampleSize`
 
-How many members to be assigned to reviewers.
+Number of reviewers to select at random. Before sampling, the updater strips one leading `@` from each login and removes empty strings and exact duplicates. Logins are case-sensitive. If you omit the sample size, it selects all remaining logins in order of first appearance.
 
 |Name|Value|
 |---|---|

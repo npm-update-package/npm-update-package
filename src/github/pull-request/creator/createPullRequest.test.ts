@@ -14,11 +14,13 @@ import { createPullRequest, type CreatePullRequestParams } from './createPullReq
 
 await describe('createPullRequest', async () => {
   const cases = [
-    { title: 'uses all assignees and reviewers by default', isGrouped: false },
+    { title: 'keeps distinct case-sensitive logins in order after stripping a leading @', isGrouped: false },
     { title: 'samples assignees and reviewers when configured', isGrouped: false, size: 1 },
+    { title: 'samples distinct users even when the size exceeds the unique count', isGrouped: false, size: 8 },
+    { title: 'skips assignment and review requests when no logins remain', isGrouped: false, empty: true },
     { title: 'includes all group members in a single pull request', isGrouped: true }
   ]
-  for (const { title, isGrouped, size } of cases) {
+  for (const { title, isGrouped, size, empty } of cases) {
     await it(title, async context => {
       const { mock } = context
       const outdatedPackage: OutdatedPackage = {
@@ -54,15 +56,15 @@ await describe('createPullRequest', async () => {
         addAssignees: mock.fn<GitHub['addAssignees']>(async () => { events.push('assignees') }),
         requestReviewers: mock.fn<GitHub['requestReviewers']>(async () => { events.push('reviewers') })
       }
-      const assignees = ['alice', 'bob']
-      const reviewers = ['carol', 'dave']
+      const assignees = ['alice', 'ALICE', 'bob']
+      const reviewers = ['Carol', 'alice', 'carol']
       const options = {
         labels: ['dependencies'],
-        assignees,
+        assignees: empty ? ['', '@'] : ['@alice', 'alice', 'alice', '', 'ALICE', '@bob'],
         draftPr: true,
         fetchChangeLogs: false,
         prBodyGithubHost: 'github.com',
-        reviewers,
+        reviewers: empty ? ['@'] : ['Carol', '@', '@alice', 'carol', 'alice'],
         ...(size !== undefined && { assigneesSampleSize: size, reviewersSampleSize: size })
       }
       const gitRepo = { owner: 'octocat', name: 'project' }
@@ -79,6 +81,10 @@ await describe('createPullRequest', async () => {
       )
 
       assert.equal(result, pullRequest)
+      if (empty) {
+        assert.deepEqual(events, ['create', 'labels'])
+        return
+      }
       assert.deepEqual(events, ['create', 'labels', 'assignees', 'reviewers'])
       const request = github.createPullRequest.mock.calls[0]?.arguments[0]
       assert.ok(request)
@@ -113,6 +119,11 @@ await describe('createPullRequest', async () => {
       if (size === undefined) {
         assert.deepEqual(actualAssignees, assignees)
         assert.deepEqual(actualReviewers, reviewers)
+      } else if (size > assignees.length) {
+        assert.deepEqual(new Set(actualAssignees), new Set(assignees))
+        assert.deepEqual(new Set(actualReviewers), new Set(reviewers))
+        assert.equal(actualAssignees.length, assignees.length)
+        assert.equal(actualReviewers.length, reviewers.length)
       } else {
         assert.equal(actualAssignees.length, size)
         assert.equal(actualReviewers.length, size)
