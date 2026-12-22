@@ -11,18 +11,18 @@ import { createReleaseNotesSection, type ReleaseNotesLevel } from './createRelea
 /**
  * Builds the diff links and optional release notes for one updated dependency.
  * @param outdatedPackage - The dependency update.
- * @param options - The release notes and GitHub link settings.
+ * @param options - The release notes setting.
  * @param packageManager - The source of published versions for release lookup.
  * @returns A renderer that reuses fetched releases across detail levels.
  */
 export const createPackageUpdateSections = async (
   outdatedPackage: OutdatedPackage,
-  options: Pick<Options, 'fetchChangeLogs' | 'prBodyGithubHost'>,
+  options: Pick<Options, 'fetchChangeLogs'>,
   packageManager: Pick<PackageManager, 'getVersions'>
 ): Promise<(level: ReleaseNotesLevel, shouldIncludeDiffs: boolean) => string[]> => {
   const installedPackage = await readPackageJson(`node_modules/${outdatedPackage.name}/package.json`)
   const gitRepo = extractRepository(installedPackage)
-  const diffs = createPackageDiffsSection({ outdatedPackage, gitRepo, githubHost: options.prBodyGithubHost })
+  const diffs = createPackageDiffsSection({ outdatedPackage, gitRepo })
   let releases: Release[] = []
 
   if (options.fetchChangeLogs && gitRepo?.isGitHub === true) {
@@ -37,7 +37,7 @@ export const createPackageUpdateSections = async (
   return (level, shouldIncludeDiffs) => {
     const sections = shouldIncludeDiffs ? [diffs] : []
     if (releases.length > 0) {
-      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, options.prBodyGithubHost, outdatedPackage.newVersion.version, level))
+      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, outdatedPackage.newVersion.version, level))
     }
     return sections
   }

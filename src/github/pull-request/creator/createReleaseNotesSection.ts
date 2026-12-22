@@ -18,7 +18,6 @@ const shouldIncludeExcerpt = (tag: string, target: string, level: ReleaseNotesLe
  * Builds the PR section linking to the releases for a dependency update.
  * @param packageName - Dependency shown in the collapsed summary.
  * @param releases - The releases to include in order.
- * @param githubHost - The host to use for GitHub links.
  * @param target - The version being installed.
  * @param level - Which versions keep their excerpts.
  * @returns The Markdown section containing the release links.
@@ -26,13 +25,12 @@ const shouldIncludeExcerpt = (tag: string, target: string, level: ReleaseNotesLe
 export const createReleaseNotesSection = (
   packageName: string,
   releases: readonly Release[],
-  githubHost: string,
   target: string,
   level: ReleaseNotesLevel
 ): string => {
   if (level === 'summary') {
     const sources = new Set(releases.map(({ url, changes }) => {
-      const source = optimizeGitHubUrl(url, githubHost)
+      const source = optimizeGitHubUrl(url)
       if (changes !== undefined) return `[CHANGELOG.md](${source.toString()})`
       source.pathname = source.pathname.replace(/\/tag\/[^/]+$/, '')
       return `[GitHub Releases](${source.toString()})`
@@ -44,7 +42,7 @@ export const createReleaseNotesSection = (
     url,
     changes
   }) => {
-    const optimizedUrl = optimizeGitHubUrl(url, githubHost).toString()
+    const optimizedUrl = optimizeGitHubUrl(url).toString()
     const label = changes === undefined ? tag : `${tag} (CHANGELOG.md)`
     const link = `### [${label}](${optimizedUrl})`
     if (changes === undefined || !shouldIncludeExcerpt(tag, target, level)) return link

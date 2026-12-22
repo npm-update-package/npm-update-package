@@ -45,7 +45,6 @@
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
-  - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
@@ -433,6 +432,8 @@ The updater recognizes Markdown headings that start with a version, such as `## 
 The updater limits the complete pull request body to 50,000 characters. When necessary, it replaces excerpts with links, starting with patch releases, then minor releases, then intermediate major releases. It gives `0.x.0` releases the same priority as major releases and keeps the target version’s excerpt longest. The same rule applies to every package in a group.
 
 If individual links still take up too much space, the updater combines them by source for each package. It can then omit diff links, release links and custom notes, in that order, and simplify the update table. A notice marks shortened descriptions. The updater always preserves the tracking metadata and footer.
+
+Links to GitHub.com comparisons, releases and changelogs in the pull request body use `redirect.github.com`.
 
 |Name|Value|
 |---|---|
@@ -835,35 +836,6 @@ Leading and trailing whitespace is removed from group names. Names containing on
 Packages with available updates and the same `groupName` share one commit and pull request. The branch keeps its group name even when only one package changes. The default branch name is based on the group name, such as `npm-update-package/grouped-npm-dependencies`. If that name is already in use, the updater appends a hash of the selected updates.
 
 With the `skip` strategy, an existing update pull request for any candidate skips the entire group. With `replace`, the updater closes existing pull requests whose packages are all covered by the new pull request.
-
-<a name="--pr-body-github-host"></a>
-
-### `prBodyGithubHost`
-
-GitHub host of pull request body.
-
-|Name|Value|
-|---|---|
-|CLI flag|`--pr-body-github-host`|
-|type|string|
-|required|❌|
-|default|`togithub.com`|
-
-Example using the configuration file
-
-```json
-{
-  "prBodyGithubHost": "github.example"
-}
-```
-
-Example using the CLI
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --pr-body-github-host "github.example"
-```
 
 <a name="--pr-body-notes"></a>
 

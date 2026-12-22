@@ -48,8 +48,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     'debug',
     '--outdated-pr-strategy',
     'keep',
-    '--pr-body-github-host',
-    'github.example',
     '--pr-body-notes',
     '**:warning: Please see diff and release notes before merging.**',
     '--reviewers',
@@ -79,7 +77,6 @@ await it('createOptions parses explicit CLI values', async (context) => {
     logLevel: LogLevel.Debug,
     nodeVersionSource: 'engines',
     outdatedPrStrategy: OutdatedPullRequestStrategy.Keep,
-    prBodyGithubHost: 'github.example',
     prBodyNotes: '**:warning: Please see diff and release notes before merging.**',
     reviewers: ['alice', 'bob'],
     reviewersSampleSize: 1
@@ -143,10 +140,10 @@ await it('allows the CLI to override the Node.js version source', async context 
 await it('rejects a CLI override without a value when the option requires a string', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
-  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"prBodyGithubHost":"github.test"}')
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"prBodyNotes":"Test notes"}')
 
   await assert.rejects(createOptions(cliOptions, [
-    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--pr-body-github-host'
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN', '--pr-body-notes'
   ], cwd), { message: 'Failed to parse command-line options.' })
 })
 
@@ -235,4 +232,13 @@ await it('trims group names from both file and CLI rules without changing intern
     { ...fileRule, groupName: 'Server  Packages' },
     { ...cliRule, groupName: 'Server  Packages' }
   ])
+})
+
+await it('rejects the removed prBodyGithubHost setting', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  await writeFile(path.join(cwd, 'npm-update-package.config.json'), '{"prBodyGithubHost":"github.com"}')
+  await assert.rejects(createOptions(cliOptions, [
+    'node', 'npm-update-package', '--github-token', 'TEST_TOKEN'
+  ], cwd), /Unknown configuration options: prBodyGithubHost/)
 })

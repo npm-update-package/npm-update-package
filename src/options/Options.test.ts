@@ -29,7 +29,6 @@ await describe('isOptions', async () => {
       logLevel: LogLevel.Info,
       nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
-      prBodyGithubHost: 'github.test',
       ignoreDeps: ['@npm-update-package/example'],
       prBodyNotes: 'test prBodyNotes',
       reviewers: ['npm-update-package-bot']

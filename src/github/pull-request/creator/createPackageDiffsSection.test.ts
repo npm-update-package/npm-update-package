@@ -39,14 +39,14 @@ await describe('createPackageDiffsSection', async () => {
           gitRepo: parseGitRepository('https://github.com/npm-update-package/example'),
           expected: `## Package diffs
 
-- [GitHub](https://github.test/npm-update-package/example/compare/v1.0.0...v2.0.0)
+- [GitHub](https://redirect.github.com/npm-update-package/example/compare/v1.0.0...v2.0.0)
 - [npmfs](https://npmfs.com/compare/@npm-update-package/example/1.0.0/2.0.0)
 - [Renovate Bot Package Diff](https://renovatebot.com/diffs/npm/@npm-update-package/example/1.0.0/2.0.0)`
         }
       ]
       each(inputs, ({ title }, { gitRepo, expected }) => {
         void it(title, () => {
-          const actual = createPackageDiffsSection({ outdatedPackage, gitRepo, githubHost: 'github.test' })
+          const actual = createPackageDiffsSection({ outdatedPackage, gitRepo })
 
           assert.strictEqual(actual, expected)
         })

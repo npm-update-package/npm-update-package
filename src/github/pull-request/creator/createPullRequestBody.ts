@@ -49,7 +49,7 @@ const compactBody = (updates: OutdatedPackage[], table: string, minimal: string)
  */
 export const createPullRequestBody = async (
   packagesToUpdate: OutdatedPackage | PackageUpdateGroup,
-  options: Pick<Options, 'fetchChangeLogs' | 'prBodyGithubHost' | 'prBodyNotes'>,
+  options: Pick<Options, 'fetchChangeLogs' | 'prBodyNotes'>,
   packageManager: Pick<PackageManager, 'getVersions'>
 ): Promise<string> => {
   const { ending, minimal } = reservePullRequestBody(packagesToUpdate)

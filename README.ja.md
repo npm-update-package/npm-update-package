@@ -45,7 +45,6 @@
     - [`packageRules.alignTypes`](#packagerulesaligntypes)
     - [`packageRules.allowedVersions`](#packagerulesallowedversions)
     - [`packageRules.groupName`](#packagerulesgroupname)
-  - [`prBodyGithubHost`](#prbodygithubhost)
   - [`prBodyNotes`](#prbodynotes)
   - [`reviewers`](#reviewers)
   - [`reviewersSampleSize`](#reviewerssamplesize)
@@ -432,6 +431,8 @@ npx npm-update-package \
 プルリクエストの本文全体が 50,000 文字を超える場合、パッチ、マイナー、途中のメジャーリリースの順に抜粋をリンクのみに切り替えます。`0.x.0` はメジャーリリースと同じ優先度で扱い、更新先バージョンの抜粋を最後まで優先します。グループ内のすべてのパッケージに同じ基準を適用します。
 
 リンクだけでも収まらない場合は、パッケージごとにリンクを参照元別にまとめます。必要に応じて差分リンク、リリースへのリンク、カスタムメモの順に省略し、更新一覧を簡略化します。短縮した場合は本文にその旨を表示し、追跡用のメタデータとフッターは常に保持します。
+
+プルリクエスト本文に生成する GitHub.com の差分、リリース、変更履歴へのリンクには `redirect.github.com` を使用します。
 
 |項目|値|
 |---|---|
@@ -834,35 +835,6 @@ npx npm-update-package \
 同じ `groupName` を持つパッケージのうち、更新候補があるものを1つのコミットとプルリクエストにまとめます。更新が1件でもグループのブランチ名を使います。ブランチ名は `npm-update-package/grouped-npm-dependencies` のようにグループ名から作ります。その名前がすでに使われている場合は、更新内容のハッシュを末尾に付けます。
 
 `outdatedPrStrategy` が `skip` の場合、グループ内の更新対象に既存の更新 PR が1件でもあれば、グループ全体をスキップします。`replace` の場合は、新しい PR に全更新対象が含まれる既存の PR を閉じます。
-
-<a name="--pr-body-github-host"></a>
-
-### `prBodyGithubHost`
-
-プルリクエスト本文の GitHub リンクに使うホスト名です。
-
-|項目|値|
-|---|---|
-|CLI 引数|`--pr-body-github-host`|
-|型|string|
-|必須|❌|
-|既定値|`togithub.com`|
-
-設定ファイルでの指定例です。
-
-```json
-{
-  "prBodyGithubHost": "github.example"
-}
-```
-
-CLI での指定例です。
-
-```sh
-npx npm-update-package \
-  --github-token <github-token> \
-  --pr-body-github-host "github.example"
-```
 
 <a name="--pr-body-notes"></a>
 
