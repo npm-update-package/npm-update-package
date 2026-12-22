@@ -4,7 +4,6 @@ import {
   it,
   type TestContext
 } from 'node:test'
-import { RequestError } from '@octokit/request-error'
 import { parseGitRepository } from '../../../git/parseGitRepository.js'
 import { logger } from '../../../logger/logger.js'
 import type { GitHub } from '../../GitHub.js'
@@ -13,9 +12,7 @@ import { ensureLabel } from './ensureLabel.js'
 const label = { name: 'npm-update-package', description: 'Package updates', color: 'A00F21' }
 const repository = { owner: 'example', repo: 'project' }
 
-const missingLabel = (): Promise<never> => Promise.reject(new RequestError('Not found', 404, {
-  request: { method: 'GET', url: 'https://api.github.com/label', headers: {} }
-}))
+const missingLabel = (): Promise<never> => Promise.reject(Object.assign(new Error('Not found'), { status: 404 }))
 
 const setup = ({ mock }: TestContext) => {
   const gitRepo = parseGitRepository('https://github.com/example/project')
