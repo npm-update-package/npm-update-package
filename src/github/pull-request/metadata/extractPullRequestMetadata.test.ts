@@ -7,8 +7,7 @@ import { each } from 'test-each'
 import { extractPullRequestMetadata } from './extractPullRequestMetadata.js'
 
 await describe('extractPullRequestMetadata', async () => {
-  await it('returns PullRequestMetadata if body contains metadata', () => {
-    const body = `<div id="npm-update-package-metadata">
+  const body = `<div id="npm-update-package-metadata">
 
 \`\`\`json
 {
@@ -26,6 +25,7 @@ await describe('extractPullRequestMetadata', async () => {
 
 </div>`
 
+  await it('returns PullRequestMetadata if body contains metadata', () => {
     const actual = extractPullRequestMetadata(body)
 
     assert.deepStrictEqual(actual, {
@@ -39,6 +39,32 @@ await describe('extractPullRequestMetadata', async () => {
         }
       ]
     })
+  })
+
+  await it('reads metadata after an unclosed code fence with LF or CRLF line endings', () => {
+    const markdown = ['## Notes', '', '```sh', 'npm test', '', body, '', '---', 'Footer'].join('\n')
+    for (const input of [markdown, markdown.replaceAll('\n', '\r\n')]) {
+      assert.strictEqual(extractPullRequestMetadata(input)?.packages[0]?.name, '@npm-update-package/example')
+    }
+  })
+
+  await it('rejects duplicate markers even if only one block is valid', () => {
+    const marker = '<div id="npm-update-package-metadata">'
+    for (const input of [marker + '\n' + body, body + '\n' + marker, body + '\n' + body]) {
+      assert.strictEqual(extractPullRequestMetadata(input), undefined)
+    }
+  })
+
+  await it('rejects malformed blocks and invalid JSON', () => {
+    for (const input of [
+      body.replace('```json', '```'),
+      body.replace('\n```\n', '\n'),
+      body.replace('</div>', ''),
+      body.replace('"version"', 'version'),
+      '> ' + body
+    ]) {
+      assert.strictEqual(extractPullRequestMetadata(input), undefined)
+    }
   })
 
   await describe('returns undefined if body does not contain metadata', async () => {

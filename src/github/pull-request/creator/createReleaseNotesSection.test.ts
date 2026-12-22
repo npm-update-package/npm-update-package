@@ -3,8 +3,8 @@ import {
   describe,
   it
 } from 'node:test'
-import { parseHTML } from '../../../html/parseHTML.js'
-import { parseMarkdown } from '../../../markdown/parseMarkdown.js'
+import { JSDOM } from 'jsdom'
+import { createMarkdown } from 'safe-marked'
 import type { Release } from '../../releases/Release.js'
 import { createReleaseNotesSection } from './createReleaseNotesSection.js'
 
@@ -59,7 +59,8 @@ await it('renders Markdown and confines untrusted or truncated content to its re
     { tag: 'v2.0.0', url, changes: 'Next change' }
   ], 'github.com', 3000)
   assert.ok(!result.includes('@someone'))
-  const document = parseHTML(parseMarkdown(result))
+  const parseMarkdown = createMarkdown()
+  const { document } = new JSDOM(parseMarkdown(result)).window
   assert.equal(document.querySelector('details summary')?.textContent, 'example')
   assert.equal(document.querySelector('blockquote h3')?.textContent, 'Added')
   assert.equal(document.querySelector('li strong')?.textContent, 'Support')
