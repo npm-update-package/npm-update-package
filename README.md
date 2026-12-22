@@ -425,17 +425,9 @@ npx npm-update-package \
 
 ### `fetchChangeLogs`
 
-Include change history in the pull request. For each dependency on GitHub, the updater reads `CHANGELOG.md` from the root of the repository’s default branch once. It checks published versions after the current version through the target version. Only when a version has no matching entry does it look for a GitHub release to link to.
+Include links to GitHub Releases in pull requests. For each dependency hosted on GitHub, the updater checks published versions after the current version through the target version. It waits one second between release checks for a package and skips missing or unavailable releases. Set `fetchChangeLogs` to `false` to skip these lookups. The updater does not fetch `CHANGELOG.md` or embed release text.
 
-The updater recognizes Markdown headings that start with a version, such as `## 1.2.3`, `## v1.2.3`, or `## [1.2.3] - 2026-01-01`. The Release notes section groups Markdown excerpts and source links by version in a collapsible section for each package. It skips unreleased entries and continues creating the pull request if the file is missing or no section matches. Set `fetchChangeLogs` to `false` to skip both lookups.
-
-In changelog excerpts, issue and pull request numbers link to the dependency’s repository. Relative links resolve from its root `CHANGELOG.md`, and images use the corresponding raw files. The updater suppresses mentions in prose and preserves code examples. If an excerpt cannot be formatted, the source link remains available.
-
-The updater limits the complete pull request body to 50,000 characters. When necessary, it replaces excerpts with links, starting with patch releases, then minor releases, then intermediate major releases. It gives `0.x.0` releases the same priority as major releases and keeps the target version’s excerpt longest. The same rule applies to every package in a group.
-
-If individual links still take up too much space, the updater combines them by source for each package. It can then omit diff links, release links and custom notes, in that order, and simplify the update table. A notice marks shortened descriptions. The updater always preserves the tracking metadata and footer.
-
-Links to GitHub.com comparisons, releases and changelogs in the pull request body use `redirect.github.com`.
+Generated GitHub.com comparison and release links use `redirect.github.com`. If the pull request body exceeds 50,000 characters, the updater first replaces individual release links with a link to each package’s releases page. It can then omit diff links, release links and custom notes, in that order, and simplify the update table. A notice marks shortened descriptions. The updater always preserves the tracking metadata and footer.
 
 |Name|Value|
 |---|---|

@@ -41,7 +41,6 @@ const cases: Array<{
   fetchChangeLogs: boolean
   releases: Release[]
   fetchCalls: number
-  changeLog?: string
   failLookup?: boolean
   bodyNotes?: string
   present: string[]
@@ -52,7 +51,7 @@ const cases: Array<{
     repository: githubRepository,
     fetchChangeLogs: true,
     releases: [release],
-    fetchCalls: 2,
+    fetchCalls: 1,
     bodyNotes: notes,
     present: [compareLink, releaseLink, notes],
     absent: []
@@ -62,52 +61,16 @@ const cases: Array<{
     repository: githubRepository,
     fetchChangeLogs: true,
     releases: [],
-    fetchCalls: 2,
+    fetchCalls: 1,
     present: [compareLink],
     absent: ['## Release notes', notes]
   },
   {
-    title: 'prefers the changelog entry and skips the release lookup',
-    repository: githubRepository,
-    fetchChangeLogs: true,
-    releases: [release],
-    fetchCalls: 1,
-    changeLog: '## [Unreleased]\nFuture\n## [2.0.0] - 2026-01-01\nFix regression\n## 1.0.0\nOld change',
-    present: ['https://redirect.github.com/example/dependency/blob/HEAD/CHANGELOG.md', 'Fix regression'],
-    absent: ['Future', 'Old change', releaseLink]
-  },
-  {
-    title: 'resolves references defined outside the selected version without more requests',
+    title: 'keeps the PR usable if release requests fail',
     repository: githubRepository,
     fetchChangeLogs: true,
     releases: [],
     fetchCalls: 1,
-    changeLog: [
-      '## [2.0.0]', 'Fixes #42. See [Migration][guide].', '', '## 1.0.0', 'Old change', '',
-      '[guide]: ./docs/migration.md#usage', '[2.0.0]: https://github.com/example/dependency/releases/tag/v2.0.0'
-    ].join('\n'),
-    present: [
-      'Fixes [#42](https://redirect.github.com/example/dependency/issues/42)',
-      '[Migration](https://redirect.github.com/example/dependency/blob/HEAD/docs/migration.md#usage)'
-    ],
-    absent: ['Old change', '[guide]:', releaseLink]
-  },
-  {
-    title: 'keeps only the changelog link if an excerpt cannot be converted',
-    repository: githubRepository,
-    fetchChangeLogs: true,
-    releases: [],
-    fetchCalls: 1,
-    changeLog: '## 2.0.0\nBroken entry [file](file:///local)',
-    present: ['[v2.0.0 (CHANGELOG.md)](https://redirect.github.com/example/dependency/blob/HEAD/CHANGELOG.md)'],
-    absent: ['Broken entry', 'file:///local', releaseLink]
-  },
-  {
-    title: 'keeps the PR usable if release and changelog requests fail',
-    repository: githubRepository,
-    fetchChangeLogs: true,
-    releases: [],
-    fetchCalls: 2,
     failLookup: true,
     present: [compareLink],
     absent: ['## Release notes']
@@ -164,11 +127,8 @@ await describe('createPullRequestBody', async () => {
       }
       context.mock.method(timers, 'setTimeout', async () => {})
       const getVersions = context.mock.fn(async () => ['2.0.0'])
-      const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
+      const fetch = context.mock.method(globalThis, 'fetch', async () => {
         if (fixture.failLookup === true) throw new Error('Offline')
-        if (url.endsWith('/CHANGELOG.md')) {
-          return new Response(fixture.changeLog, { status: fixture.changeLog === undefined ? 404 : 200 })
-        }
         return new Response(undefined, { status: fixture.releases.length > 0 ? 200 : 404 })
       })
 
@@ -190,7 +150,7 @@ await describe('createPullRequestBody', async () => {
   }
 })
 
-await it('isolates grouped changelogs, preserves release links and skips all lookups when disabled', async (context) => {
+await it('checks only GitHub release pages for grouped updates and skips all lookups when disabled', async (context) => {
   const originalDirectory = process.cwd()
   const directory = await mkdtemp(path.join(tmpdir(), 'npm-update-package-group-body-'))
   context.after(async () => {
@@ -215,15 +175,6 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
   context.mock.method(timers, 'setTimeout', async () => {})
   const getVersions = context.mock.fn(async () => ['1.0.0', '1.1.0', '1.2.0', '2.0.0', '3.0.0'])
   const fetch = context.mock.method(globalThis, 'fetch', async (url: string) => {
-    if (url.endsWith('/CHANGELOG.md')) {
-      if (url.includes('/other/')) throw new Error('Offline')
-      return new Response([
-        '## Unreleased', 'Future', '## 3.0.0', 'Too new', '## 2.0.0', 'Target change',
-        '## 1.2.0', 'Second change', '## 1.1.0', 'First change',
-        'Example <div id="npm-update-package-metadata"><code>inline</code></div>',
-        '<div id="npm-update-package-metadata"><code>fake</code></div>', '## 1.0.0', 'Too old'
-      ].join('\n'))
-    }
     return new Response(undefined, { status: url.endsWith('/v2.0.0') ? 200 : 404 })
   })
   const options = { fetchChangeLogs: false }
@@ -234,20 +185,16 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
 
   const body = await createPullRequestBody(group, { ...options, fetchChangeLogs: true }, { getVersions })
   assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]), [
-    'https://raw.githubusercontent.com/example/dependency/HEAD/CHANGELOG.md',
-    'https://raw.githubusercontent.com/example/other/HEAD/CHANGELOG.md',
+    'https://github.com/example/dependency/releases/tag/v1.1.0',
+    'https://github.com/example/dependency/releases/tag/v1.2.0',
+    'https://github.com/example/dependency/releases/tag/v2.0.0',
     'https://github.com/example/other/releases/tag/v1.1.0',
     'https://github.com/example/other/releases/tag/v1.2.0',
     'https://github.com/example/other/releases/tag/v2.0.0'
   ])
-  assert.ok(body.includes('### Release notes\n\n<details>\n<summary>@example/dependency</summary>'))
-  assert.ok(body.includes('Target change\n\n</details>\n\n## other'))
-  assert.ok(body.includes('### Release notes\n\n<details>\n<summary>other</summary>'))
-  assert.ok(!body.includes(releaseLink))
-  assert.ok(body.includes('https://redirect.github.com/example/other/releases/tag/v2.0.0'))
-  assert.doesNotMatch(body, /Too old|Too new|Future/)
-  assert.match(body, /First change[\s\S]*Second change[\s\S]*Target change[\s\S]*## other/)
-  assert.equal(body.match(/First change/g)?.length, 1)
+  assert.ok(body.includes(`### Release notes\n\n- [v2.0.0](${releaseLink})\n\n## other`))
+  assert.ok(body.includes('### Release notes\n\n- [v2.0.0](https://redirect.github.com/example/other/releases/tag/v2.0.0)'))
+  assert.doesNotMatch(body, /CHANGELOG|releases\/tag\/v1\./)
   assert.equal(extractPullRequestMetadata(body)?.groupName, group.name)
 })
 
@@ -268,25 +215,22 @@ await it('shortens a whole group at the same level without fetching again', asyn
     await writeFile(path.join(installed, 'package.json'), JSON.stringify({ name: pkg.name, version: '2.0.0', repository: githubRepository }))
   }
   process.chdir(directory)
-  const versions = [...Array.from({ length: 14 }, (_, index) => `1.1.${index}`), '2.0.0']
+  context.mock.method(timers, 'setTimeout', async () => {})
+  const versions = Array.from({ length: 320 }, (_, index) => `1.1.${index}`)
   const getVersions = context.mock.fn(async () => versions)
-  const fetch = context.mock.method(globalThis, 'fetch', async () => new Response(
-    versions.map(version => `## ${version}\nChange ${version} ${'x'.repeat(2000)}`).join('\n')
-  ))
+  const fetch = context.mock.method(globalThis, 'fetch', async () => new Response())
   const options = { fetchChangeLogs: true, prBodyNotes: notes }
   const body = await createPullRequestBody(group, options, { getVersions })
   assert.ok(body.length <= 50000)
   assert.match(body, /shortened/)
-  assert.equal(body.match(/Change 2\.0\.0/g)?.length, 2)
-  assert.equal(body.match(/Change 1\.1\.0/g)?.length, 2)
-  assert.doesNotMatch(body, /Change 1\.1\.1/)
-  assert.equal(body.match(/v1\.1\.13 \(CHANGELOG.md\)/g)?.length, 2)
+  assert.equal(body.match(/\[GitHub Releases\]\(https:\/\/redirect\.github\.com\/example\/dependency\/releases\)/g)?.length, 2)
+  assert.doesNotMatch(body, /releases\/tag/)
   assert.ok(body.includes(notes))
   assert.equal(extractPullRequestMetadata(body)?.packages.length, 2)
   assert.equal(getVersions.mock.callCount(), 2)
-  assert.equal(fetch.mock.callCount(), 2)
+  assert.equal(fetch.mock.callCount(), versions.length * 2)
 
-  // Leave too little room even for the consolidated changelog links.
+  // Leave too little room even for the consolidated release links.
   const baseLength = body.slice(0, body.indexOf('## @example/dependency')).length +
     body.slice(body.indexOf('## Notes')).length
   const longNotes = notes + 'x'.repeat(50000 - baseLength - 10)

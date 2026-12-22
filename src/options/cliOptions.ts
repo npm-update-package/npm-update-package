@@ -53,7 +53,7 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'fetch-change-logs',
-    description: 'Include CHANGELOG.md excerpts or, if missing, GitHub release links in pull requests',
+    description: 'Include GitHub release links in pull requests',
     type: OptionType.Boolean,
     required: false,
     default: true
