@@ -6,11 +6,16 @@ import {
 } from 'node:test'
 import { RequestError } from '@octokit/request-error'
 import { parseGitRepository } from '../../../git/parseGitRepository.js'
+import { logger } from '../../../logger/logger.js'
 import type { GitHub } from '../../GitHub.js'
 import { ensureLabel } from './ensureLabel.js'
 
 const label = { name: 'npm-update-package', description: 'Package updates', color: 'A00F21' }
 const repository = { owner: 'example', repo: 'project' }
+
+const missingLabel = (): Promise<never> => Promise.reject(new RequestError('Not found', 404, {
+  request: { method: 'GET', url: 'https://api.github.com/label', headers: {} }
+}))
 
 const setup = ({ mock }: TestContext) => {
   const gitRepo = parseGitRepository('https://github.com/example/project')
@@ -32,23 +37,40 @@ await describe('ensureLabel', async () => {
     assert.equal(createLabel.mock.callCount(), 0)
   })
 
-  await it('creates the label when GitHub returns 404', async (context) => {
+  await it('creates the label without warnings when GitHub returns 404', async (context) => {
     const { github, gitRepo, fetchLabel, createLabel } = setup(context)
-    fetchLabel.mock.mockImplementation(() => Promise.reject(new RequestError('Not found', 404, {
-      request: { method: 'GET', url: 'https://api.github.com/label', headers: {} }
-    })))
+    const warn = context.mock.method(logger, 'warn')
+    fetchLabel.mock.mockImplementation(missingLabel)
 
     await ensureLabel(github, gitRepo, label)
 
     assert.deepEqual(createLabel.mock.calls.map(call => call.arguments), [[{ ...repository, ...label }]])
+    assert.equal(warn.mock.callCount(), 0)
   })
 
-  await it('propagates an unexpected fetch error without creating a label', async (context) => {
+  await it('warns when creating a missing label fails', async (context) => {
     const { github, gitRepo, fetchLabel, createLabel } = setup(context)
-    const error = new Error('request failed')
-    fetchLabel.mock.mockImplementation(() => Promise.reject(error))
+    const warn = context.mock.method(logger, 'warn')
+    fetchLabel.mock.mockImplementation(missingLabel)
+    createLabel.mock.mockImplementation(async () => { throw new Error('Permission denied') })
 
-    await assert.rejects(ensureLabel(github, gitRepo, label), error)
+    await ensureLabel(github, gitRepo, label)
+
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments[0]), [
+      'Could not create label npm-update-package for example/project. Permission denied'
+    ])
+  })
+
+  await it('warns about an unexpected fetch error without creating a label', async (context) => {
+    const { github, gitRepo, fetchLabel, createLabel } = setup(context)
+    const warn = context.mock.method(logger, 'warn')
+    fetchLabel.mock.mockImplementation(() => Promise.reject(new Error('request failed')))
+
+    await ensureLabel(github, gitRepo, label)
+
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments[0]), [
+      'Could not check label npm-update-package for example/project. request failed'
+    ])
     assert.equal(createLabel.mock.callCount(), 0)
   })
 })

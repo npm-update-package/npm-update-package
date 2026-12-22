@@ -543,6 +543,8 @@ npx npm-update-package \
 
 Labels to add to new pull requests. The list replaces the default. To keep `npm-update-package` alongside other labels, include it in the list. nup creates this label if it is missing and included in the list.
 
+If checking or creating the label fails, nup logs a warning and still tries to apply the configured labels after opening each pull request.
+
 To skip labeling, set `"labels": []` or pass `--labels` without any names.
 
 |Name|Value|

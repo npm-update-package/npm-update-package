@@ -165,6 +165,7 @@ await describe('main', async () => {
       body: createMetadataSection(old)
     } as unknown as PullRequest])
 
+    mock.method(api, 'fetchLabel', async () => { throw new Error('Label lookup failed') })
     const events: string[] = []
     let nextNumber = 2
     mock.method(api, 'createPullRequest', async () => {
@@ -184,13 +185,14 @@ await describe('main', async () => {
     const warn = mock.method(logger, 'warn')
     const info = mock.method(logger, 'info')
 
-    await main({ ...options, labels: ['dependencies'], assignees: ['alice'], reviewers: ['bob'] })
+    await main({ ...options, assignees: ['alice'], reviewers: ['bob'] })
 
     assert.deepEqual(events, [
       'create 2', 'labels 2', 'assignees 2', 'reviews 2', 'close 1',
       'create 3', 'labels 3', 'assignees 3', 'reviews 3'
     ])
     assert.deepEqual(warn.mock.calls.map(call => call.arguments[0]), [
+      'Could not check label npm-update-package for example/project. Label lookup failed',
       'Could not add labels for example/project#2. Permission denied',
       'Could not set assignees for example/project#2. Permission denied',
       'Could not request reviews for example/project#2. Permission denied'
