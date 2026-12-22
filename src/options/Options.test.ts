@@ -25,7 +25,7 @@ await describe('isOptions', async () => {
       fetchChangeLogs: true,
       gitUserEmail: 'octocat@example.com',
       gitUserName: 'octocat',
-      token: 'test token',
+      githubToken: 'test token',
       logLevel: LogLevel.Info,
       nodeVersionSource: 'engines',
       outdatedPrStrategy: OutdatedPullRequestStrategy.Replace,
@@ -44,7 +44,7 @@ await describe('isOptions', async () => {
       [{ ...options, nodeVersionSource: 'package.json' }, false],
       [{ ...options, labels: [] }, true],
       [{ ...options, labels: [123] }, false],
-      [{ ...options, token: undefined }, false]
+      [{ ...options, githubToken: undefined }, false]
     ]
     each(inputs, ({ title }, [value, expected]) => {
       void it(title, () => {

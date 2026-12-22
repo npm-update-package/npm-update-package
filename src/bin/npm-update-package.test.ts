@@ -23,29 +23,41 @@ await describe('npm-update-package CLI', async () => {
     const { stdout } = await execa(process.execPath, [...cliArgs, '--help'])
 
     assert.match(stdout, /Usage: npm-update-package/)
-    assert.match(stdout, /--token/)
+    assert.match(stdout, /--github-token/)
   })
 
   await it('exits with code 1 if the required token is absent', async () => {
     const result = await execa(process.execPath, cliArgs, { reject: false })
 
     assert.equal(result.exitCode, 1)
-    assert.match(result.stderr, /The --token option is required/)
+    assert.match(result.stderr, /The --github-token option is required/)
   })
 
-  await it('rejects the old token flag without printing its value', async () => {
+  await it('rejects --token without printing its separate value', async () => {
     const result = await execa(process.execPath, [
-      ...cliArgs, '--github-token', 'test-token-to-redact'
+      ...cliArgs, '--token', 'test-token-to-redact'
     ], { reject: false })
 
     assert.equal(result.exitCode, 1)
-    assert.match(result.stderr, /unknown option '--github-token'/)
+    assert.match(result.stderr, /unknown option '--token'/)
     assert.doesNotMatch(result.stdout + result.stderr, /test-token-to-redact/)
+  })
+
+  await it('omits inline values from unknown option errors', async () => {
+    for (const flag of ['--token', '--github-tokn', '--unknown']) {
+      const result = await execa(process.execPath, [
+        ...cliArgs, `${flag}=test-token-to-redact=extra`
+      ], { reject: false })
+
+      assert.equal(result.exitCode, 1)
+      assert.ok(result.stderr.includes(`unknown option '${flag}'`))
+      assert.doesNotMatch(result.stdout + result.stderr, /test-token-to-redact|extra/)
+    }
   })
 
   await it('rejects the removed package manager option', async () => {
     const result = await execa(process.execPath, [
-      ...cliArgs, '--token', 'test-token', '--package-manager', 'npm'
+      ...cliArgs, '--github-token', 'test-token', '--package-manager', 'npm'
     ], { reject: false })
 
     assert.equal(result.exitCode, 1)
@@ -61,7 +73,7 @@ await describe('npm-update-package CLI', async () => {
     await writeFile(path.join(project, 'package.json'), JSON.stringify({ name: 'test-project', version: '1.0.0' }))
 
     const result = await execa(process.execPath, [
-      ...cliArgs, '--token', 'test-token'
+      ...cliArgs, '--github-token', 'test-token'
     ], { cwd: project, reject: false })
 
     assert.equal(result.exitCode, 1)
@@ -75,7 +87,7 @@ await describe('npm-update-package CLI', async () => {
     await writeFile(path.join(directory, 'package-lock.json'), '{}')
 
     const { stdout } = await execa(process.execPath, [
-      ...cliArgs, '--token', 'test-token'
+      ...cliArgs, '--github-token', 'test-token'
     ], { cwd: directory })
 
     assert.match(stdout, /Start npm-update-package/)

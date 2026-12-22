@@ -26,6 +26,17 @@ export const createOptions = async (
   cwd = process.cwd()
 ): Promise<Options> => {
   const program = new Command().version(pkg.version)
+  program.configureOutput({
+    // Commander includes the entire argument in unknown option errors, even for --flag=secret.
+    outputError: (message, write) => {
+      const separator = message.indexOf('=')
+      if (separator !== -1 && message.startsWith("error: unknown option '")) {
+        write(`${message.slice(0, separator)}'\n`)
+        return
+      }
+      write(message)
+    }
+  })
   cliOptions
     .map(option => toCommanderOption(option))
     .forEach(option => program.addOption(option))
@@ -33,9 +44,9 @@ export const createOptions = async (
   const cliValues = program.opts<Record<string, unknown>>()
   // Commander returns true for an optional variadic flag supplied without values.
   if (cliValues['labels'] === true) cliValues['labels'] = []
-  const { token } = cliValues
-  if (typeof token !== 'string') {
-    throw new TypeError('Failed to parse command-line options. The --token option is required.')
+  const { githubToken } = cliValues
+  if (typeof githubToken !== 'string') {
+    throw new TypeError('Failed to parse command-line options. The --github-token option is required.')
   }
 
   const config = await readConfig(cwd)
