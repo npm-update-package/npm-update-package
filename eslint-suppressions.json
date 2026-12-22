@@ -20,11 +20,6 @@
       "count": 1
     }
   },
-  "src/github/errors/NotFoundError.test.ts": {
-    "no-void": {
-      "count": 1
-    }
-  },
   "src/github/pull-request/creator/createPackageDiffsSection.test.ts": {
     "no-void": {
       "count": 1

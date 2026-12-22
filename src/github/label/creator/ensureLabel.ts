@@ -1,6 +1,6 @@
 import type { GitRepository } from '../../../git/GitRepository.js'
 import { logger } from '../../../logger/logger.js'
-import { isNotFoundError } from '../../errors/NotFoundError.js'
+import { isNotFoundError } from '../../errors/isNotFoundError.js'
 import type { GitHub } from '../../GitHub.js'
 
 export interface LabelOptions {
