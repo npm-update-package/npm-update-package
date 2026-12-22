@@ -1,7 +1,19 @@
+import type { Options } from '../options/Options.js'
 import { runCommand } from '../terminal/runCommand.js'
 
 /** Runs Git commands against the current working directory. */
 export class Git {
+  private readonly commitConfig: string[] = []
+
+  constructor ({ gitUserName, gitUserEmail }: Pick<Options, 'gitUserName' | 'gitUserEmail'> = {}) {
+    if (gitUserName !== undefined) {
+      this.commitConfig.push('-c', `user.name=${gitUserName}`)
+    }
+    if (gitUserEmail !== undefined) {
+      this.commitConfig.push('-c', `user.email=${gitUserEmail}`)
+    }
+  }
+
   /**
    * Stages the specified files in the index.
    * @param files - The paths to stage.
@@ -15,7 +27,7 @@ export class Git {
    * @param message - The commit message.
    */
   async commit (message: string): Promise<void> {
-    await runCommand('git', 'commit', '--message', message)
+    await runCommand('git', ...this.commitConfig, 'commit', '--message', message)
   }
 
   /**
@@ -57,15 +69,6 @@ export class Git {
    */
   async restore (...files: string[]): Promise<void> {
     await runCommand('git', 'checkout', ...files)
-  }
-
-  /**
-   * Sets a value in the repository's Git configuration.
-   * @param key - The configuration key.
-   * @param value - The value to assign.
-   */
-  async setConfig (key: string, value: string): Promise<void> {
-    await runCommand('git', 'config', key, value)
   }
 
   /**

@@ -3,7 +3,6 @@ import { processPackageUpdates } from './core/processPackageUpdates.js'
 import { updatePackage } from './core/updatePackage.js'
 import { Git } from './git/Git.js'
 import { parseGitRepository } from './git/parseGitRepository.js'
-import { initializeGitConfig } from './git/initializeGitConfig.js'
 import { createGitHub } from './github/createGitHub.js'
 import { ensureLabel } from './github/label/creator/ensureLabel.js'
 import { defaultLabel } from './github/label/defaultLabel.js'
@@ -47,7 +46,7 @@ export const main = async (input: Options): Promise<void> => {
   logger.info(`There are ${outdatedPackages.length} outdated packages.`)
 
   const packageManager = new Npm()
-  const git = new Git()
+  const git = new Git(options)
   const remoteUrl = await git.getRemoteUrl()
   const gitRepo = parseGitRepository(remoteUrl)
   logger.debug(`gitRepo=${JSON.stringify(gitRepo)}`)
@@ -101,7 +100,6 @@ export const main = async (input: Options): Promise<void> => {
       )
     }
   }
-  await initializeGitConfig(git, options)
   const groups = compilePackageGroupRules(configuredRules)
   const createdBranches = new Set<string>()
   const results = await processPackageUpdates(

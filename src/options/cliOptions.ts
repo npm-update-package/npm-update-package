@@ -60,13 +60,13 @@ export const cliOptions: CLIOption[] = [
   },
   {
     name: 'git-user-email',
-    description: 'Git user email',
+    description: 'Git user email for update commits only',
     type: OptionType.String,
     required: false
   },
   {
     name: 'git-user-name',
-    description: 'Git user name',
+    description: 'Git user name for update commits only',
     type: OptionType.String,
     required: false
   },

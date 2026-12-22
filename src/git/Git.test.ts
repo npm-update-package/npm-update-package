@@ -49,6 +49,20 @@ await describe('Git', async () => {
         ['git', 'commit', '--message', message]
       ])
     })
+
+    await it('applies only the supplied identity fields to each commit', async () => {
+      const nameOnly = new Git({ gitUserName: 'Example Bot' })
+      const emailOnly = new Git({ gitUserEmail: 'bot@example.com' })
+      await nameOnly.commit('first')
+      await emailOnly.commit('second')
+      await nameOnly.commit('third')
+
+      assert.deepStrictEqual(runMock.mock.calls.map(call => call.arguments), [
+        ['git', '-c', 'user.name=Example Bot', 'commit', '--message', 'first'],
+        ['git', '-c', 'user.email=bot@example.com', 'commit', '--message', 'second'],
+        ['git', '-c', 'user.name=Example Bot', 'commit', '--message', 'third']
+      ])
+    })
   })
 
   await describe('createBranch', async () => {
@@ -117,20 +131,6 @@ await describe('Git', async () => {
       assert.strictEqual(runMock.mock.callCount(), 1)
       assert.deepStrictEqual(runMock.mock.calls.map(call => call.arguments), [
         ['git', 'checkout', ...files]
-      ])
-    })
-  })
-
-  await describe('setConfig', async () => {
-    await it('calls `git config <key> <value>`', async () => {
-      const key = 'user.name'
-      const value = 'octocat'
-
-      await git.setConfig(key, value)
-
-      assert.strictEqual(runMock.mock.callCount(), 1)
-      assert.deepStrictEqual(runMock.mock.calls.map(call => call.arguments), [
-        ['git', 'config', key, value]
       ])
     })
   })
