@@ -21,6 +21,8 @@ export const getNodeTypesRange = (version: unknown, source: Options['nodeVersion
     return undefined
   }
 
-  const isMajorOnly = /^(?:>=|=|\^|~)?\s*v?\d+(?:\.[xX*])?$/.test(value)
-  return isMajorOnly ? `^${minimum.major}.0.0` : `~${minimum.major}.${minimum.minor}.0`
+  if (source !== 'engines' && /^v?\d+$/.test(value)) {
+    return `^${minimum.major}.0.0`
+  }
+  return `~${minimum.major}.${minimum.minor}.0`
 }

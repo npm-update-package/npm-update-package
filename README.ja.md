@@ -261,11 +261,22 @@ ignoreDeps = ["@npm-update-package/example"]
 |---|---|
 |`22.23.5`、`v22.23.5`、`22.23`|`~22.23.0`|
 |`^22.12.3 \|\| ^24.0.0`（`engines.node`）|`~22.12.0`|
-|`22`、または `engines.node` の `22.x`、`>=22`|`^22.0.0`|
+|`engines.node` の `22`、`22.x`、`>=22`、`>=22.0.0`、`22.x \|\| 24.x`|`~22.0.0`|
+|`.nvmrc` など、`engines.node` 以外の参照先での `22`|`^22.0.0`|
+
+たとえば、`>=22` と `>=22.0.0` はどちらも Node.js 22.0.0 をサポートします。`@types/node` の更新を 22.0 系に限ることで、後のマイナーバージョンで追加された API を誤って使うリスクを減らします。
 
 `@types/node` に適用される `packageRules.allowedVersions` があれば、そちらを優先します。条件を満たすリリースがない場合は更新を見送り、ロック済みのバージョンを引き下げることはありません。
 
-設定ファイルでの指定例です。
+Node.js 本体と `@types/node` の両方を Renovate で更新する場合は、npm-update-package の [`ignoreDeps`](#ignoredeps) で `@types/node` を除外できます。他の型定義には引き続き `alignTypes` が適用されます。
+
+```json
+{
+  "ignoreDeps": ["@types/node"]
+}
+```
+
+すべてのパッケージで型定義の同期を無効にするには、次のように設定します。
 
 ```json
 {
