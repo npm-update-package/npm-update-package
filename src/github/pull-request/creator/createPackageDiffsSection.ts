@@ -5,16 +5,15 @@ import { optimizeGitHubUrl } from './optimizeGitHubUrl.js'
 interface PackageDiffsSectionParams {
   outdatedPackage: OutdatedPackage
   gitRepo?: GitRepository | undefined
-  githubHost: string
 }
 
 /**
  * Builds the PR section linking to diffs for a dependency update.
- * @param params - The dependency update, optional repository, and GitHub link host.
+ * @param params - The dependency update and its optional repository.
  * @returns The Markdown section containing the diff links.
  */
 export const createPackageDiffsSection = (params: PackageDiffsSectionParams): string => {
-  const { outdatedPackage, gitRepo, githubHost } = params
+  const { outdatedPackage, gitRepo } = params
   const packageName = outdatedPackage.name
   const currentVersion = outdatedPackage.currentVersion.version
   const newVersion = outdatedPackage.newVersion.version
@@ -22,7 +21,7 @@ export const createPackageDiffsSection = (params: PackageDiffsSectionParams): st
 
   if (gitRepo?.isGitHub === true) {
     const url = `${gitRepo.url.toString()}/compare/v${currentVersion}...v${newVersion}`
-    const optimizedUrl = optimizeGitHubUrl(url, githubHost).toString()
+    const optimizedUrl = optimizeGitHubUrl(url).toString()
     links.push(`- [GitHub](${optimizedUrl})`)
   }
 

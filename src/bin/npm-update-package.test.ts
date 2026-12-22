@@ -44,7 +44,7 @@ await describe('npm-update-package CLI', async () => {
   })
 
   await it('omits inline values from unknown option errors', async () => {
-    for (const flag of ['--token', '--github-tokn', '--unknown']) {
+    for (const flag of ['--token', '--github-tokn', '--unknown', '--pr-body-github-host']) {
       const result = await execa(process.execPath, [
         ...cliArgs, `${flag}=test-token-to-redact=extra`
       ], { reject: false })

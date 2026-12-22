@@ -1,16 +1,15 @@
 import { URL } from 'node:url'
 
 /**
- * Rewrites links on github.com to the configured host.
+ * Routes GitHub.com links in generated PR sections through the GitHub redirect service.
  * @param url - The link to optimize. A URL object is updated in place.
- * @param githubHost - The host to use for GitHub links.
- * @returns The URL with the configured host if applicable.
+ * @returns The redirect URL for github.com or the original URL for other hosts.
  */
-export const optimizeGitHubUrl = (url: string | URL, githubHost: string): URL => {
+export const optimizeGitHubUrl = (url: string | URL): URL => {
   const optimizedUrl = url instanceof URL ? url : new URL(url)
 
   if (optimizedUrl.host === 'github.com') {
-    optimizedUrl.host = githubHost
+    optimizedUrl.host = 'redirect.github.com'
   }
 
   return optimizedUrl

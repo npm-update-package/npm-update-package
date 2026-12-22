@@ -31,8 +31,8 @@ const outdatedPackage: OutdatedPackage = {
 }
 const githubRepository = 'https://github.com/example/dependency'
 const release = { tag: 'v2.0.0', url: `${githubRepository}/releases/tag/v2.0.0` }
-const compareLink = 'https://togithub.com/example/dependency/compare/v1.0.0...v2.0.0'
-const releaseLink = 'https://togithub.com/example/dependency/releases/tag/v2.0.0'
+const compareLink = 'https://redirect.github.com/example/dependency/compare/v1.0.0...v2.0.0'
+const releaseLink = 'https://redirect.github.com/example/dependency/releases/tag/v2.0.0'
 const notes = 'Review the migration guide.'
 
 const cases: Array<{
@@ -73,7 +73,7 @@ const cases: Array<{
     releases: [release],
     fetchCalls: 1,
     changeLog: '## [Unreleased]\nFuture\n## [2.0.0] - 2026-01-01\nFix regression\n## 1.0.0\nOld change',
-    present: ['https://togithub.com/example/dependency/blob/HEAD/CHANGELOG.md', 'Fix regression'],
+    present: ['https://redirect.github.com/example/dependency/blob/HEAD/CHANGELOG.md', 'Fix regression'],
     absent: ['Future', 'Old change', releaseLink]
   },
   {
@@ -134,7 +134,6 @@ await describe('createPullRequestBody', async () => {
 
       const options = {
         fetchChangeLogs: fixture.fetchChangeLogs,
-        prBodyGithubHost: 'togithub.com',
         ...(fixture.bodyNotes !== undefined && { prBodyNotes: fixture.bodyNotes })
       }
       context.mock.method(timers, 'setTimeout', async () => {})
@@ -201,7 +200,7 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
     }
     return new Response(undefined, { status: url.endsWith('/v2.0.0') ? 200 : 404 })
   })
-  const options = { fetchChangeLogs: false, prBodyGithubHost: 'togithub.com' }
+  const options = { fetchChangeLogs: false }
   const disabled = await createPullRequestBody(group, options, { getVersions })
   assert.doesNotMatch(disabled, /Release notes|CHANGELOG/)
   assert.equal(getVersions.mock.callCount(), 0)
@@ -219,7 +218,7 @@ await it('isolates grouped changelogs, preserves release links and skips all loo
   assert.ok(body.includes('Target change\n\n</details>\n\n## other'))
   assert.ok(body.includes('### Release notes\n\n<details>\n<summary>other</summary>'))
   assert.ok(!body.includes(releaseLink))
-  assert.ok(body.includes('https://togithub.com/example/other/releases/tag/v2.0.0'))
+  assert.ok(body.includes('https://redirect.github.com/example/other/releases/tag/v2.0.0'))
   assert.doesNotMatch(body, /Too old|Too new|Future/)
   assert.match(body, /First change[\s\S]*Second change[\s\S]*Target change[\s\S]*## other/)
   assert.equal(body.match(/First change/g)?.length, 1)
@@ -248,7 +247,7 @@ await it('shortens a whole group at the same level without fetching again', asyn
   const fetch = context.mock.method(globalThis, 'fetch', async () => new Response(
     versions.map(version => `## ${version}\nChange ${version} ${'x'.repeat(2000)}`).join('\n')
   ))
-  const options = { fetchChangeLogs: true, prBodyGithubHost: 'github.com', prBodyNotes: notes }
+  const options = { fetchChangeLogs: true, prBodyNotes: notes }
   const body = await createPullRequestBody(group, options, { getVersions })
   assert.ok(body.length <= 50000)
   assert.match(body, /shortened/)
@@ -290,8 +289,7 @@ await it('shortens a whole group at the same level without fetching again', asyn
 await it('rejects oversized metadata before looking up releases', async () => {
   const group = { name: 'x'.repeat(50000), packages: [outdatedPackage] } satisfies PackageUpdateGroup
   await assert.rejects(createPullRequestBody(group, {
-    fetchChangeLogs: true,
-    prBodyGithubHost: 'github.com'
+    fetchChangeLogs: true
   }, { getVersions: async () => [] }), /metadata exceeds/)
 })
 
@@ -301,8 +299,7 @@ await it('replaces oversized update tables with a compact list and retains all m
     packages: [outdatedPackage, ...Array.from({ length: 160 }, (_, index) => ({ ...outdatedPackage, name: `component-${index}` }))]
   }
   const body = await createPullRequestBody(group, {
-    fetchChangeLogs: true,
-    prBodyGithubHost: 'github.com'
+    fetchChangeLogs: true
   }, { getVersions: async () => [] })
   assert.ok(body.length <= 50000)
   assert.match(body, /- component-159 1\.0\.0 → 2\.0\.0/)
@@ -311,7 +308,7 @@ await it('replaces oversized update tables with a compact list and retains all m
   const metadataOnly = await createPullRequestBody({
     ...group,
     name: 'x'.repeat(50000 - body.length + 100)
-  }, { fetchChangeLogs: false, prBodyGithubHost: 'github.com' }, { getVersions: async () => [] })
+  }, { fetchChangeLogs: false }, { getVersions: async () => [] })
   assert.ok(metadataOnly.length <= 50000)
   assert.doesNotMatch(metadataOnly, /- component-159/)
   assert.equal(extractPullRequestMetadata(metadataOnly)?.packages.length, group.packages.length)

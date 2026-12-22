@@ -53,8 +53,7 @@ const defaultedOptions = {
     literal(OutdatedPullRequestStrategy.Keep),
     literal(OutdatedPullRequestStrategy.Replace),
     literal(OutdatedPullRequestStrategy.Skip)
-  ]),
-  prBodyGithubHost: string
+  ])
 }
 
 const optionalOptions = {

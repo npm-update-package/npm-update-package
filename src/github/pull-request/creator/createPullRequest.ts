@@ -32,7 +32,7 @@ interface CreatePullRequestDependencies {
   options: Pick<
     Options,
     'assignees' | 'assigneesSampleSize' | 'draftPr' |
-    'fetchChangeLogs' | 'labels' | 'prBodyGithubHost' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
+    'fetchChangeLogs' | 'labels' | 'prBodyNotes' | 'reviewers' | 'reviewersSampleSize'
   >
   github: Pick<GitHub, 'createPullRequest' | 'addLabels' | 'addAssignees' | 'requestReviewers'>
   gitRepo: Pick<GitRepository, 'owner' | 'name'>
