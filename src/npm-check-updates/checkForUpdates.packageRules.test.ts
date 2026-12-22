@@ -187,6 +187,49 @@ await describe('checking and applying package rules', async () => {
     assert.deepEqual(updated.dependencies, { example: '1.x', other: '6.8.x' })
   })
 
+  await it('updates either side of a pair when the other wildcard already locks the selected version', async context => {
+    const manifestPath = path.join(project, 'package.json')
+    const lockfilePath = path.join(project, 'package-lock.json')
+    const [manifest, lockfile] = await Promise.all([readFile(manifestPath), readFile(lockfilePath)])
+    context.after(async () => {
+      await Promise.all([writeFile(manifestPath, manifest), writeFile(lockfilePath, lockfile)])
+    })
+    run.mock.mockImplementation(async args => args?.registryType === 'json' ? await runNcu(args) : {})
+    runCommandMock.mock.mockImplementation(async (_command, operation, ...args) => {
+      if (operation === 'config') return 'undefined'
+      if (operation === 'info') return args[0] === 'example' ? '["7.8.6"]' : '["7.8.2"]'
+      return JSON.stringify({ version: args.at(-4)?.split('@').at(-1) })
+    })
+
+    const check = async (runtime: string, types: string, lockedRuntime: string, lockedTypes: string) => {
+      await writeFile(manifestPath, JSON.stringify({
+        name: 'test-project',
+        version: '1.0.0',
+        dependencies: { example: runtime },
+        devDependencies: { '@types/example': types }
+      }))
+      await writeFile(lockfilePath, JSON.stringify({
+        packages: {
+          'node_modules/example': { version: lockedRuntime },
+          'node_modules/@types/example': { version: lockedTypes }
+        }
+      }))
+      const candidates = await checkForUpdates(options)
+      return candidates.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment?.unchangedPackage])
+    }
+
+    for (const range of ['7.x', '7.8.x']) {
+      assert.deepEqual(await check(range, '7.7.1', '7.8.6', '7.7.1'), [
+        ['@types/example', '7.8.2', { name: 'example', version: '7.8.6' }]
+      ])
+    }
+    assert.deepEqual(await check('7.7.1', '7.x', '7.7.1', '7.8.2'), [
+      ['example', '7.8.6', { name: '@types/example', version: '7.8.2' }]
+    ])
+    assert.deepEqual(await check('7.x', '7.7.1', '7.8.5', '7.7.1'), [])
+    assert.deepEqual(await check('7.x', '7.x', '7.8.6', '7.8.2'), [])
+  })
+
   await it('checks packages independently when only the types are grouped or the groups differ', async context => {
     const manifestPath = path.join(project, 'package.json')
     const original = await readFile(manifestPath)

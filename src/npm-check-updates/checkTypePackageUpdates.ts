@@ -1,6 +1,8 @@
 import { ExecaError } from 'execa'
+import { satisfies } from 'semver'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
 import { logger } from '../logger/logger.js'
+import { findLockedVersion } from '../package-manager/npm/findLockedVersion.js'
 import { getReleaseAgeCutoff } from '../package-manager/npm/getReleaseAgeCutoff.js'
 import { readNpmLockfile } from '../package-manager/npm/readNpmLockfile.js'
 import type { CheckWithVersionConstraintsOptions } from './CheckWithVersionConstraintsOptions.js'
@@ -30,14 +32,28 @@ export const checkTypePackageUpdates = async (
       }
       const versions = Object.fromEntries(selection.updates.map(({ name, version }) => [name, version]))
       const candidates = await runWithVersions(pkg, dependencyTypes, options, versions)
-      if (selection.updates.every(({ name, version }) =>
-        candidates.some(candidate => candidate.name === name && candidate.newVersion.version === version))) {
-        const { unchangedPackage } = selection
-        results.push(...candidates.map(candidate => ({
-          ...candidate,
-          typeAlignment: { groupName, ...(unchangedPackage !== undefined && { unchangedPackage }) }
-        })))
+      if (candidates.length === 0 || candidates.some(({ name, newVersion }) => versions[name] !== newVersion.version)) {
+        continue
       }
+
+      // npm-check-updates omits an unchanged range such as 7.x even when we selected 7.8.6.
+      const omitted = selection.updates.find(update => candidates.every(candidate => candidate.name !== update.name))
+      if (omitted !== undefined) {
+        const { name, version } = omitted
+        const rangesAllowTarget = dependencyTypes.every(type => {
+          const range = pkg[type]?.[name]
+          return range === undefined || satisfies(version, range)
+        })
+        if (!rangesAllowTarget || findLockedVersion(lockfile, name) !== version) {
+          continue
+        }
+      }
+
+      const unchangedPackage = omitted ?? selection.unchangedPackage
+      results.push(...candidates.map(candidate => ({
+        ...candidate,
+        typeAlignment: { groupName, ...(unchangedPackage !== undefined && { unchangedPackage }) }
+      })))
     } catch (error) {
       if (!(error instanceof ExecaError) || error.exitCode === undefined) {
         throw error
