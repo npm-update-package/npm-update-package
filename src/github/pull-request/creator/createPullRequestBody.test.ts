@@ -261,6 +261,16 @@ await it('shortens a whole group at the same level without fetching again', asyn
   assert.equal(getVersions.mock.callCount(), 2)
   assert.equal(fetch.mock.callCount(), 2)
 
+  // Leave too little room even for the consolidated changelog links.
+  const baseLength = body.slice(0, body.indexOf('## @example/dependency')).length +
+    body.slice(body.indexOf('## Notes')).length
+  const longNotes = notes + 'x'.repeat(50000 - baseLength - 10)
+  const noLinks = await createPullRequestBody(group, { ...options, prBodyNotes: longNotes }, { getVersions })
+  assert.ok(noLinks.length <= 50000)
+  assert.ok(noLinks.includes(longNotes))
+  assert.doesNotMatch(noLinks, /Release notes|CHANGELOG/)
+  assert.equal(extractPullRequestMetadata(noLinks)?.packages.length, 2)
+
   const oversized = await createPullRequestBody(group, { ...options, fetchChangeLogs: false, prBodyNotes: 'x'.repeat(50000) }, { getVersions })
   assert.ok(oversized.length <= 50000)
   assert.doesNotMatch(oversized, /## Notes/)
@@ -273,4 +283,18 @@ await it('rejects oversized metadata before looking up releases', async () => {
     fetchChangeLogs: true,
     prBodyGithubHost: 'github.com'
   }, { getVersions: async () => [] }), /metadata exceeds/)
+})
+
+await it('replaces oversized update tables with a compact list and retains all metadata', async () => {
+  const group: PackageUpdateGroup = {
+    name: 'Components',
+    packages: [outdatedPackage, ...Array.from({ length: 160 }, (_, index) => ({ ...outdatedPackage, name: `component-${index}` }))]
+  }
+  const body = await createPullRequestBody(group, {
+    fetchChangeLogs: true,
+    prBodyGithubHost: 'github.com'
+  }, { getVersions: async () => [] })
+  assert.ok(body.length <= 50000)
+  assert.match(body, /- component-159 1\.0\.0 → 2\.0\.0/)
+  assert.equal(extractPullRequestMetadata(body)?.packages.length, group.packages.length)
 })
