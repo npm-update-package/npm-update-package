@@ -4,7 +4,6 @@ import type { GitRepository } from '../../../git/GitRepository.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import type { SemVer } from '../../../semver/SemVer.js'
 import type { Release } from '../Release.js'
-import { fetchChangeLog } from './fetchChangeLog.js'
 
 const RELEASE_FETCH_DELAY_MS = 1000
 
@@ -16,7 +15,7 @@ interface FetchReleasesParams {
 }
 
 /**
- * Checks one changelog per dependency and looks up GitHub releases only for missing entries.
+ * Checks GitHub releases after the current version through the selected target.
  * @param packageManager - The source of the dependency's published versions.
  * @param params - The dependency, its repository, and version range.
  * @returns The releases that exist, in the order of the published versions.
@@ -36,18 +35,10 @@ export const fetchReleases = async (
     .filter(version => gt(version, from.version))
     .filter(version => lte(version, to.version))
     .map(version => `v${version}`)
-  if (tags.length === 0) return []
 
-  const changes = await fetchChangeLog(gitRepo)
   const releases: Release[] = []
-  for (const tag of tags) {
-    const entry = changes.get(tag)
-    if (entry !== undefined) {
-      releases.push({ tag, url: `${gitRepo.url.toString()}/blob/HEAD/CHANGELOG.md`, changes: entry })
-      continue
-    }
-
-    await timers.setTimeout(RELEASE_FETCH_DELAY_MS)
+  for (const [index, tag] of tags.entries()) {
+    if (index > 0) await timers.setTimeout(RELEASE_FETCH_DELAY_MS)
     const url = `${gitRepo.url.toString()}/releases/tag/${tag}`
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(10000) })

@@ -5,8 +5,10 @@ import { extractRepository } from '../../../package-json/extractRepository.js'
 import { readPackageJson } from '../../../package-json/readPackageJson.js'
 import { fetchReleases } from '../../releases/fetcher/fetchReleases.js'
 import { createPackageDiffsSection } from './createPackageDiffsSection.js'
-import type { Release } from '../../releases/Release.js'
-import { createReleaseNotesSection, type ReleaseNotesLevel } from './createReleaseNotesSection.js'
+import { optimizeGitHubUrl } from './optimizeGitHubUrl.js'
+import { createReleaseNotesSection } from './createReleaseNotesSection.js'
+
+export type PackageDetailLevel = 'all' | 'summary' | 'summaryOnly'
 
 /**
  * Builds the diff links and optional release notes for one updated dependency.
@@ -19,27 +21,31 @@ export const createPackageUpdateSections = async (
   outdatedPackage: OutdatedPackage,
   options: Pick<Options, 'fetchChangeLogs'>,
   packageManager: Pick<PackageManager, 'getVersions'>
-): Promise<(level: ReleaseNotesLevel, shouldIncludeDiffs: boolean) => string[]> => {
+): Promise<(level: PackageDetailLevel) => string[]> => {
   const installedPackage = await readPackageJson(`node_modules/${outdatedPackage.name}/package.json`)
   const gitRepo = extractRepository(installedPackage)
   const diffs = createPackageDiffsSection({ outdatedPackage, gitRepo })
-  let releases: Release[] = []
+  let links: string | undefined
+  let summary: string | undefined
 
   if (options.fetchChangeLogs && gitRepo?.isGitHub === true) {
-    releases = await fetchReleases(packageManager, {
+    const releases = await fetchReleases(packageManager, {
       gitRepo,
       packageName: outdatedPackage.name,
       from: outdatedPackage.currentVersion,
       to: outdatedPackage.newVersion
     })
+    if (releases.length > 0) {
+      links = createReleaseNotesSection(releases)
+      const url = optimizeGitHubUrl(`${gitRepo.url.toString()}/releases`)
+      summary = `## Release notes\n\n[GitHub Releases](${url.toString()})`
+    }
   }
 
-  const excerpts = new Map<string, string>()
-  return (level, shouldIncludeDiffs) => {
-    const sections = shouldIncludeDiffs ? [diffs] : []
-    if (releases.length > 0) {
-      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, outdatedPackage.newVersion.version, level, excerpts))
-    }
+  return level => {
+    const sections = level === 'summaryOnly' ? [] : [diffs]
+    const notes = level === 'all' ? links : summary
+    if (notes !== undefined) sections.push(notes)
     return sections
   }
 }

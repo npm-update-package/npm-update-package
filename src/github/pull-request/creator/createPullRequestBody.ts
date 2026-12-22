@@ -4,9 +4,8 @@ import type { Options } from '../../../options/Options.js'
 import type { PackageManager } from '../../../package-manager/PackageManager.js'
 import { bodyLimit, notice, reservePullRequestBody } from './pullRequestBodyLimit.js'
 import { createNotesSection } from './createNotesSection.js'
-import { createPackageUpdateSections } from './createPackageUpdateSections.js'
+import { createPackageUpdateSections, type PackageDetailLevel } from './createPackageUpdateSections.js'
 import { createOutdatedPackagesTable } from './createOutdatedPackagesTable.js'
-import type { ReleaseNotesLevel } from './createReleaseNotesSection.js'
 
 interface PackageRenderer {
   name: string
@@ -15,12 +14,12 @@ interface PackageRenderer {
 
 const renderDetails = (
   renderers: PackageRenderer[],
-  level: ReleaseNotesLevel | 'summaryOnly',
+  level: PackageDetailLevel,
   available: number
 ): string | undefined => {
   let result = ''
   for (const { name, render } of renderers) {
-    const details = level === 'summaryOnly' ? render('summary', false) : render(level, true)
+    const details = render(level)
     if (details.length === 0) continue
     const sections = renderers.length === 1
       ? details
@@ -68,7 +67,7 @@ export const createPullRequestBody = async (
   }
 
   // Apply the same cutoff to every package, regardless of its position in the group.
-  for (const level of ['all', 'minor', 'major', 'target', 'links', 'summary', 'summaryOnly'] as const) {
+  for (const level of ['all', 'summary', 'summaryOnly'] as const) {
     const header = level === 'all' ? table : shortened
     const available = bodyLimit - header.length - suffix.length
     if (available < 0) return compactBody(updates, table, minimal)
