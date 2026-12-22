@@ -70,29 +70,33 @@ export const createPullRequest = async (
   })
   logger.debug(`pullRequest=${JSON.stringify(pullRequest)}`)
 
+  // A failed follow-up must not prevent other requests or hide a successfully created PR.
+  const tryApply = async (action: string, apply: () => Promise<void>): Promise<void> => {
+    try {
+      await apply()
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      logger.warn(`Could not ${action} for ${repository.owner}/${repository.repo}#${pullRequest.number}. ${reason}`)
+    }
+  }
+
   if (options.labels.length > 0) {
-    await github.addLabels({
-      ...repository,
-      issueNumber: pullRequest.number,
-      labels: options.labels
+    await tryApply('add labels', async () => {
+      await github.addLabels({ ...repository, issueNumber: pullRequest.number, labels: options.labels })
     })
   }
 
   const assignees = selectUsers(options.assignees ?? [], options.assigneesSampleSize)
   if (assignees.length > 0) {
-    await github.addAssignees({
-      ...repository,
-      issueNumber: pullRequest.number,
-      assignees
+    await tryApply('set assignees', async () => {
+      await github.addAssignees({ ...repository, issueNumber: pullRequest.number, assignees })
     })
   }
 
   const reviewers = selectUsers(options.reviewers ?? [], options.reviewersSampleSize)
   if (reviewers.length > 0) {
-    await github.requestReviewers({
-      ...repository,
-      pullNumber: pullRequest.number,
-      reviewers
+    await tryApply('request reviews', async () => {
+      await github.requestReviewers({ ...repository, pullNumber: pullRequest.number, reviewers })
     })
   }
 

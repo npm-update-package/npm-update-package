@@ -233,6 +233,8 @@ Use the keys below in your configuration file. Where a CLI flag is listed, it no
 
 The configuration file examples use `npm-update-package.config.json`.
 
+Once a pull request is open, the updater applies [labels](#labels), sets [assignees](#assignees), and requests reviews from [reviewers](#reviewers) independently. If a step fails, it logs a warning and continues. The PR still counts as created, so `replace` can close older PRs and the updater continues with the remaining packages. Later runs do not retry these steps on an existing PR.
+
 <a name="--align-types"></a>
 
 ### `alignTypes`

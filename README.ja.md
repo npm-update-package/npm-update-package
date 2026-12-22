@@ -233,6 +233,8 @@ ignoreDeps = ["@npm-update-package/example"]
 
 設定ファイルの例には `npm-update-package.config.json` を使います。
 
+PR 作成後の[ラベル付与](#labels)・[担当者設定](#assignees)・[レビュー依頼](#reviewers)は、いずれかに失敗しても警告を出して残りの処理を続けます。PR は作成成功として扱い、`replace` による古い PR のクローズや後続パッケージの更新も行います。再実行時に既存 PR への設定は再試行しません。
+
 <a name="--align-types"></a>
 
 ### `alignTypes`
