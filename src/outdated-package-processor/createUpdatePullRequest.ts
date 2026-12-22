@@ -1,6 +1,7 @@
 import type { OutdatedPackageResult } from '../core/OutdatedPackageResult.js'
 import { renderUpdateMessage } from '../core/renderUpdateMessage.js'
 import type { CreatePullRequestParams } from '../github/pull-request/creator/createPullRequest.js'
+import { reservePullRequestBody } from '../github/pull-request/creator/pullRequestBodyLimit.js'
 import { logger } from '../logger/logger.js'
 import type { CreateDependencyPullRequestDependencies } from './createDependencyPullRequest.js'
 import { tryUpdateDependency } from './tryUpdateDependency.js'
@@ -28,7 +29,10 @@ export const createUpdatePullRequest = async (
   logger.info(`${branchName} branch has created.`)
 
   try {
-    const failure = await tryUpdateDependency(update, outdatedPackage)
+    const failure = await tryUpdateDependency(async () => {
+      reservePullRequestBody('group' in params ? params.group : outdatedPackage)
+      await update()
+    }, outdatedPackage)
     if (failure !== undefined) {
       return failure
     }
