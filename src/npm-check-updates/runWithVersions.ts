@@ -24,17 +24,17 @@ export const runWithVersions = async (
   versions: Record<string, string>
 ): Promise<OutdatedPackage[]> => {
   const lockfile = await readNpmLockfile('package-lock.json')
-  const names = new Set(Object.entries(versions)
+  const targets = new Map(Object.entries(versions)
     .filter(([name, version]) => canApplyVersion(pkg, name, version, dependencyTypes, findLockedVersion(lockfile, name)))
-    .map(([name]) => name))
-  if (names.size === 0) {
+  )
+  if (targets.size === 0) {
     return []
   }
 
   return await withVersionRegistry(versions, async registry => await runNpmCheckUpdates(pkg, dependencyTypes, {
     ...options,
-    filter: name => names.has(name),
+    filter: name => targets.has(name),
     registry,
     registryType: 'json'
-  }))
+  }, targets))
 }
