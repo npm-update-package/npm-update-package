@@ -107,7 +107,10 @@ await describe('checking and applying package rules', async () => {
       { matchPackageNames: [types], allowedVersions: '<1.2.3' }
     ]
     const rules = compilePackageVersionRules(packageRules)
-    const alignedOptions = { ...options, packageRules }
+    const alignedOptions = {
+      ...options,
+      packageRules: [...packageRules, { matchPackageNames: [types], groupName: 'library updates' }]
+    }
     const candidates = await checkForUpdates(alignedOptions, rules)
     assert.deepEqual(candidates.map(({ name, newVersion }) => [name, newVersion.version]), [
       [runtime, '1.2.4'], [types, '1.2.1']
@@ -120,14 +123,14 @@ await describe('checking and applying package rules', async () => {
       packageRules: [
         { matchPackageNames: [runtime], alignTypes: false },
         { matchPackageNames: ['@types/*'], alignTypes: true },
-        ...packageRules
+        ...alignedOptions.packageRules
       ]
     }, rules)
     assert.deepEqual(optedIn, candidates)
 
     const independentRules = [
       ...packageRules,
-      { matchPackageNames: [runtime], alignTypes: false, allowedVersions: '<1.5.0' }
+      { matchPackageNames: [runtime], allowedVersions: '<1.5.0' }
     ]
     const independent = await checkForUpdates(
       { ...options, packageRules: independentRules }, compilePackageVersionRules(independentRules)
@@ -144,6 +147,32 @@ await describe('checking and applying package rules', async () => {
     assert.deepEqual(patches.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment]), [
       [types, '1.1.9', { groupName: 'library updates', unchangedPackage: { name: runtime, version: '1.1.3' } }]
     ])
+  })
+
+  await it('checks packages independently when only the types are grouped or the groups differ', async context => {
+    const manifestPath = path.join(project, 'package.json')
+    const original = await readFile(manifestPath)
+    context.after(async () => { await writeFile(manifestPath, original) })
+    await writeFile(manifestPath, JSON.stringify({
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { express: '4.0.0' },
+      devDependencies: { '@types/express': '4.0.0' }
+    }))
+    run.mock.mockImplementation(async () => ({ express: '5.0.0', '@types/express': '4.1.0' }))
+    const typesRule = { matchPackageNames: ['@types/*'], groupName: 'types' }
+    const serverRule = { matchPackageNames: ['express'], groupName: 'server', alignTypes: true }
+    for (const packageRules of [[typesRule], [typesRule, serverRule]]) {
+      const updates = await checkForUpdates({ ...options, packageRules })
+      assert.deepEqual(updates.map(({ name, newVersion }) => [name, newVersion.version]), [
+        ['express', '5.0.0'], ['@types/express', '4.1.0']
+      ])
+      assert.deepEqual(groupOutdatedPackages(updates, compilePackageGroupRules(packageRules)), [
+        packageRules.includes(serverRule) ? { name: 'server', packages: [updates[0]] } : updates[0],
+        { name: 'types', packages: [updates[1]] }
+      ])
+    }
+    assert.equal(runCommandMock.mock.callCount(), 0)
   })
 
   await it('uses ordinary update detection when type alignment is disabled', async context => {

@@ -23,11 +23,6 @@ export const checkTypePackageUpdates = async (
   const { pkg, dependencyTypes, options } = parameters
   for (const pair of pairs) {
     const { runtime, types, groupName } = pair
-    if (groupName === undefined) {
-      logger.warn(`Skipping type alignment for ${runtime} and ${types} because their group names differ.`)
-      continue
-    }
-
     try {
       const selection = await resolveTypePackagePair(pair, parameters, lockfile, cutoff)
       if (selection === undefined) {
