@@ -142,6 +142,62 @@ await describe('main', async () => {
     assert.equal(fetchRepository.mock.callCount(), 0)
   })
 
+  await it('warns for each failed PR setting and continues replacement and later updates', async ({ mock }) => {
+    const updates = { example: '2.0.0', 'created-package': '2.0.0' }
+    run.mock.mockImplementation(async args => typeof args?.filter === 'string' ? { [args.filter]: '2.0.0' } : updates)
+    runCommandMock.mock.mockImplementation(async (_, verb) => verb === 'remote' ? 'https://github.com/example/project.git' : '')
+    mock.method(Npm.prototype, 'install', async () => {})
+    for (const name of Object.keys(updates)) {
+      const installed = path.join(project, 'node_modules', name)
+      await mkdir(installed, { recursive: true })
+      await writeFile(path.join(installed, 'package.json'), JSON.stringify({ name, version: '2.0.0' }))
+    }
+
+    const old = { ...examplePackage, newVersion: parseSemVer('1.1.0'), level: SemVerLevel.Minor }
+    const repo = { id: 1, owner: { login: 'example' }, name: 'project' }
+    const api = GitHub.prototype
+    mock.method(api, 'fetchRepository', async () => ({ default_branch: 'main' } as Repository))
+    mock.method(api, 'fetchBranches', async () => [])
+    mock.method(api, 'fetchPullRequests', async () => [{
+      number: 1,
+      base: { repo, ref: 'main' },
+      head: { repo, ref: createBranchName(old) },
+      body: createMetadataSection(old)
+    } as unknown as PullRequest])
+
+    const events: string[] = []
+    let nextNumber = 2
+    mock.method(api, 'createPullRequest', async () => {
+      const number = nextNumber++
+      events.push(`create ${number}`)
+      return { number, html_url: `https://github.com/example/project/pull/${number}` } as CreatedPullRequest
+    })
+    const record = (action: string, number: number): void => {
+      events.push(`${action} ${number}`)
+      if (number === 2) throw new Error('Permission denied')
+    }
+    mock.method(api, 'addLabels', async ({ issueNumber }: { issueNumber: number }) => { record('labels', issueNumber) })
+    mock.method(api, 'addAssignees', async ({ issueNumber }: { issueNumber: number }) => { record('assignees', issueNumber) })
+    mock.method(api, 'requestReviewers', async ({ pullNumber }: { pullNumber: number }) => { record('reviews', pullNumber) })
+    mock.method(api, 'closePullRequest', async ({ pullNumber }: { pullNumber: number }) => { events.push(`close ${pullNumber}`) })
+    mock.method(api, 'deleteBranch', async () => {})
+    const warn = mock.method(logger, 'warn')
+    const info = mock.method(logger, 'info')
+
+    await main({ ...options, labels: ['dependencies'], assignees: ['alice'], reviewers: ['bob'] })
+
+    assert.deepEqual(events, [
+      'create 2', 'labels 2', 'assignees 2', 'reviews 2', 'close 1',
+      'create 3', 'labels 3', 'assignees 3', 'reviews 3'
+    ])
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments[0]), [
+      'Could not add labels for example/project#2. Permission denied',
+      'Could not set assignees for example/project#2. Permission denied',
+      'Could not request reviews for example/project#2. Permission denied'
+    ])
+    assert.match(String(info.mock.calls.at(-1)?.arguments[0]), /Created: 2, Skipped: 0, Failed: 0/)
+  })
+
   await it('uses the configured commit identity, processes updates, and reports created, skipped, failed, and ignored packages', async ({ mock }) => {
     const created = { ...examplePackage, name: 'created-package' }
     const skipped = { ...examplePackage, name: 'skipped-package' }
