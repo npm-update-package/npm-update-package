@@ -271,6 +271,16 @@ await it('shortens a whole group at the same level without fetching again', asyn
   assert.doesNotMatch(noLinks, /Release notes|CHANGELOG/)
   assert.equal(extractPullRequestMetadata(noLinks)?.packages.length, 2)
 
+  const disabled = { ...options, fetchChangeLogs: false, prBodyNotes: longNotes }
+  const noDiffs = await createPullRequestBody(group, disabled, { getVersions })
+  assert.equal(noDiffs, noLinks)
+
+  // The table and notes fit on their own, but adding the notice would overflow.
+  const nearLimit = await createPullRequestBody(group, { ...disabled, prBodyNotes: longNotes + 'y'.repeat(11) }, { getVersions })
+  assert.ok(nearLimit.length <= 50000)
+  assert.match(nearLimit, /shortened/)
+  assert.doesNotMatch(nearLimit, /## Notes/)
+
   const oversized = await createPullRequestBody(group, { ...options, fetchChangeLogs: false, prBodyNotes: 'x'.repeat(50000) }, { getVersions })
   assert.ok(oversized.length <= 50000)
   assert.doesNotMatch(oversized, /## Notes/)
@@ -297,4 +307,12 @@ await it('replaces oversized update tables with a compact list and retains all m
   assert.ok(body.length <= 50000)
   assert.match(body, /- component-159 1\.0\.0 → 2\.0\.0/)
   assert.equal(extractPullRequestMetadata(body)?.packages.length, group.packages.length)
+
+  const metadataOnly = await createPullRequestBody({
+    ...group,
+    name: 'x'.repeat(50000 - body.length + 100)
+  }, { fetchChangeLogs: false, prBodyGithubHost: 'github.com' }, { getVersions: async () => [] })
+  assert.ok(metadataOnly.length <= 50000)
+  assert.doesNotMatch(metadataOnly, /- component-159/)
+  assert.equal(extractPullRequestMetadata(metadataOnly)?.packages.length, group.packages.length)
 })

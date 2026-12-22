@@ -84,3 +84,12 @@ await it('renders Markdown and confines untrusted or truncated content to its re
   assert.ok(document.querySelector('pre code')?.textContent?.includes('…'))
   assert.equal(document.querySelector('details > blockquote:last-child p')?.textContent, 'Next change')
 })
+
+await it('keeps an unrecognized tag as a link when filtering excerpts', () => {
+  const url = 'https://github.com/example/project/blob/HEAD/CHANGELOG.md'
+  const result = createReleaseNotesSection('example', [
+    { tag: 'next', url, changes: 'Unversioned change' }
+  ], 'github.com', '2.0.0', 'major')
+  assert.ok(result.includes(`[next (CHANGELOG.md)](${url})`))
+  assert.ok(!result.includes('Unversioned change'))
+})
