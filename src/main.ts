@@ -30,7 +30,7 @@ export const main = async (input: Options): Promise<void> => {
   const options = await alignNodeTypes(input)
   logger.debug(`options=${JSON.stringify({
     ...options,
-    token: options.token === '' ? '' : '***'
+    githubToken: options.githubToken === '' ? '' : '***'
   })}`)
 
   const configuredRules = options.packageRules ?? []
@@ -57,7 +57,7 @@ export const main = async (input: Options): Promise<void> => {
 
   const github = createGitHub({
     host: gitRepo.url.host,
-    token: options.token
+    token: options.githubToken
   })
   const githubRepo = await github.fetchRepository({
     owner: gitRepo.owner,

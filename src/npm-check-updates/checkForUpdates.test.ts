@@ -36,7 +36,7 @@ const options: Options = {
   ],
   draftPr: false,
   fetchChangeLogs: false,
-  token: '',
+  githubToken: '',
   ignoreDeps: ['ignored-package'],
   labels: ['npm-update-package'],
   logLevel: LogLevel.Off,

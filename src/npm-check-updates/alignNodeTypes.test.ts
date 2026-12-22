@@ -18,7 +18,7 @@ await describe('alignNodeTypes', async () => {
   })
   process.chdir(project)
   const pkg = { name: 'example', version: '1.0.0', devDependencies: { '@types/node': '20.0.0' } }
-  const options = await createOptions(cliOptions, ['node', 'npm-update-package', '--token', 'test'])
+  const options = await createOptions(cliOptions, ['node', 'npm-update-package', '--github-token', 'test'])
   beforeEach(async () => {
     await rm(path.join(project, '.nvmrc'), { force: true })
     await rm(path.join(project, '.node-version'), { force: true })

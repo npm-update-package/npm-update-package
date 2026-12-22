@@ -9,11 +9,11 @@ import { initOptions } from './initOptions.js'
 await it('initOptions uses CLI defaults when only a token is given', async (context) => {
   const { argv } = process
   context.after(() => { process.argv = argv })
-  process.argv = [...argv.slice(0, 2), '--token', 'test-token']
+  process.argv = [...argv.slice(0, 2), '--github-token', 'test-token']
 
   const options = await initOptions()
 
-  assert.equal(options.token, 'test-token')
+  assert.equal(options.githubToken, 'test-token')
   assert.deepEqual(options.labels, ['npm-update-package'])
   assert.equal(options.alignTypes, true)
   assert.equal(options.logLevel, LogLevel.Info)

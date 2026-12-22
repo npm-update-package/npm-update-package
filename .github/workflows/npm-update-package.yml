@@ -28,6 +28,6 @@ jobs:
       - name: Create dependency pull requests
         run: |
           gh auth setup-git
-          node --import tsx/esm src/bin/npm-update-package.ts --token "$GITHUB_TOKEN"
+          node --import tsx/esm src/bin/npm-update-package.ts --github-token "$GITHUB_TOKEN"
         env:
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
