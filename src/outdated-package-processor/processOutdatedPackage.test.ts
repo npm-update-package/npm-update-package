@@ -283,3 +283,17 @@ await it('uses a hash when another branch occupies the flat individual update na
     [{ outdatedPackage, branchName: createBranchName(outdatedPackage, true) }]
   ])
 })
+
+await it('fails an oversized group before updating dependencies or pushing a branch', async context => {
+  const { dependencies, events, create } = setup(context)
+  const largeGroup: PackageUpdateGroup = {
+    name: 'large',
+    packages: [outdatedPackage, ...Array.from({ length: 600 }, (_, index) => ({ ...outdatedPackage, name: `pkg-${index}` }))]
+  }
+  const apply = context.mock.fn(async () => {})
+  const results = await processOutdatedGroup(largeGroup, OutdatedPullRequestStrategy.Keep, dependencies, apply)
+  assert.ok(results.every(result => result.status === 'failed'))
+  assert.equal(apply.mock.callCount(), 0)
+  assert.equal(create.mock.callCount(), 0)
+  assert.ok(events.every(event => !event.startsWith('git push')))
+})

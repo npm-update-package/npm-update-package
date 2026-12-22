@@ -21,7 +21,7 @@ await describe('createReleaseNotesSection', async () => {
           url: 'https://github.com/npm-update-package/example/releases/tag/v2.0.0'
         }
       ]
-      const actual = createReleaseNotesSection('example', releases, 'github.test', 1000)
+      const actual = createReleaseNotesSection('example', releases, 'github.test', '2.0.0', 'all')
 
       assert.strictEqual(actual, `## Release notes
 
@@ -37,15 +37,31 @@ await describe('createReleaseNotesSection', async () => {
   })
 })
 
-await it('bounds excerpts but keeps source links for remaining versions', () => {
+await it('prioritizes the target and major boundaries, including 0.x minor releases', () => {
   const url = 'https://github.com/example/project/blob/HEAD/CHANGELOG.md'
+  const versions = ['0.2.0', '2.0.0', '2.1.0', '2.1.1', '3.0.0', '3.1.2']
+  const releases = versions.map(version => ({ tag: `v${version}`, url, changes: `Change ${version}` }))
+  const expected = {
+    all: versions,
+    minor: ['0.2.0', '2.0.0', '2.1.0', '3.0.0', '3.1.2'],
+    major: ['0.2.0', '2.0.0', '3.0.0', '3.1.2'],
+    target: ['3.1.2'],
+    links: []
+  }
+  for (const level of ['all', 'minor', 'major', 'target', 'links'] as const) {
+    const result = createReleaseNotesSection('example', releases, 'github.com', '3.1.2', level)
+    assert.deepEqual(versions.filter(version => result.includes(`Change ${version}`)), expected[level])
+    for (const version of versions) assert.ok(result.includes(`[v${version} (CHANGELOG.md)](${url})`))
+  }
+})
+
+await it('consolidates release links by source on the configured host', () => {
   const result = createReleaseNotesSection('example', [
-    { tag: 'v1.1.0', url, changes: 'First change' },
-    { tag: 'v1.2.0', url, changes: 'Second change' }
-  ], 'github.com', 6)
-  assert.ok(result.includes('First…'))
-  assert.ok(result.includes(`[v1.2.0 (CHANGELOG.md)](${url})`))
-  assert.ok(!result.includes('Second'))
+    { tag: 'v1.1.0', url: 'https://github.com/example/project/blob/HEAD/CHANGELOG.md', changes: 'Change' },
+    { tag: 'v1.2.0', url: 'https://github.com/example/project/releases/tag/v1.2.0' },
+    { tag: 'v1.3.0', url: 'https://github.com/example/project/releases/tag/v1.3.0' }
+  ], 'github.test', '1.3.0', 'summary')
+  assert.equal(result, '## Release notes\n\n[CHANGELOG.md](https://github.test/example/project/blob/HEAD/CHANGELOG.md) · [GitHub Releases](https://github.test/example/project/releases)')
 })
 
 await it('renders Markdown and confines untrusted or truncated content to its release', () => {
@@ -57,7 +73,7 @@ await it('renders Markdown and confines untrusted or truncated content to its re
   const result = createReleaseNotesSection('example', [
     { tag: 'v1.0.0', url, changes },
     { tag: 'v2.0.0', url, changes: 'Next change' }
-  ], 'github.com', 3000)
+  ], 'github.com', '2.0.0', 'all')
   assert.ok(!result.includes('@someone'))
   const parseMarkdown = createMarkdown()
   const { document } = new JSDOM(parseMarkdown(result)).window
