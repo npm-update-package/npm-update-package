@@ -77,6 +77,32 @@ const cases: Array<{
     absent: ['Future', 'Old change', releaseLink]
   },
   {
+    title: 'resolves references defined outside the selected version without more requests',
+    repository: githubRepository,
+    fetchChangeLogs: true,
+    releases: [],
+    fetchCalls: 1,
+    changeLog: [
+      '## [2.0.0]', 'Fixes #42. See [Migration][guide].', '', '## 1.0.0', 'Old change', '',
+      '[guide]: ./docs/migration.md#usage', '[2.0.0]: https://github.com/example/dependency/releases/tag/v2.0.0'
+    ].join('\n'),
+    present: [
+      'Fixes [#42](https://redirect.github.com/example/dependency/issues/42)',
+      '[Migration](https://redirect.github.com/example/dependency/blob/HEAD/docs/migration.md#usage)'
+    ],
+    absent: ['Old change', '[guide]:', releaseLink]
+  },
+  {
+    title: 'keeps only the changelog link if an excerpt cannot be converted',
+    repository: githubRepository,
+    fetchChangeLogs: true,
+    releases: [],
+    fetchCalls: 1,
+    changeLog: '## 2.0.0\nBroken entry [file](file:///local)',
+    present: ['[v2.0.0 (CHANGELOG.md)](https://redirect.github.com/example/dependency/blob/HEAD/CHANGELOG.md)'],
+    absent: ['Broken entry', 'file:///local', releaseLink]
+  },
+  {
     title: 'keeps the PR usable if release and changelog requests fail',
     repository: githubRepository,
     fetchChangeLogs: true,

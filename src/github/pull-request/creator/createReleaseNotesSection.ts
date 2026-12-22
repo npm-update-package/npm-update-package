@@ -1,6 +1,7 @@
 import { parse } from 'semver'
 import type { Release } from '../../releases/Release.js'
 import { optimizeGitHubUrl } from './optimizeGitHubUrl.js'
+import { formatChangeLogExcerpt } from './formatChangeLogExcerpt.js'
 
 export type ReleaseNotesLevel = 'all' | 'minor' | 'major' | 'target' | 'links' | 'summary'
 
@@ -20,13 +21,15 @@ const shouldIncludeExcerpt = (tag: string, target: string, level: ReleaseNotesLe
  * @param releases - The releases to include in order.
  * @param target - The version being installed.
  * @param level - Which versions keep their excerpts.
+ * @param excerpts - Formatted entries shared across size reduction attempts.
  * @returns The Markdown section containing the release links.
  */
 export const createReleaseNotesSection = (
   packageName: string,
   releases: readonly Release[],
   target: string,
-  level: ReleaseNotesLevel
+  level: ReleaseNotesLevel,
+  excerpts = new Map<string, string>()
 ): string => {
   if (level === 'summary') {
     const sources = new Set(releases.map(({ url, changes }) => {
@@ -45,21 +48,11 @@ export const createReleaseNotesSection = (
     const optimizedUrl = optimizeGitHubUrl(url).toString()
     const label = changes === undefined ? tag : `${tag} (CHANGELOG.md)`
     const link = `### [${label}](${optimizedUrl})`
-    if (changes === undefined || !shouldIncludeExcerpt(tag, target, level)) return link
+    if (changes === undefined || changes === '' || !shouldIncludeExcerpt(tag, target, level)) return link
 
-    // A blockquote confines even a truncated code fence to this excerpt.
-    // Escape upstream HTML so it cannot close the details or spoof PR metadata.
-    const limit = 2000
-    const text = changes.slice(0, limit)
-      .replaceAll('\r\n', '\n')
-      .replaceAll('\r', '\n')
-      .replaceAll(/<(?=[a-zA-Z/!?])/g, '&lt;')
-      .replaceAll(/(?<![\w.])@(?=[a-zA-Z0-9])/g, '@\u{200B}')
-      .replaceAll('\n', '\n> ')
-    const excerpt = text.length > limit || changes.length > limit
-      ? `${text.slice(0, limit - 1).trimEnd()}…`
-      : text
-    return `${link}\n\n> ${excerpt}`
+    const excerpt = excerpts.get(tag) ?? formatChangeLogExcerpt(changes, url)
+    excerpts.set(tag, excerpt)
+    return excerpt === '' ? link : `${link}\n\n${excerpt}`
   })
   return `## Release notes
 

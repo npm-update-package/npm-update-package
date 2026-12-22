@@ -22,3 +22,11 @@ it('ignores prose, unrecognized versions and unreleased sections', async () => {
   const entries = await parseChangeLog('See 2.0.0\n## 2.x\nUnpublished\n## [Unreleased]\nNew')
   assert.equal(entries.size, 0)
 })
+
+await it('keeps source links for known versions if reference resolution fails', async context => {
+  const { remark } = await import('remark')
+  const prototype = Object.getPrototypeOf(remark()) as typeof remark
+  context.mock.method(prototype, 'parse', () => { throw new Error('Cannot parse references') })
+  const entries = await parseChangeLog('## 2.0.0\nSee [guide]\n\n[guide]: ./migration.md')
+  assert.deepEqual([...entries], [['v2.0.0', '']])
+})
