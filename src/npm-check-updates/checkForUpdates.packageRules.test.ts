@@ -9,6 +9,8 @@ import nock from 'nock'
 import { mockNpmCheckUpdates } from '../../test/mockNpmCheckUpdates.js'
 import { groupOutdatedPackages } from '../core/groupOutdatedPackages.js'
 import type { OutdatedPackage } from '../core/OutdatedPackage.js'
+import { renderUpdateMessage } from '../core/renderUpdateMessage.js'
+import { createPullRequestMetadata } from '../github/pull-request/metadata/createPullRequestMetadata.js'
 import { cliOptions } from '../options/cliOptions.js'
 import { compilePackageGroupRules } from '../options/compilePackageGroupRules.js'
 import { createOptions } from '../options/createOptions.js'
@@ -147,6 +149,42 @@ await describe('checking and applying package rules', async () => {
     assert.deepEqual(patches.map(({ name, newVersion, typeAlignment }) => [name, newVersion.version, typeAlignment]), [
       [types, '1.1.9', { groupName: 'library updates', unchangedPackage: { name: runtime, version: '1.1.3' } }]
     ])
+  })
+
+  await it('keeps exact targets for wildcard declarations in rules and aligned pairs', async context => {
+    const original = await readFile('package.json')
+    context.after(async () => { await writeFile('package.json', original) })
+    const manifest = {
+      name: 'test-project',
+      version: '1.0.0',
+      dependencies: { example: '1.x', other: '6.3.x' },
+      devDependencies: { '@types/example': '^1.0.0' }
+    }
+    await writeFile('package.json', JSON.stringify(manifest))
+    run.mock.mockImplementation(async args => args?.registryType === 'json' ? await runNcu(args) : {})
+    runCommandMock.mock.mockImplementation(async (_command, operation, ...args) => {
+      if (operation === 'config') return 'undefined'
+      if (operation === 'info') {
+        if (args[0] === 'other') return '["6.8.0", "6.8.6"]'
+        return args[0] === 'example' ? '["2.1.3"]' : '["2.1.5"]'
+      }
+      return JSON.stringify({ version: args.at(-4)?.split('@').at(-1) })
+    })
+    const rules = compilePackageVersionRules([{ matchPackageNames: ['other'], allowedVersions: '6.8.6' }])
+    const candidates = await checkForUpdates(options, rules)
+    assert.deepEqual(candidates.map(({ name, newVersion, typeAlignment }) =>
+      [name, newVersion.version, typeAlignment?.groupName]), [
+      ['other', '6.8.6', undefined],
+      ['example', '2.1.3', 'example'],
+      ['@types/example', '2.1.5', 'example']
+    ])
+    const [candidate] = candidates
+    assert.ok(candidate)
+    assert.equal(renderUpdateMessage(candidate), 'Update dependency other to v6.8.6')
+    assert.equal(createPullRequestMetadata([candidate]).packages[0]?.newVersion, '6.8.6')
+    assert.deepEqual(await applyUpdate(candidate, options.dependencyTypes, rules[0]), [candidate])
+    const updated = await readPackageJson('package.json')
+    assert.deepEqual(updated.dependencies, { example: '1.x', other: '6.8.x' })
   })
 
   await it('checks packages independently when only the types are grouped or the groups differ', async context => {

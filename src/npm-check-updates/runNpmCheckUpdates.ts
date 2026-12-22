@@ -11,13 +11,15 @@ import { toOutdatedPackages } from './toOutdatedPackages.js'
  * @param pkg - The project manifest before the update.
  * @param dependencyTypes - The dependency sections to inspect, in lookup order.
  * @param options - The npm-check-updates options, including whether to rewrite the manifest.
+ * @param targets - Exact versions selected before npm-check-updates formats the manifest ranges.
  * @returns The detected or applied updates.
  * @throws The result is not a dependency-to-version map or cannot be mapped to update candidates.
  */
 export const runNpmCheckUpdates = async (
   pkg: PackageMetadata,
   dependencyTypes: readonly DependencyType[],
-  options: RunOptions
+  options: RunOptions,
+  targets?: ReadonlyMap<string, string>
 ): Promise<OutdatedPackage[]> => {
   logger.trace(`pkg=${JSON.stringify(pkg)}`)
 
@@ -29,5 +31,11 @@ export const runNpmCheckUpdates = async (
     throw new Error(`npm-check-updates has outputted unexpected result. result=${JSON.stringify(result)}`)
   }
 
-  return toOutdatedPackages(pkg, dependencyTypes, result)
+  // Keep only changes reported by npm-check-updates, but do not infer a release from a range like 7.8.x.
+  const updates = targets === undefined
+    ? result
+    : Object.fromEntries(
+      Object.entries(result).map(([name, range]) => [name, targets.get(name) ?? range])
+    )
+  return toOutdatedPackages(pkg, dependencyTypes, updates)
 }
