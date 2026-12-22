@@ -32,7 +32,7 @@ flowchart TD
     remote --> valid{"Valid repository URL?"}
     valid -->|No| abort(["Exit with an error"])
     valid -->|Yes| state["Fetch repository, branches, and pull requests"]
-    state --> setup["Ensure the update label exists, select a package manager, and configure Git"]
+    state --> setup["Ensure the update label exists and select a package manager"]
     setup --> nextPackage{"Another package to process?"}
     nextPackage -->|No| results["Report created, skipped, and failed updates"]
     results --> finish
@@ -46,7 +46,7 @@ flowchart TD
     update --> updated{"Update succeeded?"}
     updated -->|No| failed["Record the failed update"]
     failed --> cleanup["Restore the files, switch back, and remove the local branch"]
-    updated -->|Yes| push["Commit and push the changes"]
+    updated -->|Yes| push["Apply identity overrides only to the commit and push the changes"]
     push --> pr["Create the pull request"]
     pr --> replace{"Replace strategy?"}
     replace -->|Yes| close["Close older pull requests"]

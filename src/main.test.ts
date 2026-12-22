@@ -142,7 +142,7 @@ await describe('main', async () => {
     assert.equal(fetchRepository.mock.callCount(), 0)
   })
 
-  await it('configures Git, processes updates, and reports created, skipped, failed, and ignored packages', async ({ mock }) => {
+  await it('uses the configured commit identity, processes updates, and reports created, skipped, failed, and ignored packages', async ({ mock }) => {
     const created = { ...examplePackage, name: 'created-package' }
     const skipped = { ...examplePackage, name: 'skipped-package' }
     const failed = { ...examplePackage, name: 'failed-package' }
@@ -211,11 +211,7 @@ await describe('main', async () => {
     assert.deepEqual(fetchBranches.mock.calls.map(call => call.arguments), [[repository]])
     assert.deepEqual(fetchPullRequests.mock.calls.map(call => call.arguments), [[repository]])
     const commands = runCommandMock.mock.calls.map(call => call.arguments)
-    assert.deepEqual(commands.filter(([command]) => command === 'git').slice(0, 3), [
-      ['git', 'remote', 'get-url', '--push', 'origin'],
-      ['git', 'config', 'user.name', options.gitUserName],
-      ['git', 'config', 'user.email', options.gitUserEmail]
-    ])
+    assert.deepEqual(commands.find(([command]) => command === 'git'), ['git', 'remote', 'get-url', '--push', 'origin'])
     const createdBranch = `npm-update-package/${created.name}-2.0.0`
     assert.deepEqual(commands.filter(([command]) => command === 'npm'), [
       ['npm', 'config', 'get', 'min-release-age'],
@@ -229,8 +225,9 @@ await describe('main', async () => {
     assert.equal(createPullRequest.mock.callCount(), 1)
     const request = createPullRequest.mock.calls[0]?.arguments[0]
     assert.ok(request)
-    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'commit'), [
-      ['git', 'commit', '--message', request.title]
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'config'), [])
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === '-c'), [
+      ['git', '-c', 'user.name=example-bot', '-c', 'user.email=bot@example.com', 'commit', '--message', request.title]
     ])
     const { body, ...attributes } = request
     assert.deepEqual(attributes, {
@@ -351,8 +348,9 @@ Created: 2, Skipped: 0, Failed: 0`])
       assert.ok(request.body.includes(`## ${name}`))
     }
     const commands = runCommandMock.mock.calls.map(({ arguments: args }) => args)
-    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'commit'), [
-      ['git', 'commit', '--message', request.title]
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === 'config'), [])
+    assert.deepEqual(commands.filter(([command, verb]) => command === 'git' && verb === '-c'), [
+      ['git', '-c', 'user.name=example-bot', '-c', 'user.email=bot@example.com', 'commit', '--message', request.title]
     ])
     assert.equal(commands.filter(([command, verb]) => command === 'git' && verb === 'push').length, 1)
 

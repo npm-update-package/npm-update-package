@@ -32,7 +32,7 @@ flowchart TD
     remote --> valid{"リポジトリの URL は有効か"}
     valid -->|いいえ| abort(["エラーで終了"])
     valid -->|はい| state["リポジトリ、ブランチ、プルリクエストを取得する"]
-    state --> setup["更新用ラベルを用意し、パッケージマネージャーを選択して Git を設定する"]
+    state --> setup["更新用ラベルを用意し、パッケージマネージャーを選択する"]
     setup --> nextPackage{"処理するパッケージが残っているか"}
     nextPackage -->|いいえ| results["作成・スキップ・失敗の結果を表示する"]
     results --> finish
@@ -46,7 +46,7 @@ flowchart TD
     update --> updated{"更新に成功したか"}
     updated -->|いいえ| failed["更新失敗として記録する"]
     failed --> cleanup["ファイルを復元し、元のブランチへ戻って一時ブランチを削除する"]
-    updated -->|はい| push["変更をコミットしてプッシュする"]
+    updated -->|はい| push["指定された名義をコミット時だけ適用し、変更をプッシュする"]
     push --> pr["プルリクエストを作成する"]
     pr --> replace{"replace 戦略か"}
     replace -->|はい| close["古いプルリクエストを閉じる"]
