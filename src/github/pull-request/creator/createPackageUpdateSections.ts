@@ -34,10 +34,11 @@ export const createPackageUpdateSections = async (
     })
   }
 
+  const excerpts = new Map<string, string>()
   return (level, shouldIncludeDiffs) => {
     const sections = shouldIncludeDiffs ? [diffs] : []
     if (releases.length > 0) {
-      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, outdatedPackage.newVersion.version, level))
+      sections.push(createReleaseNotesSection(outdatedPackage.name, releases, outdatedPackage.newVersion.version, level, excerpts))
     }
     return sections
   }
