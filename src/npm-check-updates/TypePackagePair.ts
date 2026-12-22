@@ -2,5 +2,5 @@
 export interface TypePackagePair {
   runtime: string
   types: string
-  groupName: string | undefined
+  groupName: string
 }

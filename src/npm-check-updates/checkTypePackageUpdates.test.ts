@@ -91,12 +91,11 @@ await it('keeps the locked runtime version when only an older compatible type up
   }])
 })
 
-await it('skips conflicting groups, missing declarations, and pairs with no usable updates', async () => {
+await it('skips missing declarations and pairs with no usable updates', async () => {
   readLockfile.mock.mockImplementation(async () => ({}))
   getVersions.mock.mockImplementation(async () => [])
   checkTargets.mock.resetCalls()
 
-  assert.deepEqual(await checkTypePackageUpdates([{ ...pair, groupName: undefined }], parameters), [])
   assert.deepEqual(await checkTypePackageUpdates([pair], { ...parameters, pkg: { ...parameters.pkg, dependencies: {} } }), [])
   assert.deepEqual(await checkTypePackageUpdates([pair], { ...parameters, pkg: { ...parameters.pkg, devDependencies: {} } }), [])
   assert.deepEqual(await checkTypePackageUpdates([pair], parameters), [])

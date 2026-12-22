@@ -249,7 +249,9 @@ Keep the major and minor versions of directly declared npm dependencies and thei
 
 The updater selects the newest major and minor that both packages can use and picks patch versions independently. It waits for a matching release before proposing an update to a new minor series. If the pair can stay aligned by updating only one package, the pull request changes only that package. The existing version constraints and release eligibility checks still apply.
 
-Paired updates use the runtime package name as their pull request group by default. A `groupName` set for either package overrides that name. If both packages have different explicit group names, the updater skips the pair and logs the conflict.
+The updater aligns a pair only when both packages have the same `groupName` or neither has one. If neither has one, the runtime package name is the default group name.
+
+If only one package has a group or the names differ, the updater logs the reason and checks each package independently, even when `alignTypes` is explicitly enabled. For example, grouping `@types/*` under `types` leaves `express` outside that group. To keep `express` and `@types/express` aligned, assign both to the same group.
 
 **Version range for `@types/node`**
 
@@ -807,7 +809,7 @@ Set `allowedVersions` to `null` to clear an earlier constraint. Omitting it keep
 
 #### `packageRules.groupName`
 
-Set `groupName` to `null` to clear an earlier group for matching packages. Omitting it keeps the previous setting. Automatic grouping by `alignTypes` still applies.
+Set `groupName` to `null` to clear an earlier group for matching packages. Omitting it keeps the previous setting. Automatic grouping by [`alignTypes`](#aligntypes) applies when neither package has a group after all rules are applied.
 
 Leading and trailing whitespace is removed from group names. Names containing only whitespace are invalid.
 

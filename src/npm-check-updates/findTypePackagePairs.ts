@@ -1,3 +1,4 @@
+import { logger } from '../logger/logger.js'
 import { compileBooleanPackageRules } from '../options/compileBooleanPackageRules.js'
 import { compilePackageGroupRules } from '../options/compilePackageGroupRules.js'
 import type { PackageRuleConfig } from '../options/PackageRules.js'
@@ -9,13 +10,29 @@ import { getMinimumVersion } from './getMinimumVersion.js'
 import type { TypePackagePair } from './TypePackagePair.js'
 
 /**
+ * Chooses a group name that cannot absorb packages from an explicit group.
+ * @param runtime - The runtime package name.
+ * @param reservedGroups - Group names from the configured rules.
+ * @returns An unused group name for the pair.
+ */
+const inferGroupName = (runtime: string, reservedGroups: ReadonlySet<string | undefined>): string => {
+  let name = runtime
+  let suffix = 1
+  while (reservedGroups.has(name)) {
+    name = `${runtime} types ${suffix}`
+    suffix++
+  }
+  return name
+}
+
+/**
  * Finds unambiguous runtime and DefinitelyTyped pairs among selected dependencies.
  * @param pkg - The project manifest.
  * @param dependencyTypes - Dependency sections selected for updates.
  * @param isExcluded - Checks whether to skip a package before registry lookup.
  * @param rules - Package rules in configuration order.
  * @param shouldAlignByDefault - The default alignment setting for pairs without an override.
- * @returns Selected pairs with their group names, or an undefined group for conflicting explicit rules.
+ * @returns Pairs eligible for alignment with their shared group names.
  */
 export const findTypePackagePairs = (
   pkg: PackageMetadata,
@@ -32,7 +49,7 @@ export const findTypePackagePairs = (
   const shouldAlign = compileBooleanPackageRules(rules, rule => rule.alignTypes, shouldAlignByDefault)
   const grouper = compilePackageGroupRules(rules)
   const reservedGroups = new Set(grouper.map(({ groupName }) => groupName))
-  const pairs = new Map<string, TypePackagePair[]>()
+  const runtimeByTypes = new Map<string, string | undefined>()
 
   for (const runtime of applicable) {
     // @types/node follows the project's Node.js version, even when the npm package node is installed.
@@ -45,24 +62,23 @@ export const findTypePackagePairs = (
       continue
     }
 
-    const runtimeGroup = grouper.findLast(({ matchesName }) => matchesName(runtime))?.groupName
-    const typeGroup = grouper.findLast(({ matchesName }) => matchesName(types))?.groupName
-    const hasConflictingGroups = runtimeGroup !== undefined && typeGroup !== undefined && runtimeGroup !== typeGroup
-    let inferredGroup = runtime
-    let suffix = 1
-    while (reservedGroups.has(inferredGroup)) {
-      inferredGroup = `${runtime} types ${suffix}`
-      suffix++
-    }
-    const groupName = hasConflictingGroups ? undefined : (runtimeGroup ?? typeGroup ?? inferredGroup)
-    const candidates = pairs.get(types) ?? []
-    candidates.push({ runtime, types, groupName })
-    pairs.set(types, candidates)
+    // Multiple runtime names can map to the same @types package. Leave ambiguous pairs unaligned.
+    runtimeByTypes.set(types, runtimeByTypes.has(types) ? undefined : runtime)
   }
 
-  return pairs.values()
-    .filter(candidates => candidates.length === 1)
-    .toArray()
-    .flat()
-    .filter(({ runtime, types }) => shouldAlign(runtime, types))
+  const aligned: TypePackagePair[] = []
+  for (const [types, runtime] of runtimeByTypes) {
+    if (runtime === undefined || !shouldAlign(runtime, types)) {
+      continue
+    }
+    const runtimeGroup = grouper.findLast(({ matchesName }) => matchesName(runtime))?.groupName
+    const typeGroup = grouper.findLast(({ matchesName }) => matchesName(types))?.groupName
+    if (runtimeGroup !== typeGroup) {
+      logger.info(`Checking ${runtime} and ${types} independently because their groupName settings differ.`)
+      continue
+    }
+    const groupName = runtimeGroup ?? inferGroupName(runtime, reservedGroups)
+    aligned.push({ runtime, types, groupName })
+  }
+  return aligned
 }

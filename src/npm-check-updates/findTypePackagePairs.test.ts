@@ -1,6 +1,7 @@
 import stubFalse from 'lodash/stubFalse.js'
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
+import { logger } from '../logger/logger.js'
 import { DependencyType } from '../package-json/DependencyType.js'
 import { findTypePackagePairs } from './findTypePackagePairs.js'
 
@@ -45,5 +46,20 @@ it('keeps automatic type pairing after clearing explicit groups', () => {
   assert.deepEqual(findTypePackagePairs(pkg, sections, stubFalse, rules, true), [
     { runtime: 'foo', types: '@types/foo', groupName: 'foo' },
     { runtime: 'bar', types: '@types/bar', groupName: 'Shared' }
+  ])
+})
+
+it('logs only the pair whose groups differ after a rule clears one group', context => {
+  const info = context.mock.method(logger, 'info')
+  const rules = [
+    { matchPackageNames: ['*'], groupName: 'Shared' },
+    // eslint-disable-next-line unicorn/no-null -- Explicit null clears an earlier group.
+    { matchPackageNames: ['foo'], groupName: null }
+  ]
+  assert.deepEqual(findTypePackagePairs(pkg, sections, stubFalse, rules, true), [
+    { runtime: 'bar', types: '@types/bar', groupName: 'Shared' }
+  ])
+  assert.deepEqual(info.mock.calls.map(call => call.arguments), [
+    ['Checking foo and @types/foo independently because their groupName settings differ.']
   ])
 })
