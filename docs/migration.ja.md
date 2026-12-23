@@ -165,8 +165,8 @@ Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--f
 
 ## v0 から v1 への移行
 
-v1 の起点は npm で入手できる最初の v1 である [v1.0.1](https://github.com/npm-update-package/npm-update-package/releases/tag/v1.0.1) とします。CLI コマンドと Node.js の要件（`>=14`）は v0.59.0 と同じです。
+v1 の起点は npm で入手できる最初の v1 である v1.0.1 とします。CLI コマンドと Node.js の要件（`>=14`）は v0.59.0 と同じです。
 
 `dist/src/bin.js` を直接呼び出すスクリプトは `npm-update-package` コマンドに切り替えてください。エントリーポイントが `dist/src/bin/npm-update-package.js` に移動しました。
 
-[v0.59.0 と v1.0.1 の差分](https://github.com/npm-update-package/npm-update-package/compare/v0.59.0...v1.0.1)
+[v1.0.1 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v1.0.1)

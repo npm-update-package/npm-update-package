@@ -165,8 +165,8 @@ Upgrade local and CI environments from Node.js 14 to Node.js 16 or later. No CLI
 
 ## Migrating from v0 to v1
 
-Use [v1.0.1](https://github.com/npm-update-package/npm-update-package/releases/tag/v1.0.1) as the starting point for v1. It is the earliest v1 release available on npm. The CLI command and Node.js requirement (`>=14`) are unchanged from v0.59.0.
+Use v1.0.1 as the starting point for v1. It is the earliest v1 release available on npm. The CLI command and Node.js requirement (`>=14`) are unchanged from v0.59.0.
 
 If a script calls `dist/src/bin.js` directly, switch to the `npm-update-package` command. The entry point moved to `dist/src/bin/npm-update-package.js`.
 
-[Compare v0.59.0 and v1.0.1](https://github.com/npm-update-package/npm-update-package/compare/v0.59.0...v1.0.1)
+[Release notes for v1.0.1](https://github.com/npm-update-package/npm-update-package/releases/tag/v1.0.1)
