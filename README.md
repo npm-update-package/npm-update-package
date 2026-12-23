@@ -19,7 +19,7 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-- [🧭 Migration guide](#-migration-guide)
+- [🚚 Migration guide](#-migration-guide)
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
@@ -62,7 +62,7 @@
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
-## 🧭 Migration guide
+## 🚚 Migration guide
 
 See the [migration guide](MIGRATION.md) for each major version’s requirements and configuration changes.
 
