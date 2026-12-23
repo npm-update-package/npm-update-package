@@ -1,6 +1,6 @@
 {
   "name": "npm-update-package",
-  "version": "7.2.0",
+  "version": "8.0.0",
   "description": "🔄 CLI tool for creating pull requests to update npm packages",
   "type": "module",
   "packageManager": "npm@11.17.0",
