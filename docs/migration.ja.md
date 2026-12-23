@@ -119,11 +119,11 @@ CLI の実行には Node.js 22.x、24.x、26.x のいずれかを使います。
 
 ## v5 から v6 への移行
 
-CLI が対応するパッケージマネージャーは npm のみになりました。`npm` を指定していた場合も `--package-manager` とその値を削除してください。読み書きできる `package-lock.json` があるディレクトリで実行します。
+CLI が対応するパッケージマネージャーは npm のみになりました。`npm` を指定していた場合も、スクリプトや CI ワークフローから `--package-manager` とその値を削除してください。読み書きできる `package-lock.json` があるディレクトリで実行します。
 
 Yarn を使っていた場合は、先にプロジェクトと CI を npm に移行してください。`npm install --package-lock-only` でロックファイルを生成し、内容を確認してコミットしたら、`npm ci` とテストで動作を確認します。Yarn のロックファイルだけでは実行できません。Yarn を使い続ける必要がある場合は v5 を使用してください。
 
-更新対象を限定している場合は `--dependency-types` を確認してください。v6 では更新の確認時と書き込み時の両方に指定が適用されます。
+更新対象を限定している場合は `--dependency-types` を確認してください。v6 では、更新の確認時と `package.json` への書き込み時の両方に指定が適用されます。
 
 [v6.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v6.0.0)
 
@@ -139,7 +139,7 @@ CLI オプションの変更は不要です。Node.js の要件は引き続き `
 
 ## v3 から v4 への移行
 
-Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--fetch-interval` に変更し、ミリ秒単位の値は引き継ぎます。たとえば `--fetch-sleep-time 2000` は `--fetch-interval 2000` になります。v8 に直接移行する場合は引数とその値を削除してください。
+ローカルと CI で CLI を実行するには Node.js 20 以上が必要です。スクリプトや CI ワークフローの `--fetch-sleep-time` を `--fetch-interval` に変更し、ミリ秒単位の値は引き継ぎます。たとえば `--fetch-sleep-time 2000` は `--fetch-interval 2000` になります。v8 に直接移行する場合は引数とその値を削除してください。
 
 パッケージが ES モジュールに移行しました。内部の JavaScript ファイルを直接呼び出している場合は、`npm-update-package` コマンドに切り替えてください。
 
@@ -149,7 +149,7 @@ Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--f
 
 ## v2 から v3 への移行
 
-ローカルと CI の Node.js を 16 から 18 以上に更新してください。CLI 引数の変更は不要です。
+ローカルと CI で CLI を実行するには Node.js 18 以上が必要です。CLI 引数の変更は不要です。
 
 [v3.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v3.0.0)
 
@@ -157,7 +157,7 @@ Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--f
 
 ## v1 から v2 への移行
 
-ローカルと CI の Node.js を 14 から 16 以上に更新してください。CLI 引数の変更は不要です。
+ローカルと CI で CLI を実行するには Node.js 16 以上が必要です。CLI 引数の変更は不要です。
 
 [v2.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v2.0.0)
 
@@ -165,7 +165,7 @@ Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--f
 
 ## v0 から v1 への移行
 
-v1 の起点は npm で入手できる最初の v1 である v1.0.1 とします。CLI コマンドと Node.js の要件（`>=14`）は v0.59.0 と同じです。
+v1.0.0 は npm での公開が取り消されたため、npm からインストールできる最初の v1 は v1.0.1 です。CLI コマンドと Node.js の要件（`>=14`）は v0.59.0 と同じです。
 
 `dist/src/bin.js` を直接呼び出すスクリプトは `npm-update-package` コマンドに切り替えてください。エントリーポイントが `dist/src/bin/npm-update-package.js` に移動しました。
 

@@ -119,11 +119,11 @@ Use Node.js 22.x, 24.x or 26.x to run the CLI. If your workflow still runs on No
 
 ## Migrating from v5 to v6
 
-The CLI now uses npm exclusively. Remove `--package-manager` and its value, even if you specified `npm`. Run the CLI in a directory with a readable, writable `package-lock.json`.
+The CLI now uses npm exclusively. Remove `--package-manager` and its value from scripts and CI workflows, even if you specified `npm`. Run the CLI in a directory with a readable, writable `package-lock.json`.
 
 If you used Yarn, switch the project and CI to npm before upgrading. Generate a lockfile with `npm install --package-lock-only`, review and commit it, then verify the project with `npm ci` and your tests. A Yarn lockfile alone is insufficient. If the project must stay on Yarn, stay on v5.
 
-Review `--dependency-types` if you limit updates to certain sections. v6 applies that selection when writing updates as well as when checking for them.
+Review `--dependency-types` if you limit updates to certain sections. v6 applies that selection both when checking for updates and when writing them to `package.json`.
 
 [Release notes for v6.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v6.0.0)
 
@@ -139,7 +139,7 @@ No CLI option changes are required. The package still declares Node.js `>=20`, b
 
 ## Migrating from v3 to v4
 
-Upgrade to Node.js 20 or later. Rename `--fetch-sleep-time` to `--fetch-interval` and keep the value in milliseconds. For example, `--fetch-sleep-time 2000` becomes `--fetch-interval 2000`. If upgrading directly to v8, remove the flag and its value.
+Use Node.js 20 or later to run the CLI locally and in CI. In scripts and CI workflows, replace `--fetch-sleep-time` with `--fetch-interval` and keep the value in milliseconds. For example, `--fetch-sleep-time 2000` becomes `--fetch-interval 2000`. If upgrading directly to v8, remove the flag and its value.
 
 The package moved to ES modules. Invoke the `npm-update-package` command instead of relying on internal JavaScript file paths.
 
@@ -149,7 +149,7 @@ The package moved to ES modules. Invoke the `npm-update-package` command instead
 
 ## Migrating from v2 to v3
 
-Upgrade local and CI environments from Node.js 16 to Node.js 18 or later. No CLI argument changes are required.
+Use Node.js 18 or later to run the CLI locally and in CI. No CLI argument changes are required.
 
 [Release notes for v3.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v3.0.0)
 
@@ -157,7 +157,7 @@ Upgrade local and CI environments from Node.js 16 to Node.js 18 or later. No CLI
 
 ## Migrating from v1 to v2
 
-Upgrade local and CI environments from Node.js 14 to Node.js 16 or later. No CLI argument changes are required.
+Use Node.js 16 or later to run the CLI locally and in CI. No CLI argument changes are required.
 
 [Release notes for v2.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v2.0.0)
 
@@ -165,7 +165,7 @@ Upgrade local and CI environments from Node.js 14 to Node.js 16 or later. No CLI
 
 ## Migrating from v0 to v1
 
-Use v1.0.1 as the starting point for v1. It is the earliest v1 release available on npm. The CLI command and Node.js requirement (`>=14`) are unchanged from v0.59.0.
+v1.0.0 was unpublished from npm, so v1.0.1 is the earliest v1 release you can install from npm. The CLI command and Node.js requirement (`>=14`) are unchanged from v0.59.0.
 
 If a script calls `dist/src/bin.js` directly, switch to the `npm-update-package` command. The entry point moved to `dist/src/bin/npm-update-package.js`.
 
