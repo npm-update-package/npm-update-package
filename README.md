@@ -14,13 +14,12 @@
 
 🔄 CLI tool for creating pull requests to update npm packages
 
-Upgrading to a new major version? See the [migration guide](MIGRATION.md) for the changes you need to make.
-
 ## 🔖 Table of Contents
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [🧭 Migration guide](#-migration-guide)
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
@@ -62,6 +61,12 @@ Upgrading to a new major version? See the [migration guide](MIGRATION.md) for th
 - [🧑‍💻 Contributing](#-contributing)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## 🧭 Migration guide
+
+See the [migration guide](MIGRATION.md) for each major version’s requirements and configuration changes.
+
+[Upgrading from v7 to v8](MIGRATION.md#v8) includes examples of how to update your configuration file and CLI arguments.
 
 ## ✅ Requirements
 

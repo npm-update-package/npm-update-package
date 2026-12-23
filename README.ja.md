@@ -14,13 +14,12 @@
 
 🔄 npm パッケージを更新するプルリクエストを作成する CLI ツールです。
 
-メジャーバージョンを更新する際は、[移行ガイド](MIGRATION.ja.md)で必要な変更を確認してください。
-
 ## 🔖 目次
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [🧭 移行ガイド](#-%E7%A7%BB%E8%A1%8C%E3%82%AC%E3%82%A4%E3%83%89)
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
@@ -62,6 +61,12 @@
 - [🧑‍💻 コントリビューション](#-%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## 🧭 移行ガイド
+
+[移行ガイド](MIGRATION.ja.md)では、メジャーバージョンごとに動作要件や設定の変更点をまとめています。
+
+[v7 から v8 への移行](MIGRATION.ja.md#v8)では、設定ファイルと CLI 引数の変更例も紹介しています。
 
 ## ✅ 動作要件
 
