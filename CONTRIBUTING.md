@@ -67,7 +67,7 @@ Ordinary updates, version constraints and type alignment share the [same exclusi
 
 ## Releasing a new version
 
-For a major release, update the [English](docs/migration.md) and [Japanese](docs/migration.ja.md) migration guides in one pull request and merge it into `master` before opening the release pull request. Update both tables of contents and put the newest migration first. Use the same anchor in both languages (for example, `<a name="v8"></a>`). Cover runtime requirements, changes to configuration, CLI arguments and defaults, and include before and after examples.
+For a major release, update the [English](docs/migration.md) and [Japanese](docs/migration.ja.md) migration guides in one pull request and merge it into `master` before opening the release pull request. Put the newest migration first. Use the same anchor in both languages (for example, `<a name="v8"></a>`). Cover runtime requirements, changes to configuration, CLI arguments and defaults, and include before and after examples.
 
 ### Prepare the release pull request
 

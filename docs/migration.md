@@ -4,8 +4,6 @@
 
 If you skip major versions, read the relevant sections from your current version forward. Use the Node.js requirements of your destination version. You can apply the changes together without installing each intermediate release.
 
-[v7 to v8](#v8) · [v6 to v7](#v7) · [v5 to v6](#v6) · [v4 to v5](#v5) · [v3 to v4](#v4) · [v2 to v3](#v3) · [v1 to v2](#v2) · [v0 to v1](#v1)
-
 <a name="v8"></a>
 
 ## Migrating from v7 to v8
