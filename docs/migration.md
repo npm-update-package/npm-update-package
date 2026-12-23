@@ -55,13 +55,30 @@ Use the same new values with `--outdated-pr-strategy`. If you relied on the defa
 - **Dependency sections.** Remove `bundledDependencies` from `dependencyTypes` or `--dependency-types`. Select at least one of `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies`. Omitting the option selects all four. If you used `[]` in v7, explicitly select `dependencies`, `devDependencies` and `optionalDependencies` to keep the previous fallback. This change concerns the updater setting. Leave your package’s bundling metadata intact.
 - **Package rules.** Use `*` or `**` only as the sole entry in `matchPackageNames`. To match everything except TypeScript, change `["**", "!typescript"]` to `["!typescript"]`. Leading and trailing whitespace is stripped from `groupName`. Rename groups that previously differed only by surrounding spaces.
 
+### Make exceptions to package rules
+
+A later rule can make an exception to a broader rule. For example, after disabling updates for `@types/*` with `enabled: false`, set `enabled: true` for `@types/node` to allow just that package. Rules cannot re-enable a package listed in `ignoreDeps`.
+
+Omitting `groupName` or `allowedVersions` preserves its earlier value. Set either field to `null` to clear it. This example groups `@example/*` under SDK and limits updates to v2, then exempts `@example/cli` from both settings.
+
+```json
+{
+  "packageRules": [
+    { "matchPackageNames": ["@example/*"], "groupName": "SDK", "allowedVersions": "^2" },
+    { "matchPackageNames": ["@example/cli"], "groupName": null, "allowedVersions": null }
+  ]
+}
+```
+
 ### Decide whether to align type definitions
 
-[`alignTypes`](../README.md#aligntypes) defaults to `true`. A runtime dependency and its `@types` package now target a common major and minor version. Their patches can differ. Updates can wait for a matching release. Both packages must use SemVer declarations, be selected for updates and either share a group or have no explicit group.
+[`alignTypes`](../README.md#aligntypes) defaults to `true`. A runtime dependency and its `@types` package now target a common major and minor version. Their patches can differ. Updates can wait for a matching release. Both packages must use SemVer declarations, be selected for updates and either share a group or have no explicit group. If neither has a group, the updater groups them under the runtime package name. If updating one package is enough to align the pair, the PR changes only that package.
 
-For `@types/node`, the default source is the lowest Node.js version allowed by the project’s `engines.node`. For example, `>=22` selects 22.0.x. If the field is absent, ordinary updates continue. A range without a lower bound such as `*` triggers a warning and skips only `@types/node`. A matching explicit `allowedVersions` constraint takes precedence. See [`nodeVersionSource`](../README.md#nodeversionsource) to use a different source.
+For `@types/node`, the default source is the lowest Node.js version allowed by the project’s `engines.node`. For example, `>=22` selects 22.0.x. If the field is absent, ordinary updates continue. A range without a lower bound such as `*` triggers a warning and skips only `@types/node`. A matching explicit `allowedVersions` constraint takes precedence.
 
-To keep v7’s independent version selection, set `"alignTypes": false` or pass `--align-types false`. To opt out for a single pair, set `alignTypes: false` in a rule matching either package.
+[`nodeVersionSource`](../README.md#nodeversionsource) accepts `engines` (default), `volta`, `nvmrc` and `node-version`. For example, with `--node-version-source nvmrc`, a `.nvmrc` containing `22` selects 22.x, while `22.12.0` selects 22.12.x. Clearing an earlier constraint with `allowedVersions: null` restores the selected source when alignment is enabled.
+
+To keep v7’s independent version selection, set `"alignTypes": false` or pass `--align-types false`. To opt out for a single pair, set `alignTypes: false` in a rule matching either package. You can also disable alignment globally and enable it for selected pairs with `alignTypes: true`. The last rule that sets `alignTypes` and matches either name controls the pair.
 
 ### Example migration
 
@@ -107,19 +124,27 @@ npx npm-update-package@8 \
   --align-types false
 ```
 
+### Check which versions the updater selects
+
+- If the latest release is too recent for npm’s `min-release-age`, the updater selects the highest eligible update. With `min-release-age=7` and 1.0.0 installed, it can skip 1.1.0 published yesterday and select 1.0.1 published 15 days ago.
+- When a version constraint or type alignment selects a release, the PR reports the exact target while `package.json` keeps its wildcard format. For example, updating 6.3.x to 6.8.6 writes `6.8.x` to `package.json`.
+
 ### Review automation before the first run
 
-- Check open PRs. Tracking uses the generated branch name in the same repository and the metadata in the PR body. Removing a label no longer stops tracking. Review any PRs you retargeted to other base branches before using `replace`.
+- If you parse PR titles or commit messages, expect only the target major for a single major update, as in `Update dependency react to v19`. Grouped updates use the group name and can omit the version when targets differ.
+- Check open PRs. Tracking uses the generated branch name in the same repository and the metadata in the PR body. Removing a label no longer stops tracking. If automation edits PR descriptions, preserve the metadata below the GitHub Important alert. Review any PRs you retargeted to other base branches before using `replace`.
 - If automation reads custom notes or links from PR bodies, handle missing sections. The updater can shorten [descriptions over 50,000 characters](../README.md#fetchchangelogs) while preserving tracking metadata.
 - Update scripts that parse the final log summary. Results now appear in a table with one row per package, including members of a group.
 - Configure Git identity separately for later workflow steps. `gitUserName` and `gitUserEmail` now apply only to the updater’s commits.
-- Check warnings if labels, assignees or reviewers are missing. Failures in these steps no longer stop subsequent updates. Duplicate logins are removed before sampling.
+- Check warnings if labels, assignees or reviewers are missing. Failures in these steps no longer stop subsequent updates. Later runs do not retry these steps on existing PRs, so apply missing changes manually if needed. Duplicate logins are removed before sampling.
 
 <a name="v7"></a>
 
 ## Migrating from v6 to v7
 
 Use Node.js 22.x, 24.x or 26.x to run the CLI. If your workflow still runs on Node.js 20, upgrade the runner or pin `npm-update-package` to `6.1.1` until you can upgrade. For a direct move to v8, check the [v8 minimum versions](#v8).
+
+v7 uses `semver.diff` to classify updates. The CLI skips updates that do not classify as `major`, `minor` or `patch`.
 
 [Release notes for v7.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v7.0.0)
 
@@ -139,7 +164,7 @@ Review `--dependency-types` if you limit updates to certain sections. v6 applies
 
 ## Migrating from v4 to v5
 
-No CLI option changes are required. The package still declares Node.js `>=20`, but CI now tests Node.js 22, 24 and 26. Prefer a tested version. Changes to installation scripts and publishing apply to contributors working from the source repository.
+No CLI option changes are required. The package still declares Node.js `>=20`, but CI now tests Node.js 22, 24 and 26. Prefer a tested version. Changes to installation scripts and publishing apply to contributors working from the source repository. v5 collected the instructions in [CONTRIBUTING](https://github.com/npm-update-package/npm-update-package/blob/v5.0.0/CONTRIBUTING.md) and added a [Japanese README](https://github.com/npm-update-package/npm-update-package/blob/v5.0.0/README.ja.md).
 
 [Release notes for v5.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v5.0.0)
 
@@ -147,7 +172,7 @@ No CLI option changes are required. The package still declares Node.js `>=20`, b
 
 ## Migrating from v3 to v4
 
-Use Node.js 20 or later to run the CLI locally and in CI. In scripts and CI workflows, replace `--fetch-sleep-time` with `--fetch-interval` and keep the value in milliseconds. For example, `--fetch-sleep-time 2000` becomes `--fetch-interval 2000`. If upgrading directly to v8, remove the flag and its value.
+Use Node.js 20 or later to run the CLI locally and in CI. v4 added Node.js 22 to the CI test matrix. In scripts and CI workflows, replace `--fetch-sleep-time` with `--fetch-interval` and keep the value in milliseconds. For example, `--fetch-sleep-time 2000` becomes `--fetch-interval 2000`. If upgrading directly to v8, remove the flag and its value.
 
 The package moved to ES modules. Invoke the `npm-update-package` command instead of relying on internal JavaScript file paths.
 
@@ -165,7 +190,7 @@ Use Node.js 18 or later to run the CLI locally and in CI. No CLI argument change
 
 ## Migrating from v1 to v2
 
-Use Node.js 16 or later to run the CLI locally and in CI. No CLI argument changes are required.
+Use Node.js 16 or later to run the CLI locally and in CI. v2 added Node.js 20 to the CI test matrix. No CLI argument changes are required.
 
 [Release notes for v2.0.0](https://github.com/npm-update-package/npm-update-package/releases/tag/v2.0.0)
 
