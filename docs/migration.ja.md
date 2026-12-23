@@ -30,7 +30,8 @@ npm-update-package を実行する環境で `node --version` を確認してく�
 
 | 設定 | CLI 引数 | v8 の動作 |
 | --- | --- | --- |
-| `prTitle`、`commitMessage` | `--pr-title`、`--commit-message` | PR タイトルとコミットメッセージを自動生成します。`chore(deps):` など特定の接頭辞を前提とするチェックを見直してください。 |
+| `prTitle` | `--pr-title` | PR タイトルを自動生成します。タイトルに特定の接頭辞を要求する場合は、チェックを見直してください。 |
+| `commitMessage` | `--commit-message` | コミットメッセージを自動生成します。`chore(deps):` など特定の接頭辞を要求する場合は、チェックを見直してください。 |
 | `fetchInterval` | `--fetch-interval` | 同じパッケージのリリースを確認する間隔は 1 秒に固定されます。 |
 | `prBodyGithubHost` | `--pr-body-github-host` | GitHub の比較ページとリリースへのリンクに `redirect.github.com` を使います。 |
 

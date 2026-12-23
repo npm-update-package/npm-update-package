@@ -30,7 +30,8 @@ Remove the following settings and their CLI arguments, including any values.
 
 | Setting | CLI flag | Behavior in v8 |
 | --- | --- | --- |
-| `prTitle`, `commitMessage` | `--pr-title`, `--commit-message` | Titles and commit messages are generated automatically. Review checks that expect a specific prefix such as `chore(deps):`. |
+| `prTitle` | `--pr-title` | PR titles are generated automatically. Review any PR title checks that require a specific prefix. |
+| `commitMessage` | `--commit-message` | Commit messages are generated automatically. Review any commit message checks that require a prefix such as `chore(deps):`. |
 | `fetchInterval` | `--fetch-interval` | The delay between release checks for a package is fixed at one second. |
 | `prBodyGithubHost` | `--pr-body-github-host` | Generated GitHub comparison and release links use `redirect.github.com`. |
 
