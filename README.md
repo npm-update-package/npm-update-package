@@ -19,6 +19,7 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [🚚 Migration guide](#-migration-guide)
 - [✅ Requirements](#-requirements)
 - [🌐 Supported platforms](#-supported-platforms)
 - [📖 Usage](#-usage)
@@ -60,6 +61,10 @@
 - [🧑‍💻 Contributing](#-contributing)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## 🚚 Migration guide
+
+Before upgrading to a new major version, read the [migration guide](docs/migration.md).
 
 ## ✅ Requirements
 

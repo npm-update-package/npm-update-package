@@ -19,6 +19,7 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [🚚 移行ガイド](#-%E7%A7%BB%E8%A1%8C%E3%82%AC%E3%82%A4%E3%83%89)
 - [✅ 動作要件](#-%E5%8B%95%E4%BD%9C%E8%A6%81%E4%BB%B6)
 - [🌐 対応プラットフォーム](#-%E5%AF%BE%E5%BF%9C%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0)
 - [📖 使い方](#-%E4%BD%BF%E3%81%84%E6%96%B9)
@@ -60,6 +61,10 @@
 - [🧑‍💻 コントリビューション](#-%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## 🚚 移行ガイド
+
+新しいメジャーバージョンにアップグレードする前に、[移行ガイド](docs/migration.ja.md)をご確認ください。
 
 ## ✅ 動作要件
 
