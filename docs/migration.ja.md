@@ -19,21 +19,28 @@ npm-update-package を実行する環境で `node --version` を確認してく�
 | v7 の設定 | v8 の設定 | v7 の CLI 引数 | v8 の CLI 引数 |
 | --- | --- | --- | --- |
 | `ignorePackages` | `ignoreDeps` | `--ignore-packages` | `--ignore-deps` |
-| `additionalLabels` | `labels` | `--additional-labels` | `--labels` |
 | `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` | `--fetch-change-logs` |
 
 - **除外する依存関係**　`ignoreDeps` は大文字と小文字を区別してパッケージ名を完全一致で判定します。カンマや空白で区切っていた名前は個別に指定してください。glob や正規表現は [パッケージルール](../README.ja.md#packagerulesenabled) に移し、`enabled: false` を指定します。glob は大文字と小文字を区別せず、正規表現には RE2 の構文を使うため、対象を再確認してください。`ignoreDeps` による除外はすべてのルールに優先します。
-- **ラベル**　`labels` はラベルの一覧全体を置き換えます。独自のラベルと一緒に既定のラベルも付けるには `npm-update-package` を明示してください。省略すると既定のラベルだけが付きます。ラベルを付けない場合は `[]` を指定するか、CLI で `--labels` に値を渡さずに使用します。
 - **リリースへのリンク**　真偽値はそのまま使えます。v8.0.0 は現在のバージョンより後で更新先までの GitHub Release があればリンクを掲載します。現在のバージョンは除外し、`CHANGELOG.md` は取得しません。
 
 次の設定と CLI 引数は値も含めて削除してください。
 
 | 設定 | CLI 引数 | v8 の動作 |
 | --- | --- | --- |
+| `additionalLabels` | `--additional-labels` | 既定のラベルに追加する設定は廃止されました。ラベルを指定するには、新設の `labels` を使います。 |
 | `prTitle` | `--pr-title` | PR タイトルを自動生成します。タイトルに特定の接頭辞を要求する場合は、チェックを見直してください。 |
 | `commitMessage` | `--commit-message` | コミットメッセージを自動生成します。`chore(deps):` など特定の接頭辞を要求する場合は、チェックを見直してください。 |
 | `fetchInterval` | `--fetch-interval` | 同じパッケージのリリースを確認する間隔は 1 秒に固定されます。 |
 | `prBodyGithubHost` | `--pr-body-github-host` | GitHub の比較ページとリリースへのリンクに `redirect.github.com` を使います。 |
+
+#### PR に付けるラベルを指定する
+
+v7 の `additionalLabels` は既定の `npm-update-package` にラベルを追加していました。v8 の `labels`（`--labels`）では、付けるラベルをすべて指定します。
+
+- v7 の `"additionalLabels": ["dependencies"]` と同じ結果にするには、`"labels": ["npm-update-package", "dependencies"]` を指定してください。
+- 既定のラベルだけを付ける場合は `labels` を省略します。
+- ラベルを付けない場合は `"labels": []` を指定するか、CLI で `--labels` を値なしで渡します。
 
 ### 設定値を更新する
 

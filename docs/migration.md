@@ -19,21 +19,28 @@ Check your `npm-update-package.config.*` file, package scripts and CI workflows.
 | v7 setting | v8 setting | v7 CLI flag | v8 CLI flag |
 | --- | --- | --- | --- |
 | `ignorePackages` | `ignoreDeps` | `--ignore-packages` | `--ignore-deps` |
-| `additionalLabels` | `labels` | `--additional-labels` | `--labels` |
 | `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` | `--fetch-change-logs` |
 
 - **Ignored dependencies.** `ignoreDeps` matches exact, case-sensitive package names. Split comma- or space-separated names into separate entries. Move globs and regular expressions to [package rules](../README.md#packagerulesenabled) with `enabled: false`. Review pattern matching because globs now ignore case and regular expressions use RE2 syntax. An exact exclusion takes precedence over all rules.
-- **Labels.** `labels` replaces the entire list. Include `npm-update-package` explicitly to keep the default label alongside your own. Omit the setting to use just the default label. Use `[]` or pass `--labels` without names to skip labeling.
 - **Release links.** Keep the same boolean value. v8.0.0 links to available GitHub releases after the current version through the target version. It excludes the current version and does not fetch `CHANGELOG.md`.
 
 Remove the following settings and their CLI arguments, including any values.
 
 | Setting | CLI flag | Behavior in v8 |
 | --- | --- | --- |
+| `additionalLabels` | `--additional-labels` | The option to append labels to the default was removed. Use the new `labels` option to specify the full list. |
 | `prTitle` | `--pr-title` | PR titles are generated automatically. Review any PR title checks that require a specific prefix. |
 | `commitMessage` | `--commit-message` | Commit messages are generated automatically. Review any commit message checks that require a prefix such as `chore(deps):`. |
 | `fetchInterval` | `--fetch-interval` | The delay between release checks for a package is fixed at one second. |
 | `prBodyGithubHost` | `--pr-body-github-host` | Generated GitHub comparison and release links use `redirect.github.com`. |
+
+#### Choose labels for pull requests
+
+In v7, `additionalLabels` added labels alongside the default `npm-update-package` label. In v8, `labels` (`--labels`) specifies the full list.
+
+- To preserve the behavior of `"additionalLabels": ["dependencies"]`, use `"labels": ["npm-update-package", "dependencies"]`.
+- Omit `labels` to keep only the default label.
+- To skip labeling, set `"labels": []` or pass `--labels` without any names.
 
 ### Update option values
 
