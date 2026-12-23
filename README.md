@@ -64,9 +64,7 @@
 
 ## 🚚 Migration guide
 
-See the [migration guide](docs/migration.md) for each major version’s requirements and configuration changes.
-
-[Upgrading from v7 to v8](docs/migration.md#v8) includes examples of how to update your configuration file and CLI arguments.
+Before upgrading to a new major version, read the [migration guide](docs/migration.md).
 
 ## ✅ Requirements
 
