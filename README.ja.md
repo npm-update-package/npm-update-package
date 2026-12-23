@@ -14,6 +14,8 @@
 
 🔄 npm パッケージを更新するプルリクエストを作成する CLI ツールです。
 
+メジャーバージョンを更新する際は、[移行ガイド](MIGRATION.ja.md)で必要な変更を確認してください。
+
 ## 🔖 目次
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->

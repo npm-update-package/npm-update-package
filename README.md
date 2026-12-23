@@ -14,6 +14,8 @@
 
 🔄 CLI tool for creating pull requests to update npm packages
 
+Upgrading to a new major version? See the [migration guide](MIGRATION.md) for the changes you need to make.
+
 ## 🔖 Table of Contents
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->

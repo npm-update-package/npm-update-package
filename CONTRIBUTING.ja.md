@@ -67,6 +67,8 @@ flowchart TD
 
 ## 新しいバージョンをリリースする
 
+メジャーリリースでは、リリース用のプルリクエストを作成する前に、移行ガイドの[英語版](MIGRATION.md)と[日本語版](MIGRATION.ja.md)を同じプルリクエストで更新し、`master` にマージします。両方の目次を更新し、最新の移行手順を先頭に追加します。両言語で同じアンカー（例 `<a name="v8"></a>`）を使い、実行環境の要件、設定や CLI 引数の変更、既定の動作の変更、移行前後の例を記載してください。
+
 ### リリース用のプルリクエストを準備する
 
 `master` を最新の状態に更新し、リリース用のブランチを作成します。
@@ -104,3 +106,9 @@ npm publish
 ```
 
 公開したバージョンの GitHub Release を作成し、リリースノートを自動生成します。[GitHub Release の作成](https://github.com/npm-update-package/npm-update-package/releases/new)・[リリースノートの自動生成](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)
+
+メジャーリリースでは、自動生成したリリースノートの冒頭に両言語の移行手順へのリンクを追加してください。次の例の `v8` はリリース対象のメジャーバージョンに置き換えます。
+
+```md
+[Migration guide for v8](https://github.com/npm-update-package/npm-update-package/blob/master/MIGRATION.md#v8) · [v8 への移行ガイド](https://github.com/npm-update-package/npm-update-package/blob/master/MIGRATION.ja.md#v8)
+```

@@ -1,0 +1,174 @@
+[English](MIGRATION.md) | **日本語**
+
+# 移行ガイド
+
+複数のメジャーバージョンを飛ばす場合は、現在のバージョンから順に該当する節をお読みください。Node.js は移行先の要件を満たすバージョンを使用します。途中のバージョンを一つずつインストールせずに、必要な変更をまとめて適用できます。
+
+[v7 から v8 へ](#v8) · [v6 から v7 へ](#v7) · [v5 から v6 へ](#v6) · [v4 から v5 へ](#v5) · [v3 から v4 へ](#v4) · [v2 から v3 へ](#v3) · [v1 から v2 へ](#v2) · [v0 から v1 へ](#v1)
+
+<a name="v8"></a>
+
+## v7 から v8 への移行
+
+### Node.js と CI の設定を確認する
+
+npm-update-package を実行する環境で `node --version` を確認してください。対応する Node.js は 22.x の 22.22.2 以降、24.x の 24.15.0 以降、または 26.x です。ローカルのバージョン指定ファイルや CI でバージョンを固定している場合は更新してください。これは CLI の実行要件です。更新対象のプロジェクトでは別のバージョンの Node.js をサポートできます。
+
+### 設定ファイルと CLI 引数を更新する
+
+`npm-update-package.config.*`、package.json のスクリプト、CI ワークフローを確認してください。旧名を使うとエラーになります。認証には引き続き `--github-token` を使います。
+
+| v7 の設定 | v8 の設定 | CLI 引数の変更 |
+| --- | --- | --- |
+| `ignorePackages` | `ignoreDeps` | `--ignore-packages` → `--ignore-deps` |
+| `additionalLabels` | `labels` | `--additional-labels` → `--labels` |
+| `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` → `--fetch-change-logs` |
+
+- **除外する依存関係**　`ignoreDeps` は大文字と小文字を区別してパッケージ名を完全一致で判定します。カンマや空白で区切っていた名前は個別に指定してください。glob や正規表現は [パッケージルール](README.ja.md#packagerulesenabled) に移し、`enabled: false` を指定します。glob は大文字と小文字を区別せず、正規表現には RE2 の構文を使うため、対象を再確認してください。`ignoreDeps` による除外はすべてのルールに優先します。
+- **ラベル**　`labels` はラベルの一覧全体を置き換えます。独自のラベルと一緒に既定のラベルも付けるには `npm-update-package` を明示してください。省略すると既定のラベルだけが付きます。ラベルを付けない場合は `[]` を指定するか、CLI で `--labels` に値を渡さずに使用します。
+- **リリースへのリンク**　真偽値はそのまま使えます。v8.0.0 は現在のバージョンより後で更新先までの GitHub Release があればリンクを掲載します。現在のバージョンは除外し、`CHANGELOG.md` は取得しません。
+
+次の設定と CLI 引数は値も含めて削除してください。
+
+| 設定 | CLI 引数 | v8 の動作 |
+| --- | --- | --- |
+| `prTitle`、`commitMessage` | `--pr-title`、`--commit-message` | PR タイトルとコミットメッセージを自動生成します。`chore(deps):` など特定の接頭辞を前提とするチェックを見直してください。 |
+| `fetchInterval` | `--fetch-interval` | 同じパッケージのリリースを確認する間隔は 1 秒に固定されます。 |
+| `prBodyGithubHost` | `--pr-body-github-host` | GitHub の比較ページとリリースへのリンクに `redirect.github.com` を使います。 |
+
+### 設定値を更新する
+
+| v7 の `outdatedPrStrategy` | v8 の `outdatedPrStrategy` | 動作 |
+| --- | --- | --- |
+| `create` | `keep` | 新しい PR を作成しても古い PR を残します。 |
+| `recreate`（既定） | `replace`（既定） | 新しい PR で更新内容をすべてカバーできる古い PR を閉じます。 |
+| `skip` | `skip` | 追跡中の PR があれば更新をスキップします。 |
+
+`--outdated-pr-strategy` にも同じ新しい値を使います。既定値を使っていた場合は変更不要です。
+
+- **更新対象の依存関係**　`dependencyTypes` または `--dependency-types` から `bundledDependencies` を削除し、`dependencies`、`devDependencies`、`peerDependencies`、`optionalDependencies` のうち一つ以上を選びます。設定を省略すると 4 種類すべてが対象です。v7 で `[]` を指定していた場合は、従来と同じ対象にするために `dependencies`、`devDependencies`、`optionalDependencies` を明示してください。package.json 自体のバンドル設定はそのまま残します。
+- **パッケージルール**　`matchPackageNames` で `*` または `**` を使う場合は単独で指定します。TypeScript 以外をすべて対象にするには `["**", "!typescript"]` を `["!typescript"]` に変更してください。`groupName` は前後の空白が取り除かれます。空白だけで区別していたグループは名前を変更してください。
+
+### 型定義のバージョンを揃えるか決める
+
+[`alignTypes`](README.ja.md#aligntypes) の既定値は `true` です。本体と対応する `@types` パッケージのメジャーとマイナーを揃えます。パッチは異なっても構いません。対応するバージョンが公開されるまで更新が保留されることがあります。両方が SemVer 形式で指定されていて更新対象であり、同じグループに属しているか、どちらもグループ指定がない場合に適用されます。
+
+`@types/node` は既定でプロジェクトの `engines.node` が許容する最低バージョンに合わせます。たとえば `>=22` なら 22.0.x が対象です。指定がなければ通常どおり更新します。`*` など下限のない範囲を指定すると、警告を出して `@types/node` の更新だけをスキップします。該当するルールで `allowedVersions` を明示すると、その制約が優先されます。別の参照元を使う場合は [`nodeVersionSource`](README.ja.md#nodeversionsource) を参照してください。
+
+v7 と同様に個別にバージョンを選ぶには `"alignTypes": false` または `--align-types false` を指定します。特定の組み合わせだけ無効にするには、どちらか一方に一致するルールに `alignTypes: false` を指定してください。
+
+### 移行例
+
+既定のラベルを残し、特定のパッケージとスコープを除外し、型定義を個別に更新する例です。既存のパッケージルールがある場合は除外ルールを追加し、順序を確認してください。一致したルールのうち、最後に `enabled` を指定したものが優先されます。
+
+**v7** — `npm-update-package.config.json`
+
+```json
+{
+  "ignorePackages": ["typescript", "@example/*"],
+  "additionalLabels": ["dependencies"],
+  "fetchReleaseNotes": false,
+  "outdatedPrStrategy": "recreate",
+  "fetchInterval": 1000
+}
+```
+
+**v8** — `npm-update-package.config.json`
+
+```json
+{
+  "ignoreDeps": ["typescript"],
+  "packageRules": [
+    { "matchPackageNames": ["@example/*"], "enabled": false }
+  ],
+  "labels": ["npm-update-package", "dependencies"],
+  "fetchChangeLogs": false,
+  "outdatedPrStrategy": "replace",
+  "alignTypes": false
+}
+```
+
+設定ファイルがないプロジェクトで同じ設定を使う場合の v8 のコマンドです。実行するとブランチのプッシュや PR の作成・置き換えが行われることがあります。
+
+```sh
+npx npm-update-package@8 \
+  --github-token "$GITHUB_TOKEN" \
+  --ignore-deps typescript \
+  --package-rules '[{"matchPackageNames":["@example/*"],"enabled":false}]' \
+  --labels npm-update-package dependencies \
+  --fetch-change-logs false \
+  --outdated-pr-strategy replace \
+  --align-types false
+```
+
+### 初回実行前に自動化への影響を確認する
+
+- 作成済みの PR を確認してください。同じリポジトリ内の自動生成されたブランチ名と PR 本文のメタデータで追跡します。ラベルを外しても追跡は続きます。`replace` を使う前に、マージ先のブランチを変更した PR を確認してください。
+- PR 本文からメモやリンクを読み取る場合は、該当箇所が省略される場合も考慮してください。[本文が 50,000 文字を超える場合](README.ja.md#fetchchangelogs)は、追跡用のメタデータを残して本文を短縮することがあります。
+- 実行ログ末尾の集計を解析するスクリプトを更新してください。グループ内のパッケージも含めて、パッケージごとに 1 行の表で結果を表示します。
+- `gitUserName` と `gitUserEmail` は npm-update-package が作成するコミットだけに適用されます。後続のステップで必要な Git の名義は別途設定してください。
+- ラベル、担当者、レビュアーが設定されていない場合は警告を確認してください。これらの設定に失敗しても後続の更新を続けます。抽選前に重複するログイン名を取り除きます。
+
+<a name="v7"></a>
+
+## v6 から v7 への移行
+
+CLI の実行には Node.js 22.x、24.x、26.x のいずれかを使います。CI が Node.js 20 の場合は実行環境を更新するか、更新できるまで `npm-update-package` を `6.1.1` に固定してください。v8 に直接移行する場合は [v8 の最低バージョン](#v8) を確認してください。
+
+[v7.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v7.0.0)
+
+<a name="v6"></a>
+
+## v5 から v6 への移行
+
+CLI が対応するパッケージマネージャーは npm のみになりました。`npm` を指定していた場合も `--package-manager` とその値を削除してください。読み書きできる `package-lock.json` があるディレクトリで実行します。
+
+Yarn を使っていた場合は、先にプロジェクトと CI を npm に移行してください。`npm install --package-lock-only` でロックファイルを生成し、内容を確認してコミットしたら、`npm ci` とテストで動作を確認します。Yarn のロックファイルだけでは実行できません。Yarn を使い続ける必要がある場合は v5 を使用してください。
+
+更新対象を限定している場合は `--dependency-types` を確認してください。v6 では更新の確認時と書き込み時の両方に指定が適用されます。
+
+[v6.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v6.0.0)
+
+<a name="v5"></a>
+
+## v4 から v5 への移行
+
+CLI オプションの変更は不要です。Node.js の要件は引き続き `>=20` ですが、CI のテスト対象は 22、24、26 です。テスト対象のバージョンを推奨します。インストールスクリプトと公開手順の変更は、ソースリポジトリで作業する開発者向けです。
+
+[v5.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v5.0.0)
+
+<a name="v4"></a>
+
+## v3 から v4 への移行
+
+Node.js を 20 以上に更新してください。`--fetch-sleep-time` を `--fetch-interval` に変更し、ミリ秒単位の値は引き継ぎます。たとえば `--fetch-sleep-time 2000` は `--fetch-interval 2000` になります。v8 に直接移行する場合は引数とその値を削除してください。
+
+パッケージが ES モジュールに移行しました。内部の JavaScript ファイルを直接呼び出している場合は、`npm-update-package` コマンドに切り替えてください。
+
+[v4.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v4.0.0)
+
+<a name="v3"></a>
+
+## v2 から v3 への移行
+
+ローカルと CI の Node.js を 16 から 18 以上に更新してください。CLI 引数の変更は不要です。
+
+[v3.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v3.0.0)
+
+<a name="v2"></a>
+
+## v1 から v2 への移行
+
+ローカルと CI の Node.js を 14 から 16 以上に更新してください。CLI 引数の変更は不要です。
+
+[v2.0.0 のリリースノート](https://github.com/npm-update-package/npm-update-package/releases/tag/v2.0.0)
+
+<a name="v1"></a>
+
+## v0 から v1 への移行
+
+v1 の起点は npm で入手できる最初の v1 である [v1.0.1](https://github.com/npm-update-package/npm-update-package/releases/tag/v1.0.1) とします。CLI コマンドと Node.js の要件（`>=14`）は v0.59.0 と同じです。
+
+`dist/src/bin.js` を直接呼び出すスクリプトは `npm-update-package` コマンドに切り替えてください。エントリーポイントが `dist/src/bin/npm-update-package.js` に移動しました。
+
+[v0.59.0 と v1.0.1 の差分](https://github.com/npm-update-package/npm-update-package/compare/v0.59.0...v1.0.1)
