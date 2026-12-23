@@ -67,7 +67,7 @@ Ordinary updates, version constraints and type alignment share the [same exclusi
 
 ## Releasing a new version
 
-For a major release, update the [English](MIGRATION.md) and [Japanese](MIGRATION.ja.md) migration guides in one pull request and merge it into `master` before opening the release pull request. Update both tables of contents and put the newest migration first. Use the same anchor in both languages (for example, `<a name="v8"></a>`). Cover runtime requirements, changes to configuration, CLI arguments and defaults, and include before and after examples.
+For a major release, update the [English](docs/migration.md) and [Japanese](docs/migration.ja.md) migration guides in one pull request and merge it into `master` before opening the release pull request. Update both tables of contents and put the newest migration first. Use the same anchor in both languages (for example, `<a name="v8"></a>`). Cover runtime requirements, changes to configuration, CLI arguments and defaults, and include before and after examples.
 
 ### Prepare the release pull request
 
@@ -110,5 +110,5 @@ Create a [GitHub release](https://github.com/npm-update-package/npm-update-packa
 For a major release, add links to both migration sections at the top of the generated release notes. Replace `v8` in this example with the major version you are releasing.
 
 ```md
-[Migration guide for v8](https://github.com/npm-update-package/npm-update-package/blob/master/MIGRATION.md#v8) · [v8 への移行ガイド](https://github.com/npm-update-package/npm-update-package/blob/master/MIGRATION.ja.md#v8)
+[Migration guide for v8](https://github.com/npm-update-package/npm-update-package/blob/master/docs/migration.md#v8) · [v8 への移行ガイド](https://github.com/npm-update-package/npm-update-package/blob/master/docs/migration.ja.md#v8)
 ```

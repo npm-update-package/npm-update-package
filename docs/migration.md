@@ -1,4 +1,4 @@
-**English** | [日本語](MIGRATION.ja.md)
+**English** | [日本語](migration.ja.md)
 
 # Migration guide
 
@@ -24,7 +24,7 @@ Check your `npm-update-package.config.*` file, package scripts and CI workflows.
 | `additionalLabels` | `labels` | `--additional-labels` → `--labels` |
 | `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` → `--fetch-change-logs` |
 
-- **Ignored dependencies.** `ignoreDeps` matches exact, case-sensitive package names. Split comma- or space-separated names into separate entries. Move globs and regular expressions to [package rules](README.md#packagerulesenabled) with `enabled: false`. Review pattern matching because globs now ignore case and regular expressions use RE2 syntax. An exact exclusion takes precedence over all rules.
+- **Ignored dependencies.** `ignoreDeps` matches exact, case-sensitive package names. Split comma- or space-separated names into separate entries. Move globs and regular expressions to [package rules](../README.md#packagerulesenabled) with `enabled: false`. Review pattern matching because globs now ignore case and regular expressions use RE2 syntax. An exact exclusion takes precedence over all rules.
 - **Labels.** `labels` replaces the entire list. Include `npm-update-package` explicitly to keep the default label alongside your own. Omit the setting to use just the default label. Use `[]` or pass `--labels` without names to skip labeling.
 - **Release links.** Keep the same boolean value. v8.0.0 links to available GitHub releases after the current version through the target version. It excludes the current version and does not fetch `CHANGELOG.md`.
 
@@ -51,9 +51,9 @@ Use the same new values with `--outdated-pr-strategy`. If you relied on the defa
 
 ### Decide whether to align type definitions
 
-[`alignTypes`](README.md#aligntypes) defaults to `true`. A runtime dependency and its `@types` package now target a common major and minor version. Their patches can differ. Updates can wait for a matching release. Both packages must use SemVer declarations, be selected for updates and either share a group or have no explicit group.
+[`alignTypes`](../README.md#aligntypes) defaults to `true`. A runtime dependency and its `@types` package now target a common major and minor version. Their patches can differ. Updates can wait for a matching release. Both packages must use SemVer declarations, be selected for updates and either share a group or have no explicit group.
 
-For `@types/node`, the default source is the lowest Node.js version allowed by the project’s `engines.node`. For example, `>=22` selects 22.0.x. If the field is absent, ordinary updates continue. A range without a lower bound such as `*` triggers a warning and skips only `@types/node`. A matching explicit `allowedVersions` constraint takes precedence. See [`nodeVersionSource`](README.md#nodeversionsource) to use a different source.
+For `@types/node`, the default source is the lowest Node.js version allowed by the project’s `engines.node`. For example, `>=22` selects 22.0.x. If the field is absent, ordinary updates continue. A range without a lower bound such as `*` triggers a warning and skips only `@types/node`. A matching explicit `allowedVersions` constraint takes precedence. See [`nodeVersionSource`](../README.md#nodeversionsource) to use a different source.
 
 To keep v7’s independent version selection, set `"alignTypes": false` or pass `--align-types false`. To opt out for a single pair, set `alignTypes: false` in a rule matching either package.
 
@@ -104,7 +104,7 @@ npx npm-update-package@8 \
 ### Review automation before the first run
 
 - Check open PRs. Tracking uses the generated branch name in the same repository and the metadata in the PR body. Removing a label no longer stops tracking. Review any PRs you retargeted to other base branches before using `replace`.
-- If automation reads custom notes or links from PR bodies, handle missing sections. The updater can shorten [descriptions over 50,000 characters](README.md#fetchchangelogs) while preserving tracking metadata.
+- If automation reads custom notes or links from PR bodies, handle missing sections. The updater can shorten [descriptions over 50,000 characters](../README.md#fetchchangelogs) while preserving tracking metadata.
 - Update scripts that parse the final log summary. Results now appear in a table with one row per package, including members of a group.
 - Configure Git identity separately for later workflow steps. `gitUserName` and `gitUserEmail` now apply only to the updater’s commits.
 - Check warnings if labels, assignees or reviewers are missing. Failures in these steps no longer stop subsequent updates. Duplicate logins are removed before sampling.
