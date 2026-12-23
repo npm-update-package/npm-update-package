@@ -16,11 +16,11 @@ npm-update-package を実行する環境で `node --version` を確認してく�
 
 `npm-update-package.config.*`、package.json のスクリプト、CI ワークフローを確認してください。旧名を使うとエラーになります。認証には引き続き `--github-token` を使います。
 
-| v7 の設定 | v8 の設定 | CLI 引数の変更 |
-| --- | --- | --- |
-| `ignorePackages` | `ignoreDeps` | `--ignore-packages` → `--ignore-deps` |
-| `additionalLabels` | `labels` | `--additional-labels` → `--labels` |
-| `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` → `--fetch-change-logs` |
+| v7 の設定 | v8 の設定 | v7 の CLI 引数 | v8 の CLI 引数 |
+| --- | --- | --- | --- |
+| `ignorePackages` | `ignoreDeps` | `--ignore-packages` | `--ignore-deps` |
+| `additionalLabels` | `labels` | `--additional-labels` | `--labels` |
+| `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` | `--fetch-change-logs` |
 
 - **除外する依存関係**　`ignoreDeps` は大文字と小文字を区別してパッケージ名を完全一致で判定します。カンマや空白で区切っていた名前は個別に指定してください。glob や正規表現は [パッケージルール](../README.ja.md#packagerulesenabled) に移し、`enabled: false` を指定します。glob は大文字と小文字を区別せず、正規表現には RE2 の構文を使うため、対象を再確認してください。`ignoreDeps` による除外はすべてのルールに優先します。
 - **ラベル**　`labels` はラベルの一覧全体を置き換えます。独自のラベルと一緒に既定のラベルも付けるには `npm-update-package` を明示してください。省略すると既定のラベルだけが付きます。ラベルを付けない場合は `[]` を指定するか、CLI で `--labels` に値を渡さずに使用します。

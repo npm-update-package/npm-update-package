@@ -16,11 +16,11 @@ Run `node --version` in the environment that runs npm-update-package. Use Node.j
 
 Check your `npm-update-package.config.*` file, package scripts and CI workflows. Old names are rejected. Keep using `--github-token` for authentication.
 
-| v7 setting | v8 setting | CLI change |
-| --- | --- | --- |
-| `ignorePackages` | `ignoreDeps` | `--ignore-packages` → `--ignore-deps` |
-| `additionalLabels` | `labels` | `--additional-labels` → `--labels` |
-| `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` → `--fetch-change-logs` |
+| v7 setting | v8 setting | v7 CLI flag | v8 CLI flag |
+| --- | --- | --- | --- |
+| `ignorePackages` | `ignoreDeps` | `--ignore-packages` | `--ignore-deps` |
+| `additionalLabels` | `labels` | `--additional-labels` | `--labels` |
+| `fetchReleaseNotes` | `fetchChangeLogs` | `--fetch-release-notes` | `--fetch-change-logs` |
 
 - **Ignored dependencies.** `ignoreDeps` matches exact, case-sensitive package names. Split comma- or space-separated names into separate entries. Move globs and regular expressions to [package rules](../README.md#packagerulesenabled) with `enabled: false`. Review pattern matching because globs now ignore case and regular expressions use RE2 syntax. An exact exclusion takes precedence over all rules.
 - **Labels.** `labels` replaces the entire list. Include `npm-update-package` explicitly to keep the default label alongside your own. Omit the setting to use just the default label. Use `[]` or pass `--labels` without names to skip labeling.
