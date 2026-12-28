@@ -33,7 +33,7 @@ await describe('closePullRequestAndDeleteBranch', async () => {
         }
       } as unknown as PullRequest
 
-      await closePullRequestAndDeleteBranch(github, pullRequest)
+      await closePullRequestAndDeleteBranch(github, pullRequest, [pullRequest])
 
       assert.strictEqual(closePullRequestMock.mock.callCount(), 1)
       assert.deepStrictEqual(closePullRequestMock.mock.calls.map(call => call.arguments), [

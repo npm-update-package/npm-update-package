@@ -7,9 +7,12 @@ import process from 'node:process'
 import { after, beforeEach, describe, it, mock } from 'node:test'
 import { mockNpmCheckUpdates } from '../test/mockNpmCheckUpdates.js'
 import type { OutdatedPackage } from './core/OutdatedPackage.js'
+import type { PackageUpdateGroup } from './core/PackageUpdateGroup.js'
 import { createBranchName } from './git/createBranchName.js'
+import { createGroupBranchName } from './git/createGroupBranchName.js'
 import {
   GitHub,
+  type Branch,
   type CreatedPullRequest,
   type Label,
   type PullRequest,
@@ -47,6 +50,11 @@ const examplePackage: OutdatedPackage = {
   level: SemVerLevel.Major,
   dependencyType: DependencyType.Dependencies
 }
+
+const groupFor = (pkg: OutdatedPackage): PackageUpdateGroup => ({
+  name: 'Related',
+  packages: [{ ...pkg, name: 'created-package' }, { ...pkg, name: 'skipped-package' }]
+})
 
 const originalDirectory = process.cwd()
 const project = await mkdtemp(path.join(tmpdir(), 'npm-update-package-main-tests-'))
@@ -140,6 +148,66 @@ await describe('main', async () => {
     await assert.rejects(main(options), /Failed to parse remote url\. URL=invalid remote/)
     assert.equal(fetchRepository.mock.callCount(), 0)
   })
+
+  for (const strategy of Object.values(OutdatedPullRequestStrategy)) {
+    await it(`${strategy} ignores individual and grouped PRs targeting another base but respects their branches`, async context => {
+      const { mock } = context
+      const group = groupFor(examplePackage)
+      const names = group.packages.map(pkg => pkg.name)
+      const versions = Object.fromEntries(names.map(name => [name, '2.0.0']))
+      const isDuplicate = strategy === OutdatedPullRequestStrategy.Keep
+      const individual = isDuplicate
+        ? examplePackage
+        : { ...examplePackage, newVersion: parseSemVer('1.1.0'), level: SemVerLevel.Minor }
+      const grouped = groupFor(individual)
+      const repo = { id: 1, owner: { login: 'example' }, name: 'project' }
+      const base = { repo, ref: 'release-1.x' }
+      const single = { number: 1, base, head: { repo, ref: createBranchName(individual) }, body: createMetadataSection(individual) }
+      const shouldReplace = strategy === OutdatedPullRequestStrategy.Replace
+      const requests = [
+        single,
+        { number: 2, base, head: { repo, ref: createGroupBranchName(grouped) }, body: createMetadataSection(grouped) },
+        // Replacing the PR for trunk must leave the shared branch available to the release PR.
+        ...(shouldReplace ? [{ ...single, number: 3, base: { repo, ref: 'trunk' } }] : [])
+      ] as unknown as PullRequest[]
+      run.mock.mockImplementation(async args => {
+        if (args?.upgrade !== true) return { example: '2.0.0', ...versions }
+        return typeof args.filter === 'string' ? { example: '2.0.0' } : versions
+      })
+      runCommandMock.mock.mockImplementation(async (_, verb) => verb === 'remote' ? 'https://github.com/example/project.git' : '')
+      const packages = Object.fromEntries(names.map(name => [`node_modules/${name}`, { version: '2.0.0' }]))
+      const lockfile = path.join(project, 'package-lock.json')
+      const original = await readFile(lockfile)
+      context.after(async () => { await writeFile(lockfile, original) })
+      await writeFile(lockfile, JSON.stringify({ packages }))
+      for (const name of ['example', ...names]) {
+        const installed = path.join(project, 'node_modules', name)
+        await mkdir(installed, { recursive: true })
+        await writeFile(path.join(installed, 'package.json'), JSON.stringify({ name, version: '2.0.0' }))
+      }
+      const api = GitHub.prototype
+      mock.method(api, 'fetchRepository', async () => ({ default_branch: 'trunk' } as Repository))
+      mock.method(api, 'fetchBranches', async () => requests.map(({ head }) => ({ name: head.ref } as Branch)))
+      mock.method(api, 'fetchPullRequests', async () => requests)
+      const create = mock.method(api, 'createPullRequest', async () => ({ number: 4 } as CreatedPullRequest))
+      const close = mock.method(api, 'closePullRequest', async () => {})
+      const remove = mock.method(api, 'deleteBranch', async () => {})
+
+      await main({
+        ...options,
+        labels: [],
+        outdatedPrStrategy: strategy,
+        packageRules: [{ matchPackageNames: names, groupName: group.name }]
+      })
+
+      assert.deepEqual(create.mock.calls.map(call => [call.arguments[0]?.baseBranch, call.arguments[0]?.headBranch]), [
+        ['trunk', createBranchName(examplePackage, isDuplicate)],
+        ['trunk', createGroupBranchName(group, true)]
+      ])
+      assert.deepEqual(close.mock.calls.map(call => call.arguments[0]?.pullNumber), shouldReplace ? [3] : [])
+      assert.equal(remove.mock.callCount(), 0)
+    })
+  }
 
   await it('warns for each failed PR setting and continues replacement and later updates', async ({ mock }) => {
     const updates = { example: '2.0.0', 'created-package': '2.0.0' }
@@ -242,7 +310,7 @@ await describe('main', async () => {
     const fetchPullRequests = mock.method(GitHub.prototype, 'fetchPullRequests', async () => [{
       number: 2,
       head: { repo: { id: 1 }, ref: createBranchName(skipped) },
-      base: { repo: { id: 1 } },
+      base: { repo: { id: 1 }, ref: 'main' },
       labels: [],
       body: createMetadataSection(skipped)
     } as unknown as PullRequest])
