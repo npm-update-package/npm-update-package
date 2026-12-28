@@ -56,12 +56,27 @@ const defaultedOptions = {
   ])
 }
 
+const ignoredDependency = refinement(string, value => value.trim().length > 0)
+
+/**
+ * Reports the position of an invalid entry when option validation fails.
+ * @param value - The supplied list of dependency names.
+ * @param option - The configuration key or CLI flag.
+ */
+export const validateIgnoreDeps = (value: unknown, option: 'ignoreDeps' | '--ignore-deps'): void => {
+  if (!Array.isArray(value)) return
+  const index = value.findIndex(name => !ignoredDependency.is(name))
+  if (index !== -1) {
+    throw new Error(`Invalid ${option}[${index}]. Expected a non-empty package name.`)
+  }
+}
+
 const optionalOptions = {
   assignees: array(string),
   assigneesSampleSize: validNumber,
   gitUserEmail: string,
   gitUserName: string,
-  ignoreDeps: array(string),
+  ignoreDeps: array(ignoredDependency),
   packageRules: PackageRules,
   prBodyNotes: string,
   reviewers: array(string),

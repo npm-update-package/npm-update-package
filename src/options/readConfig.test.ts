@@ -141,6 +141,17 @@ await it('rejects an explicit null option in a data file', async (context) => {
   await assert.rejects(readConfig(project), /Invalid configuration options: logLevel/)
 })
 
+await it('preserves configuration errors when ignoreDeps is present', async (context) => {
+  const project = await createProject(context)
+  const file = path.join(project, `${configName}.json`)
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: 'eslint' }))
+  await assert.rejects(readConfig(project), /Invalid configuration options: ignoreDeps\.$/)
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: ['eslint'], logLevel: 'invalid' }))
+  await assert.rejects(readConfig(project), /Invalid configuration options: logLevel\.$/)
+})
+
 await it('rejects NaN in numeric configuration options', async (context) => {
   const cases = {
     yaml: ['assigneesSampleSize: .nan', 'assigneesSampleSize'],

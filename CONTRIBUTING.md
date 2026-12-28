@@ -9,6 +9,7 @@ Use the Node.js version pinned in `.nvmrc`. Run `corepack enable npm` once per N
 Install dependencies from the lockfile, then run lint, tests, and build.
 
 ```sh
+npm install --global corepack@0.37.0 --ignore-scripts
 corepack enable npm
 npm --version
 npm ci

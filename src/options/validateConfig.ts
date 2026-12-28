@@ -1,6 +1,7 @@
 import { isLeft } from 'fp-ts/lib/Either.js'
 import {
   configSchema,
+  validateIgnoreDeps,
   type Config
 } from './Options.js'
 import { validatePackageRules } from './validatePackageRules.js'
@@ -26,6 +27,7 @@ export const validateConfig = (config: unknown): Config => {
     : config
   const result = configSchema.decode(normalized)
   if (isLeft(result)) {
+    if ('ignoreDeps' in config) validateIgnoreDeps(config.ignoreDeps, 'ignoreDeps')
     const invalidOptions = new Set(result.left.map(({ context }) => context[1]?.key))
     throw new Error(`Invalid configuration options: ${Array.from(invalidOptions).join(', ')}.`)
   }

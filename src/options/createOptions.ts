@@ -4,6 +4,7 @@ import { createRequirePackageJSON } from '../util/createRequirePackageJSON.js'
 import type { CLIOption } from './CLIOption.js'
 import {
   isOptions,
+  validateIgnoreDeps,
   type Options
 } from './Options.js'
 import { validatePackageRules } from './validatePackageRules.js'
@@ -60,6 +61,7 @@ export const createOptions = async (
   }
 
   if (!isOptions(options)) {
+    validateIgnoreDeps(cliValues['ignoreDeps'], '--ignore-deps')
     throw new Error('Failed to parse command-line options.')
   }
 
