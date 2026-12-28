@@ -42,6 +42,9 @@ await describe('isOptions', async () => {
       [{ ...options, outdatedPrStrategy: 'recreate' }, false],
       [{ ...options, nodeVersionSource: 'package.json' }, false],
       [{ ...options, labels: [] }, true],
+      [{ ...options, labels: ['needs review'] }, true],
+      [{ ...options, labels: [''] }, false],
+      [{ ...options, labels: ['dependencies', ' \t'] }, false],
       [{ ...options, labels: [123] }, false],
       [{ ...options, githubToken: undefined }, false]
     ]

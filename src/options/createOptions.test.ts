@@ -102,6 +102,28 @@ await it('replaces the default labels and lets the CLI override or clear configu
   assert.deepEqual(empty.labels, [])
 })
 
+await it('rejects blank labels in configuration and CLI arguments without changing valid names', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  await writeFile(file, JSON.stringify({ labels: ['needs review'] }))
+  const configured = await createOptions(cliOptions, argv, cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--labels', 'ready to merge'], cwd)
+  assert.deepEqual(configured.labels, ['needs review'])
+  assert.deepEqual(overridden.labels, ['ready to merge'])
+
+  const invalidLists = [[''], ['dependencies', ' \t']]
+  for (const labels of invalidLists) {
+    await assert.rejects(createOptions(cliOptions, [...argv, '--labels', ...labels], cwd), /Failed to parse command-line options/)
+  }
+  for (const labels of invalidLists) {
+    await writeFile(file, JSON.stringify({ labels }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: labels/)
+  }
+})
+
 await it('uses explicit CLI values before config values and defaults', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })

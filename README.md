@@ -549,6 +549,7 @@ Labels to add to new pull requests. The list replaces the default. To keep `npm-
 
 If checking or creating the label fails, nup logs a warning and still tries to apply the configured labels after opening each pull request.
 
+Each label must contain at least one non-whitespace character. Names such as `needs review` are valid.
 To skip labeling, set `"labels": []` or pass `--labels` without any names.
 
 |Name|Value|
