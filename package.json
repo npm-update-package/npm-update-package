@@ -60,7 +60,7 @@
     "@munierujp/eslint-config": "33.1.0",
     "@tsconfig/bases": "1.0.31",
     "@types/lodash": "4.17.28",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.12",
     "@types/parse-github-url": "1.0.3",
     "@types/semver": "7.8.0",
     "doctoc": "2.5.0",
