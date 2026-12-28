@@ -38,7 +38,7 @@ const defaultedOptions = {
   dependencyTypes: refinement(array(dependencyType), types => types.length > 0),
   draftPr: boolean,
   fetchChangeLogs: boolean,
-  labels: array(string),
+  labels: array(refinement(string, label => label.trim().length > 0)),
   logLevel: union([
     literal(LogLevel.Off),
     literal(LogLevel.Fatal),

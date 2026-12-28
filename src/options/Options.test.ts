@@ -45,6 +45,9 @@ await describe('isOptions', async () => {
       [{ ...options, ignoreDeps: ['eslint', ''] }, false],
       [{ ...options, ignoreDeps: ['  '] }, false],
       [{ ...options, labels: [] }, true],
+      [{ ...options, labels: ['needs review'] }, true],
+      [{ ...options, labels: [''] }, false],
+      [{ ...options, labels: ['dependencies', ' \t'] }, false],
       [{ ...options, labels: [123] }, false],
       [{ ...options, githubToken: undefined }, false]
     ]
