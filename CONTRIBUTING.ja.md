@@ -9,6 +9,7 @@
 ロックファイルに従って依存関係をインストールし、lint、テスト、ビルドを実行します。
 
 ```sh
+npm install --global corepack@0.37.0 --ignore-scripts
 corepack enable npm
 npm --version
 npm ci
