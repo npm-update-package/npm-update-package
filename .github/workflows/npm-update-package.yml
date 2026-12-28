@@ -16,7 +16,7 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
-      - uses: munierujp/setup-npm@8322bfa89fdde89d29fc114614f8746341d86100 # v2.0.1
+      - uses: munierujp/setup-npm@34eaacbf7927ad6ae5872472ad1eb03d4f8f51a5 # v3.0.0
       - run: npm ci
       - name: Generate token
         id: generate_token
