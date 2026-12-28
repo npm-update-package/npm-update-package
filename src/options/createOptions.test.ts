@@ -124,6 +124,24 @@ await it('rejects blank labels in configuration and CLI arguments without changi
   }
 })
 
+await it('rejects blank ignoreDeps entries by position in files and CLI arguments', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: [] }))
+  const options = await createOptions(cliOptions, argv, cwd)
+  assert.deepEqual(options.ignoreDeps, [])
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', ''], cwd), /--ignore-deps\[0\]/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', 'eslint', ' \t'], cwd), /--ignore-deps\[1\]/)
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: ['eslint', ''] }))
+  await assert.rejects(createOptions(cliOptions, argv, cwd), /ignoreDeps\[1\]/)
+  await writeFile(file, JSON.stringify({ ignoreDeps: [' \t'] }))
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', 'jest'], cwd), /ignoreDeps\[0\]/)
+})
+
 await it('uses explicit CLI values before config values and defaults', async (context) => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
