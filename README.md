@@ -462,6 +462,7 @@ npx npm-update-package \
 ### `gitUserEmail`
 
 Sets `user.email` for update commits only. If omitted, Git uses its usual email. The repository configuration stays unchanged.
+If supplied, the email must contain at least one non-whitespace character.
 
 |Name|Value|
 |---|---|
@@ -490,6 +491,7 @@ npx npm-update-package \
 ### `gitUserName`
 
 Sets `user.name` for update commits only. If omitted, Git uses its usual name. The repository configuration stays unchanged.
+The name may contain spaces, but it cannot be empty or consist only of whitespace.
 
 |Name|Value|
 |---|---|
