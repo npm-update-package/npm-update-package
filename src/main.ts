@@ -81,16 +81,18 @@ export const main = async (input: Options): Promise<void> => {
     await ensureLabel(github, gitRepo, defaultLabel)
   }
 
+  const baseBranch = githubRepo.default_branch
+  const targetPullRequests = pullRequests.filter(({ base }) => base.ref === baseBranch)
   const dependencies: ProcessOutdatedPackageDependencies = {
     git,
     packageManager,
     createPullRequest: async params => await createPullRequest(
-      { options, github, gitRepo, baseBranch: githubRepo.default_branch, packageManager },
+      { options, github, gitRepo, baseBranch, packageManager },
       params
     ),
     branches,
-    pullRequests: identifyUpdatePullRequests(pullRequests),
-    closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests),
+    pullRequests: identifyUpdatePullRequests(targetPullRequests),
+    closePullRequests: async outdatedPullRequests => await closePullRequests(github, outdatedPullRequests, pullRequests),
     updateDependency: async outdatedPackage => {
       await updatePackage(
         outdatedPackage,

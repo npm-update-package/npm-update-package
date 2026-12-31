@@ -462,6 +462,7 @@ npx npm-update-package \
 ### `gitUserEmail`
 
 Sets `user.email` for update commits only. If omitted, Git uses its usual email. The repository configuration stays unchanged.
+If supplied, the email must contain at least one non-whitespace character.
 
 |Name|Value|
 |---|---|
@@ -490,6 +491,7 @@ npx npm-update-package \
 ### `gitUserName`
 
 Sets `user.name` for update commits only. If omitted, Git uses its usual name. The repository configuration stays unchanged.
+The name may contain spaces, but it cannot be empty or consist only of whitespace.
 
 |Name|Value|
 |---|---|
@@ -549,6 +551,7 @@ Labels to add to new pull requests. The list replaces the default. To keep `npm-
 
 If checking or creating the label fails, nup logs a warning and still tries to apply the configured labels after opening each pull request.
 
+Each label must contain at least one non-whitespace character. Names such as `needs review` are valid.
 To skip labeling, set `"labels": []` or pass `--labels` without any names.
 
 |Name|Value|
@@ -669,7 +672,9 @@ Allowed values:
 
 The updater identifies open pull requests by their branch and the metadata in the PR body. The source branch must belong to the same repository and match the generated name for the dependency or group, including any hash suffix. Changing or removing labels does not affect tracking. Forks and pull requests with missing or invalid metadata are ignored.
 
-Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when an open pull request already targets that exact version. If the branch name is occupied by a different update, the updater tries a name with a hash suffix.
+All three strategies consider only pull requests targeting the repository’s default branch, for both individual and grouped updates. A pull request targeting another branch stays open and keeps its source branch.
+
+Each proposed version uses a branch such as `npm-update-package/jsdom-31.1.0`. All three strategies skip an update when a tracked pull request already targets that exact version. If the branch name is already in use, the updater tries a name with a hash suffix.
 
 With `replace`, npm-update-package opens the replacement before closing the older pull requests for that dependency. If the replacement cannot be opened, the older pull requests stay open.
 

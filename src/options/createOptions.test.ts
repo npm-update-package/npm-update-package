@@ -84,6 +84,33 @@ await it('createOptions parses explicit CLI values', async (context) => {
   assert.deepStrictEqual(actual, expected)
 })
 
+await it('accepts either Git identity override on its own and rejects blank values', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  const named = await createOptions(cliOptions, [...argv, '--git-user-name', 'Alice Smith'], cwd)
+  assert.equal(named.gitUserName, 'Alice Smith')
+  assert.equal(named.gitUserEmail, undefined)
+
+  await writeFile(file, JSON.stringify({ gitUserEmail: 'alice@example.com' }))
+  const configured = await createOptions(cliOptions, argv, cwd)
+  assert.equal(configured.gitUserEmail, 'alice@example.com')
+  assert.equal(configured.gitUserName, undefined)
+
+  for (const value of ['', ' \t']) {
+    await assert.rejects(createOptions(cliOptions, [...argv, '--git-user-name', value], cwd), /Failed to parse command-line options/)
+    await assert.rejects(createOptions(cliOptions, [...argv, '--git-user-email', value], cwd), /Failed to parse command-line options/)
+  }
+  for (const value of ['', ' \t']) {
+    await writeFile(file, JSON.stringify({ gitUserName: value }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: gitUserName/)
+    await writeFile(file, JSON.stringify({ gitUserEmail: value }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: gitUserEmail/)
+  }
+})
+
 await it('replaces the default labels and lets the CLI override or clear configured labels', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
@@ -100,6 +127,46 @@ await it('replaces the default labels and lets the CLI override or clear configu
   await writeFile(file, JSON.stringify({ labels: [] }))
   const empty = await createOptions(cliOptions, argv, cwd)
   assert.deepEqual(empty.labels, [])
+})
+
+await it('rejects blank labels in configuration and CLI arguments without changing valid names', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  await writeFile(file, JSON.stringify({ labels: ['needs review'] }))
+  const configured = await createOptions(cliOptions, argv, cwd)
+  const overridden = await createOptions(cliOptions, [...argv, '--labels', 'ready to merge'], cwd)
+  assert.deepEqual(configured.labels, ['needs review'])
+  assert.deepEqual(overridden.labels, ['ready to merge'])
+
+  const invalidLists = [[''], ['dependencies', ' \t']]
+  for (const labels of invalidLists) {
+    await assert.rejects(createOptions(cliOptions, [...argv, '--labels', ...labels], cwd), /Failed to parse command-line options/)
+  }
+  for (const labels of invalidLists) {
+    await writeFile(file, JSON.stringify({ labels }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: labels/)
+  }
+})
+
+await it('rejects blank ignoreDeps entries by position in files and CLI arguments', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: [] }))
+  const options = await createOptions(cliOptions, argv, cwd)
+  assert.deepEqual(options.ignoreDeps, [])
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', ''], cwd), /--ignore-deps\[0\]/)
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', 'eslint', ' \t'], cwd), /--ignore-deps\[1\]/)
+
+  await writeFile(file, JSON.stringify({ ignoreDeps: ['eslint', ''] }))
+  await assert.rejects(createOptions(cliOptions, argv, cwd), /ignoreDeps\[1\]/)
+  await writeFile(file, JSON.stringify({ ignoreDeps: [' \t'] }))
+  await assert.rejects(createOptions(cliOptions, [...argv, '--ignore-deps', 'jest'], cwd), /ignoreDeps\[0\]/)
 })
 
 await it('uses explicit CLI values before config values and defaults', async (context) => {

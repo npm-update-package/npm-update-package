@@ -41,7 +41,18 @@ await describe('isOptions', async () => {
       [{ ...options, outdatedPrStrategy: 'create' }, false],
       [{ ...options, outdatedPrStrategy: 'recreate' }, false],
       [{ ...options, nodeVersionSource: 'package.json' }, false],
+      [{ ...options, gitUserName: 'Alice Smith' }, true],
+      [{ ...options, gitUserName: '' }, false],
+      [{ ...options, gitUserName: ' \t' }, false],
+      [{ ...options, gitUserEmail: '' }, false],
+      [{ ...options, gitUserEmail: ' \t' }, false],
+      [{ ...options, ignoreDeps: [] }, true],
+      [{ ...options, ignoreDeps: ['eslint', ''] }, false],
+      [{ ...options, ignoreDeps: ['  '] }, false],
       [{ ...options, labels: [] }, true],
+      [{ ...options, labels: ['needs review'] }, true],
+      [{ ...options, labels: [''] }, false],
+      [{ ...options, labels: ['dependencies', ' \t'] }, false],
       [{ ...options, labels: [123] }, false],
       [{ ...options, githubToken: undefined }, false]
     ]
