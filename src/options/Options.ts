@@ -18,6 +18,7 @@ import { DependencyType } from '../package-json/DependencyType.js'
 import { PackageRules } from './PackageRules.js'
 
 const validNumber = refinement(number, value => !Number.isNaN(value))
+const nonBlankString = refinement(string, value => value.trim().length > 0)
 
 export const nodeVersionSource = keyof({
   engines: true,
@@ -38,7 +39,7 @@ const defaultedOptions = {
   dependencyTypes: refinement(array(dependencyType), types => types.length > 0),
   draftPr: boolean,
   fetchChangeLogs: boolean,
-  labels: array(refinement(string, label => label.trim().length > 0)),
+  labels: array(nonBlankString),
   logLevel: union([
     literal(LogLevel.Off),
     literal(LogLevel.Fatal),
@@ -56,8 +57,6 @@ const defaultedOptions = {
   ])
 }
 
-const ignoredDependency = refinement(string, value => value.trim().length > 0)
-
 /**
  * Reports the position of an invalid entry when option validation fails.
  * @param value - The supplied list of dependency names.
@@ -65,7 +64,7 @@ const ignoredDependency = refinement(string, value => value.trim().length > 0)
  */
 export const validateIgnoreDeps = (value: unknown, option: 'ignoreDeps' | '--ignore-deps'): void => {
   if (!Array.isArray(value)) return
-  const index = value.findIndex(name => !ignoredDependency.is(name))
+  const index = value.findIndex(name => !nonBlankString.is(name))
   if (index !== -1) {
     throw new Error(`Invalid ${option}[${index}]. Expected a non-empty package name.`)
   }
@@ -74,9 +73,9 @@ export const validateIgnoreDeps = (value: unknown, option: 'ignoreDeps' | '--ign
 const optionalOptions = {
   assignees: array(string),
   assigneesSampleSize: validNumber,
-  gitUserEmail: string,
-  gitUserName: string,
-  ignoreDeps: array(ignoredDependency),
+  gitUserEmail: nonBlankString,
+  gitUserName: nonBlankString,
+  ignoreDeps: array(nonBlankString),
   packageRules: PackageRules,
   prBodyNotes: string,
   reviewers: array(string),

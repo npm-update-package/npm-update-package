@@ -84,6 +84,33 @@ await it('createOptions parses explicit CLI values', async (context) => {
   assert.deepStrictEqual(actual, expected)
 })
 
+await it('accepts either Git identity override on its own and rejects blank values', async context => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
+  context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
+  const file = path.join(cwd, 'npm-update-package.config.json')
+  const argv = ['node', 'npm-update-package', '--github-token', 'TEST_TOKEN']
+
+  const named = await createOptions(cliOptions, [...argv, '--git-user-name', 'Alice Smith'], cwd)
+  assert.equal(named.gitUserName, 'Alice Smith')
+  assert.equal(named.gitUserEmail, undefined)
+
+  await writeFile(file, JSON.stringify({ gitUserEmail: 'alice@example.com' }))
+  const configured = await createOptions(cliOptions, argv, cwd)
+  assert.equal(configured.gitUserEmail, 'alice@example.com')
+  assert.equal(configured.gitUserName, undefined)
+
+  for (const value of ['', ' \t']) {
+    await assert.rejects(createOptions(cliOptions, [...argv, '--git-user-name', value], cwd), /Failed to parse command-line options/)
+    await assert.rejects(createOptions(cliOptions, [...argv, '--git-user-email', value], cwd), /Failed to parse command-line options/)
+  }
+  for (const value of ['', ' \t']) {
+    await writeFile(file, JSON.stringify({ gitUserName: value }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: gitUserName/)
+    await writeFile(file, JSON.stringify({ gitUserEmail: value }))
+    await assert.rejects(createOptions(cliOptions, argv, cwd), /Invalid configuration options: gitUserEmail/)
+  }
+})
+
 await it('replaces the default labels and lets the CLI override or clear configured labels', async context => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'npm-update-package-options-'))
   context.after(async () => { await rm(cwd, { recursive: true, force: true }) })
